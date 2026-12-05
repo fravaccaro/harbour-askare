@@ -52,7 +52,7 @@ BackgroundItem {
         HighlightImage {
             id: warningIcon
             anchors.verticalCenter: parent.verticalCenter
-            source: "image://theme/icon-m-sync"
+            source: "image://theme/icon-m-warning"
             color: Theme.errorColor
             highlighted: conflictRow.highlighted
         }
