@@ -39,6 +39,7 @@ Harbour refuses an unstripped binary, and the SDK packaging path does not always
 
 The spec file excludes automatic `Provides:` for the bundled Opal QML modules - Harbour forbids an application package from providing QML modules.
 
+The runtime dependencies are the Silica components, the WebView, the notification and D-Bus QML plugins, `libkeepalive` for the reminder wake-ups, and the multimedia import for the reminder tone. Sailfish Secrets is linked through `pkgconfig(sailfishsecrets)` in `harbour-askare.pro`
 
 `main.cpp` claims the application's bus name, so the build needs `QT += dbus` and the spec a `BuildRequires: pkgconfig(Qt5DBus)`.
 
