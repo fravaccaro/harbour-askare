@@ -983,14 +983,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Mark to-do</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mark done</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1317,14 +1309,6 @@
     </message>
     <message>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mark to-do</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mark done</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

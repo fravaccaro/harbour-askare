@@ -104,12 +104,6 @@ ListItem {
         }
 
         MenuItem {
-            visible: !root.cancelled
-            text: root.done ? qsTr("Mark to-do") : qsTr("Mark done")
-            onClicked: root.toggled()
-        }
-
-        MenuItem {
             text: qsTr("Delete")
             onClicked: {
                 var label = root.subtreeCount > 1 ? qsTr("Deleting %n tasks", "", root.subtreeCount) : qsTr("Deleting");

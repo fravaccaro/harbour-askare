@@ -154,12 +154,6 @@ ListItem {
         }
 
         MenuItem {
-            visible: !root.cancelled
-            text: root.done ? qsTr("Mark to-do") : qsTr("Mark done")
-            onClicked: root.toggled()
-        }
-
-        MenuItem {
             text: qsTr("Delete")
             onClicked: root.confirmDelete()
         }

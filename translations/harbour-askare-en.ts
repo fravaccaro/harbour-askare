@@ -983,14 +983,6 @@
         <translation>Edit</translation>
     </message>
     <message>
-        <source>Mark to-do</source>
-        <translation>Mark to-do</translation>
-    </message>
-    <message>
-        <source>Mark done</source>
-        <translation>Mark done</translation>
-    </message>
-    <message>
         <source>Delete</source>
         <translation>Delete</translation>
     </message>
@@ -1318,14 +1310,6 @@
     <message>
         <source>Edit</source>
         <translation>Edit</translation>
-    </message>
-    <message>
-        <source>Mark to-do</source>
-        <translation>Mark to-do</translation>
-    </message>
-    <message>
-        <source>Mark done</source>
-        <translation>Mark done</translation>
     </message>
     <message>
         <source>Delete</source>

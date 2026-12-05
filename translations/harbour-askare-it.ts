@@ -985,14 +985,6 @@
         <translation>Modifica</translation>
     </message>
     <message>
-        <source>Mark to-do</source>
-        <translation>Segna come da fare</translation>
-    </message>
-    <message>
-        <source>Mark done</source>
-        <translation>Segna come completata</translation>
-    </message>
-    <message>
         <source>Delete</source>
         <translation>Elimina</translation>
     </message>
@@ -1320,14 +1312,6 @@
     <message>
         <source>Edit</source>
         <translation>Modifica</translation>
-    </message>
-    <message>
-        <source>Mark to-do</source>
-        <translation>Segna come da fare</translation>
-    </message>
-    <message>
-        <source>Mark done</source>
-        <translation>Segna come completata</translation>
     </message>
     <message>
         <source>Delete</source>
