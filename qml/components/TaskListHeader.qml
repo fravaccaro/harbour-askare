@@ -34,23 +34,38 @@ Column {
     // The conflict page is never pushed on its own: a page arriving over the
     // user's work during a sync would be an ambush. The row waits here
     // instead, for as long as anything is unsettled.
-    BackgroundItem {
-        id: conflictRow
+BackgroundItem {
+    id: conflictRow
 
-        width: parent.width
-        visible: root.conflictCount > 0
-        onClicked: root.conflictClicked()
+    width: parent.width
+    height: Math.max(Theme.itemSizeSmall, contentRow.height + 2 * Theme.paddingSmall)
+    visible: root.conflictCount > 0
+    onClicked: root.conflictClicked()
 
-        Label {
-            x: Theme.horizontalPageMargin
-            width: parent.width - 2 * Theme.horizontalPageMargin
+    Row {
+        id: contentRow
+        x: Theme.horizontalPageMargin
+        width: parent.width - 2 * Theme.horizontalPageMargin
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Theme.paddingMedium
+
+        HighlightImage {
+            id: warningIcon
             anchors.verticalCenter: parent.verticalCenter
-            truncationMode: TruncationMode.Fade
-            color: conflictRow.highlighted ? Theme.highlightColor : Theme.errorColor
-            font.pixelSize: Theme.fontSizeSmall
-            text: qsTr("%n task(s) changed on the server as well", "", root.conflictCount)
+            source: "image://theme/icon-m-sync"
+            color: Theme.errorColor
+            highlighted: conflictRow.highlighted
         }
 
+        Label {
+            width: parent.width - warningIcon.width - parent.spacing
+            anchors.verticalCenter: parent.verticalCenter
+            wrapMode: Text.Wrap
+            color: conflictRow.highlighted ? Theme.highlightColor : Theme.errorColor
+            font.pixelSize: Theme.fontSizeSmall
+            text: qsTr("%n task(s) changed on the server as well", "", root.conflictCount) + " " + qsTr("Tap to resolve.")
+        }
     }
+}
 
 }

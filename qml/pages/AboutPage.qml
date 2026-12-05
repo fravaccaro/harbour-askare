@@ -14,6 +14,19 @@ A.AboutPageBase {
     homepageUrl: "https://fravaccaro.com/harbour-askare/"
     sourcesUrl: "https://github.com/fravaccaro/harbour-askare"
     donations.text: donations.defaultTextCoffee
+
+    contributionSections: [
+        A.ContributionSection {
+            title: qsTr("Contributors")
+            groups: [
+                A.ContributionGroup {
+                    title: "Reminder notification on lock screen"
+                    entries: ["Dominik-h-hub"]
+                }
+            ]
+        }
+    ]
+
     donations.services: [
         A.DonationService {
             name: "Liberapay"

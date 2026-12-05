@@ -35,6 +35,10 @@
         <source>About Nextcloud Tasks</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Contributors</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AskForSupport</name>
@@ -1265,6 +1269,10 @@
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Tap to resolve.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

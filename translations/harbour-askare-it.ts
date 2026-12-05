@@ -35,6 +35,10 @@
         <source>About Nextcloud Tasks</source>
         <translation>Info su Nextcloud Attività</translation>
     </message>
+    <message>
+        <source>Contributors</source>
+        <translation>Collaboratori</translation>
+    </message>
 </context>
 <context>
     <name>AskForSupport</name>
@@ -1267,6 +1271,10 @@
             <numerusform>%n attività modificata anche sul server</numerusform>
             <numerusform>%n attività modificate anche sul server</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Tap to resolve.</source>
+        <translation>Tocca per risolvere.</translation>
     </message>
 </context>
 <context>
