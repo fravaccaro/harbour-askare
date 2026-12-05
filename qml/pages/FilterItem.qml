@@ -8,7 +8,8 @@
     one, and reacts to \c clicked.
 
     A \l deletable row offers Delete on press and hold, behind a remorse timer,
-    and reports the answer as \l deleteConfirmed.
+    and reports the answer as \l deleteConfirmed. An \l editable row offers Edit
+    before it, which it reports as \l editClicked.
 
     \qml
     FilterItem {
@@ -29,8 +30,10 @@ ListItem {
     property int count: 0
     property bool selected: false
     property bool deletable: false
+    property bool editable: false
 
     signal deleteConfirmed()
+    signal editClicked()
 
     function confirmDelete() {
         root.remorseAction(qsTr("Deleting"), function() {
@@ -39,9 +42,9 @@ ListItem {
     }
 
     contentHeight: Theme.itemSizeSmall
-    // A row nobody can delete keeps no menu, so press and hold does nothing
-    // on the built-in views and the tags.
-    menu: root.deletable ? deleteMenu : null
+    // A row nobody can change keeps no menu, so press and hold does nothing on
+    // the built-in views and the tags.
+    menu: root.deletable || root.editable ? rowMenu : null
 
     Label {
         truncationMode: TruncationMode.Fade
@@ -74,11 +77,18 @@ ListItem {
     }
 
     Component {
-        id: deleteMenu
+        id: rowMenu
 
         ContextMenu {
             MenuItem {
+                text: qsTr("Edit")
+                visible: root.editable
+                onClicked: root.editClicked()
+            }
+
+            MenuItem {
                 text: qsTr("Delete")
+                visible: root.deletable
                 onClicked: root.confirmDelete()
             }
 

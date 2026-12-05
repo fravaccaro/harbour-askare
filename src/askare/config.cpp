@@ -279,6 +279,22 @@ void Config::removeSmartList(int id)
     emit smartListsChanged();
 }
 
+void Config::setSmartListFilters(int id, const QVariantMap &filters)
+{
+    const int index = indexOfSmartList(id);
+    if (index < 0)
+        return;
+
+    QVariantMap entry = m_smartLists.at(index).toMap();
+    if (entry.value(QStringLiteral("filters")).toMap() == filters)
+        return;
+
+    entry.insert(QStringLiteral("filters"), filters);
+    m_smartLists[index] = entry;
+    storeSmartLists();
+    emit smartListsChanged();
+}
+
 QVariantMap Config::smartListFilters(int id) const
 {
     const int index = indexOfSmartList(id);

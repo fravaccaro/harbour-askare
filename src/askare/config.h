@@ -69,6 +69,9 @@ public:
     // Answers the id the new set was filed under.
     int addSmartList(const QString &name, const QVariantMap &filters);
     void removeSmartList(int id);
+    // Rewrites what the set holds, keeping the name it was filed under. An id
+    // naming no set is ignored, as removeSmartList() ignores one.
+    void setSmartListFilters(int id, const QVariantMap &filters);
     QVariantMap smartListFilters(int id) const;
     QString smartListName(int id) const;
 

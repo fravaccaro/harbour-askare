@@ -225,6 +225,10 @@
         <source>Delete</source>
         <translation>Elimina</translation>
     </message>
+    <message>
+        <source>Edit</source>
+        <translation>Modifica</translation>
+    </message>
 </context>
 <context>
     <name>LicenseListPart</name>
@@ -760,6 +764,10 @@
     <message>
         <source>Save as smart list</source>
         <translation>Salva come elenco intelligente</translation>
+    </message>
+    <message>
+        <source>Update smart list</source>
+        <translation>Aggiorna elenco intelligente</translation>
     </message>
     <message numerus="yes">
         <source>Filters (%n)</source>

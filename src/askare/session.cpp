@@ -295,6 +295,15 @@ int Session::saveSmartList(const QString &name, const QVariantMap &filters)
     return m_config->addSmartList(name, filters);
 }
 
+void Session::updateSmartList(int id, const QVariantMap &filters)
+{
+    m_config->setSmartListFilters(id, filters);
+    // A task list showing the set reads the copy it took when the view was
+    // chosen, not the config, so that copy is what has to move.
+    if (m_tasks->smartListId() == id)
+        m_tasks->showSmart(id, m_config->smartListName(id), filters);
+}
+
 void Session::deleteSmartList(int id)
 {
     // The view would otherwise go on showing a set that no longer exists.

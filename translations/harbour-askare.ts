@@ -225,6 +225,10 @@
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>LicenseListPart</name>
@@ -757,6 +761,10 @@
     </message>
     <message>
         <source>Save as smart list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update smart list</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">

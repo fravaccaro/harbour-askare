@@ -25,7 +25,9 @@ A search worth returning to can be kept by name. Once there is something to keep
 
 Saved searches stand in a **Smart lists** section of their own on the Lists page, between the views above and the task lists of the server, each with the number of tasks it keeps. Choosing one shows what the search showed: every list, at every depth, finished and cancelled tasks included, narrowed by the words and the filters it holds. The section only appears once something has been saved.
 
-Press and hold a smart list for **Delete**, which waits behind a remorse timer. Deleting the one on show leaves the task list on All. Smart lists are kept on the device rather than on the server, so they are yours alone and they outlive a sign-out.
+Press and hold a smart list for **Edit** and **Delete**, the delete waiting behind a remorse timer. **Edit** opens the search the set was saved from: its words are in the field, its filters are on, and the filter panel is already out, so what it holds can be read rather than guessed at. Narrow it, widen it, or clear it down to something else the way a fresh search is set up; **Update smart list** in the pulley menu then writes the change over the set it opened on, under the name it already has, and leaves the page. The name is not edited from there.
+
+Deleting the one on show leaves the task list on All. Smart lists are kept on the device rather than on the server, so they are yours alone and they outlive a sign-out.
 
 ## Tags
 

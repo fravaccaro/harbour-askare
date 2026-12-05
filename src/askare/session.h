@@ -109,6 +109,9 @@ public:
     Q_INVOKABLE void resolveKeepTheirs(const QString &href);
     // Files the filters as a view of its own, under the name given.
     Q_INVOKABLE int saveSmartList(const QString &name, const QVariantMap &filters);
+    // Rewrites what a saved set holds, under the name it was filed under. The
+    // task list on show follows when it is that set.
+    Q_INVOKABLE void updateSmartList(int id, const QVariantMap &filters);
     // Deleting the set now on show leaves the task list on All.
     Q_INVOKABLE void deleteSmartList(int id);
 

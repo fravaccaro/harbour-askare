@@ -44,6 +44,17 @@ Page {
         pageStack.navigateBack();
     }
 
+    // A saved set opens in the search that made it, drawer out, so what it
+    // holds can be read and changed rather than started over.
+    function editSmart(id, filters) {
+        pageStack.push(Qt.resolvedUrl("SearchPage.qml"), {
+            "smartListId": id,
+            "initialSearch": filters.search || "",
+            "initialFilters": filters,
+            "filtersOpen": true
+        });
+    }
+
     allowedOrientations: Orientation.All
 
     SilicaListView {
@@ -151,7 +162,9 @@ Page {
                     count: model.count
                     selected: Tasks.filter === "smart" && Tasks.smartListId === model.id
                     deletable: true
+                    editable: true
                     onClicked: page.selectSmart(model.id, model.name, model.filters)
+                    onEditClicked: page.editSmart(model.id, model.filters)
                     onDeleteConfirmed: Askare.deleteSmartList(model.id)
                 }
 

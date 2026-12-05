@@ -4,6 +4,17 @@ import Sailfish.Silica 1.0
 Page {
     id: page
 
+    // The saved set the page was opened on, when it was opened to edit one, and
+    // -1 when it is a search of its own. The name the set was filed under is
+    // not the page's business: an edit keeps it.
+    property int smartListId: -1
+    // What the set held, put in the field and the form before the list is read.
+    property string initialSearch: ""
+    property var initialFilters: ({})
+    // Whether the filter drawer comes out with the page. An edit wants it out:
+    // the filters are what the user came to change.
+    property bool filtersOpen: false
+
     // True once the model holds the search's own set. The list waits for it:
     // one built earlier pins itself to an origin worked out for the rows of the
     // view the search was opened over, and the rows the search then adds move
@@ -24,6 +35,14 @@ Page {
         drawer.open = true;
     }
 
+    // The field carries the words and the form the filters, each writing the
+    // model the way it does when the user sets them; the list is not built yet,
+    // so it takes the finished set.
+    function seed() {
+        searchField.text = page.initialSearch;
+        filterForm.load(page.initialFilters);
+    }
+
     // The search becomes a view of its own, words and filters together. The set
     // is read before the dialog opens, so what is saved is what was on screen.
     function saveSmartList() {
@@ -37,13 +56,35 @@ Page {
         });
     }
 
+    // An edit is written where it stands, under the name the set already has,
+    // and the page leaves: there is nothing more to keep.
+    function updateSmartList() {
+        searchField.focus = false;
+        Askare.updateSmartList(page.smartListId, Tasks.searchSet());
+        pageStack.navigateBack();
+    }
+
+    // What the pulley does: a set being edited is rewritten, a search of its
+    // own is filed under a name.
+    function keepSearch() {
+        if (page.smartListId >= 0)
+            page.updateSmartList();
+        else
+            page.saveSmartList();
+    }
+
     allowedOrientations: Orientation.All
     // The search spans every list from the moment it opens, not the view it was
     // opened over, so the model is told it is searching before the first word -
     // and before the list is built, which is what searchReady carries.
     Component.onCompleted: {
         Tasks.searching = true;
+        page.seed();
         page.searchReady = true;
+        // Shown at once rather than sliding in behind the page: an edit opens
+        // with the drawer already out.
+        if (page.filtersOpen)
+            drawer.show(true);
     }
     // A page pushed on top deactivates this one too. Back is what says the
     // search itself is leaving, so the list underneath is whole again before
@@ -84,6 +125,8 @@ Page {
         }
 
         background: SearchFilters {
+            id: filterForm
+
             anchors.fill: parent
         }
 
@@ -147,8 +190,8 @@ Page {
                     // Shown always, so the way to keep a search is never
                     // hidden; it only waits for something to save.
                     enabled: Tasks.filtersActive || Tasks.search !== ""
-                    text: qsTr("Save as smart list")
-                    onClicked: page.saveSmartList()
+                    text: page.smartListId >= 0 ? qsTr("Update smart list") : qsTr("Save as smart list")
+                    onClicked: page.keepSearch()
                 }
 
             }

@@ -5,7 +5,8 @@ import "../components"
 
     Each control writes the whole filter set to \c Tasks.filters as soon as it
     changes, so the results update while the drawer is open. \l reset() clears
-    every control and the model together. Icons and the completion field follow
+    every control and the model together; \l load() fills them from a saved set
+    and writes what the form then reads. Icons and the completion field follow
     the same IconComboBox / IconField / ValueButton pattern as the edit page.
 */
 import QtQuick 2.0
@@ -138,6 +139,49 @@ SilicaFlickable {
         form.resetting = false;
         Tasks.filters = {
         };
+    }
+
+    // Brings the form to a saved set, and writes back what it then reads. The
+    // change handlers are held off while it fills, so a set is not written
+    // once per control - nor read as it goes, one half of it at a time.
+    function load(filters) {
+        form.resetting = true;
+        form.fill(filters);
+        form.resetting = false;
+        form.apply();
+    }
+
+    function fill(filters) {
+        statusBox.selected = filters.status || [];
+        listBox.selected = filters.lists || [];
+        priorityBox.selected = filters.priority || [];
+        tagChips.selected = filters.tags || [];
+        completionSlider.value = filters.completion || 0;
+        form.completionMode = filters.completionMode === "atMost" ? "atMost" : "atLeast";
+        dueWithinBox.currentIndex = form.dueWithinModes.indexOf(form.dueWithinOf(filters));
+        form.fillDates(filters);
+        var reminder = form.reminderModes.indexOf(filters.reminder);
+        reminderBox.currentIndex = reminder >= 0 ? reminder : 0;
+    }
+
+    function fillDates(filters) {
+        form.startDate = filters.startDate || "";
+        form.startMode = form.dateModeOf(filters.startMode);
+        form.dueDate = filters.dueDate || "";
+        form.dueMode = form.dateModeOf(filters.dueMode);
+    }
+
+    // The span a saved set holds. A set saved before the span existed names
+    // today with a boolean of its own, and one naming neither reads as Any.
+    function dueWithinOf(filters) {
+        if (form.dueWithinModes.indexOf(filters.dueWithin) >= 0)
+            return filters.dueWithin;
+
+        return filters.dueToday ? "today" : "";
+    }
+
+    function dateModeOf(value) {
+        return form.dateModes.indexOf(value) >= 0 ? value : "on";
     }
 
     contentHeight: column.height + Theme.paddingLarge
