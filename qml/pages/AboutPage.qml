@@ -14,7 +14,6 @@ A.AboutPageBase {
     homepageUrl: "https://fravaccaro.com/harbour-askare/"
     sourcesUrl: "https://github.com/fravaccaro/harbour-askare"
     donations.text: donations.defaultTextCoffee
-
     contributionSections: [
         A.ContributionSection {
             title: qsTr("Contributors")
@@ -26,7 +25,6 @@ A.AboutPageBase {
             ]
         }
     ]
-
     donations.services: [
         A.DonationService {
             name: "Liberapay"

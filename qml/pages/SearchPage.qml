@@ -10,11 +10,11 @@ Page {
     property int smartListId: -1
     // What the set held, put in the field and the form before the list is read.
     property string initialSearch: ""
-    property var initialFilters: ({})
+    property var initialFilters: ({
+    })
     // Whether the filter drawer comes out with the page. An edit wants it out:
     // the filters are what the user came to change.
     property bool filtersOpen: false
-
     // True once the model holds the search's own set. The list waits for it:
     // one built earlier pins itself to an origin worked out for the rows of the
     // view the search was opened over, and the rows the search then adds move
@@ -85,6 +85,7 @@ Page {
         // with the drawer already out.
         if (page.filtersOpen)
             drawer.show(true);
+
     }
     // A page pushed on top deactivates this one too. Back is what says the
     // search itself is leaving, so the list underneath is whole again before
@@ -152,19 +153,6 @@ Page {
             onTextChanged: Tasks.search = text
         }
 
-        BackgroundItem {
-            width: parent.width
-            onClicked: page.openFilters()
-
-            Label {
-                x: Theme.horizontalPageMargin
-                anchors.verticalCenter: parent.verticalCenter
-                color: Tasks.filtersActive ? Theme.highlightColor : Theme.primaryColor
-                text: Tasks.filtersActive ? qsTr("Filters (%n)", "", Tasks.filterCount) : qsTr("Filters")
-            }
-
-        }
-
     }
 
     Component {
@@ -192,6 +180,11 @@ Page {
                     enabled: Tasks.filtersActive || Tasks.search !== ""
                     text: page.smartListId >= 0 ? qsTr("Update smart list") : qsTr("Save as smart list")
                     onClicked: page.keepSearch()
+                }
+
+                MenuItem {
+                    text: Tasks.filtersActive ? qsTr("Filters (%n)", "", Tasks.filterCount) : qsTr("Filters")
+                    onClicked: page.openFilters()
                 }
 
             }

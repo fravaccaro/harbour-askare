@@ -31,11 +31,11 @@ Page {
         function followOrigin() {
             if (contentY <= lastOriginY)
                 contentY = originY;
+
             lastOriginY = originY;
         }
 
         onOriginYChanged: listView.followOrigin()
-
         model: Tasks
         // No row here is picked out, so none is left looking pressed after a
         // sync rebuilds the model.
