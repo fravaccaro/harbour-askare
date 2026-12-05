@@ -15,7 +15,7 @@ Above the task lists of the server sit views that read across all of them:
 
 * **All** - every task, the completed ones after the open ones and the cancelled ones last
 * **Current** - what is open and either due today or earlier, or carries no due date at all
-* **Today** - what is still open and due today. A task due earlier stays in Current, and one with no due date does too
+* **Today** - what is still open and either due today or starting today. Overdue work stays in Current, and so does a task with no due date, unless that task starts today
 * **Important** - tasks with high priority
 * **Completed** - everything no longer open: finished tasks, and cancelled ones in a section of their own
 
@@ -37,7 +37,7 @@ Tags are kept on the task itself, as its categories on the server, so they match
 
 Above them stand the task lists the server keeps, each with the colour you gave it in Nextcloud and the number of tasks still open in it. Choosing one narrows the task list to it.
 
-All and the view of one list count a subtask behind its parent; Current, Today and Completed lay every task out flat, so a subtask due today is not hidden under a parent that is not.
+All and the view of one list count a subtask behind its parent; Current, Today and Completed lay every task out flat, so a subtask due or starting today is not hidden under a parent that is not.
 
 **Show completed tasks**, on the settings page, decides whether All and the view of one list keep finished tasks in sight. It is on to begin with. Turning it off leaves only open tasks there; the Completed view still shows them all.
 

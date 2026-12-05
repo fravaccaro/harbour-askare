@@ -420,7 +420,7 @@ int Store::todayCount() const
     int count = 0;
     const QVector<LocalTask> items = tasks();
     for (const LocalTask &task : items) {
-        if (Ics::isToday(task.status, task.due))
+        if (Ics::isToday(task))
             ++count;
     }
     return count;

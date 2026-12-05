@@ -25,7 +25,7 @@ QVector<LocalTask> todayOf(const QVector<LocalTask> &tasks)
 {
     QVector<LocalTask> out;
     for (const LocalTask &task : tasks) {
-        if (Ics::isToday(task.status, task.due))
+        if (Ics::isToday(task))
             out.append(task);
     }
     return out;
@@ -673,8 +673,8 @@ QVector<LocalTask> TaskModel::withSettings(const QVector<LocalTask> &tasks) cons
     return out;
 }
 
-// Current, Today and Completed stay flat: a subtask due today must not hide
-// behind its parent in the views that answer "what now" and "what is done".
+// Current, Today and Completed stay flat: a subtask that belongs in the view
+// must not hide behind its parent.
 QVector<LocalTask> TaskModel::filtered() const
 {
     if (m_filter == QLatin1String("current"))

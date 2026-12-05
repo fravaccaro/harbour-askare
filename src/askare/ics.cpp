@@ -288,6 +288,12 @@ void applyLine(TodoFields *fields, const QString &name, const QString &value)
         fields->percent = value.toInt();
 }
 
+// The calendar day a stamp names, so a time of day does not change which day it is.
+bool namesDay(const QString &stamp, const QString &day)
+{
+    return stamp.size() >= 8 && stamp.left(8) == day;
+}
+
 }
 
 namespace Ics {
@@ -682,14 +688,16 @@ bool isCurrent(const QString &status, const QString &due)
     return due.left(8) <= today;
 }
 
-// Open work whose due day is today. Overdue and undated tasks stay in Current.
-bool isToday(const QString &status, const QString &due)
+// Open work due today, or that starts today. Overdue and undated tasks stay in
+// Current unless they also start today.
+bool isToday(const LocalTask &task)
 {
-    if (isCompleted(status) || isCancelled(status) || due.size() < 8)
+    if (isCompleted(task.status) || isCancelled(task.status))
         return false;
 
     const QString today = QDate::currentDate().toString(QStringLiteral("yyyyMMdd"));
-    return due.left(8) == today;
+    const QString start = parse(task.ics).start;
+    return namesDay(task.due, today) || namesDay(start, today);
 }
 
 // Nextcloud's Important list: an incomplete task in the high band (1-4).
