@@ -367,6 +367,14 @@ ApplicationWindow {
         appIcon: "harbour-askare"
         isTransient: false
         urgency: Notification.Normal
+
+        // Without these lipstick hints a notice of no category only lands in
+        // the events view: it neither turns the display on nor shows on the
+        // lock screen. The object is reused, so the hints ride every publish.
+        Component.onCompleted: {
+            NotificationHints.set(reminderNotice, "x-nemo-display-on", true);
+            NotificationHints.set(reminderNotice, "x-nemo-priority", 120);
+        }
     }
 
     // The bus name is not asked for here: main.cpp claims it once the window

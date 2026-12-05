@@ -19,4 +19,4 @@ The notice carries the title of the task, when it is due, and the title of its p
 
 A notice waits as long as it is left alone, and still opens the task it was raised for after the app has been closed and started again. It does need the app to be running: a notice tapped while Askare is closed does nothing, since nothing is there to answer it.
 
-A reminder sounds with the calendar alarm tone of Sailfish OS, unless the phone is in the silent profile.
+A reminder turns the display on and shows on the lock screen. It sounds with the calendar alarm tone of Sailfish OS, unless the phone is in the silent profile.
