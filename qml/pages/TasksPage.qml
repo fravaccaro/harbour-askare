@@ -19,6 +19,23 @@ Page {
     SilicaListView {
         id: listView
 
+        // QQuickListView hangs the header above the content origin, and lifts
+        // the origin by as much as the header has grown; contentY is left
+        // behind. The conflict row therefore used to appear by cutting the
+        // PageHeader off at the top, by its own height. A view resting at the
+        // origin follows it, so the title keeps its place and the tasks make
+        // room below; one scrolled into the tasks is left alone, since the rows
+        // themselves do not move.
+        property real lastOriginY: 0
+
+        function followOrigin() {
+            if (contentY <= lastOriginY)
+                contentY = originY;
+            lastOriginY = originY;
+        }
+
+        onOriginYChanged: listView.followOrigin()
+
         model: Tasks
         // No row here is picked out, so none is left looking pressed after a
         // sync rebuilds the model.
