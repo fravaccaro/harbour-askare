@@ -12,6 +12,7 @@ nav_order: 1
 | Part | Purpose |
 |---|---|
 | `src/askare/config.*` | Server URL, user name, TLS preference and the sync settings in `~/.config/org.frapps/harbour-askare/settings.conf` |
+| `src/askare/notificationhints.h` | Sets lipstick hints, such as `x-nemo-display-on`, on a QML `Notification` |
 | `src/askare/secretsstore.*` | The app password in a device-lock collection of Sailfish Secrets |
 | `src/askare/loginflow.*` | Nextcloud login flow v2: ask for a login page, then poll until the server hands over an app password, or give up after twenty minutes, when the server drops the token |
 | `src/askare/httpclient.*` | `QNetworkAccessManager` wrapper: basic auth, custom methods, ETags, TLS preference, and a watchdog that abandons a reply thirty seconds after the last byte moved |
@@ -39,7 +40,7 @@ A passing message has one route: `app.showToast()` in `qml/harbour-askare.qml` h
 
 A failed sign-in is the exception: `loginFailed` reaches the sign-in pages, which say so in place, because the reason belongs to the form the user is looking at. That is why `onLoginFailed()` in `session.cpp` does not also set `errorMessage`.
 
-Reminders keep their own notifications, published through `reminderNotice`: those persist, carry **Open** and **Mark done**, and are not toasts. The one notice object serves every reminder, since `publish()` asks the notification manager for a fresh id whenever it is given none, so a second reminder stands beside the first rather than replacing it.
+Reminders keep their own notifications, published through `reminderNotice`: those persist, carry **Open** and **Mark done**, and are not toasts. The one notice object serves every reminder, since `publish()` asks the notification manager for a fresh id whenever it is given none, so a second reminder stands beside the first rather than replacing it. The notice carries the lipstick hints `x-nemo-display-on` and `x-nemo-priority` 120, set once through the `NotificationHints` context property, since `setHintValue()` is not invokable from QML: without them a notice of no category waits silently in the events view, neither waking the display nor showing on the lock screen.
 
 A reminder outlives the run that published it, and `Notification` delivers `clicked` and `actionInvoked` only to the object still holding the notice's id - the plugin says as much, and `checkActionInvoked()` compares the id it is given against `replacesId`. A notice tapped after a restart would therefore reach nobody. So each action instead carries a full D-Bus call, which `reminderAction()` builds and the notification manager places itself, and the `DBusAdaptor` in `qml/harbour-askare.qml` answers: `openTask` raises the window on the task, `markTaskDone` completes it where it stands. The call goes by name, so it arrives at whichever instance of the app is running. Nothing listens for the in-process signals any more, because the manager raises both - the remote call and `ActionInvoked` - and every tap would otherwise be served twice.
 

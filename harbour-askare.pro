@@ -6,6 +6,8 @@ QT += dbus network sql
 # sailfishapp.prf pulls in link_pkgconfig and resolves PKGCONFIG afterwards, so
 # requesting link_pkgconfig here instead would drop -lsailfishapp from the link.
 PKGCONFIG += sailfishsecrets
+# Lipstick hints on the reminder notice, see src/askare/notificationhints.h.
+PKGCONFIG += nemonotifications-qt5
 
 INCLUDEPATH += $$PWD/src
 
@@ -46,6 +48,7 @@ HEADERS += \
     src/askare/ics.h \
     src/askare/loginflow.h \
     src/askare/markdown.h \
+    src/askare/notificationhints.h \
     src/askare/reminders.h \
     src/askare/secretsstore.h \
     src/askare/session.h \
