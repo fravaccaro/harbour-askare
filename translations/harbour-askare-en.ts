@@ -1394,10 +1394,6 @@
         <translation>Complete this occurrence</translation>
     </message>
     <message>
-        <source>Done completes this occurrence and moves the task on.</source>
-        <translation>Done completes this occurrence and moves the task on.</translation>
-    </message>
-    <message>
         <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
         <translation>Askare cannot edit this rule. Change it in Nextcloud.</translation>
     </message>
@@ -1551,6 +1547,10 @@
     <message>
         <source>Set a start or due date first.</source>
         <translation>Set a start or due date first.</translation>
+    </message>
+    <message>
+        <source>Choosing a repeat sets the start to now.</source>
+        <translation>Choosing a repeat sets the start to now.</translation>
     </message>
 </context>
 <context>

@@ -22,6 +22,7 @@ TaskRow {
     dueTime: model.dueTime
     recurring: model.recurring
     seriesOpen: model.seriesOpen
+    hasReminder: model.reminder >= 0
     done: model.done
     cancelled: model.group === "cancelled"
     showListColor: Tasks.filter !== "calendar"

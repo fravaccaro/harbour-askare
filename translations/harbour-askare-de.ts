@@ -1394,10 +1394,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Done completes this occurrence and moves the task on.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1550,6 +1546,10 @@
     </message>
     <message>
         <source>Set a start or due date first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choosing a repeat sets the start to now.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -9,7 +9,8 @@
 
     A \l done row is struck through. A \l cancelled one is struck through and
     muted, and drops the toggle from both the row and the menu. A \l recurring
-    row carries a small repeat mark beside its due line.
+    row carries a small repeat mark beside its due line, and a \l hasReminder
+    row an alarm mark after it.
 
     \qml
     TaskRow {
@@ -17,6 +18,7 @@
         dueDate: "2026-11-08"
         dueTime: "09:30"
         recurring: true
+        hasReminder: true
         done: false
         showListColor: true
         listColor: "#e08a1e"
@@ -40,6 +42,7 @@ ListItem {
     property string dueTime
     property bool recurring: false
     property bool seriesOpen: false
+    property bool hasReminder: false
     property bool done: false
     property bool cancelled: false
     property bool showListColor: false
@@ -134,12 +137,15 @@ ListItem {
         }
 
         Row {
+            id: dueRow
+
+            readonly property real markWidth: (recurrenceMark.visible ? recurrenceMark.width + spacing : 0) + (reminderMark.visible ? reminderMark.width + spacing : 0)
             width: parent.width
-            visible: root.dueLine() !== "" || root.recurring
+            visible: root.dueLine() !== "" || root.recurring || root.hasReminder
             spacing: Theme.paddingSmall
 
             Label {
-                width: parent.width - (recurrenceMark.visible ? recurrenceMark.width + parent.spacing : 0)
+                width: Math.min(implicitWidth, parent.width - dueRow.markWidth)
                 visible: root.dueLine() !== ""
                 maximumLineCount: 1
                 truncationMode: TruncationMode.Fade
@@ -153,6 +159,16 @@ ListItem {
 
                 visible: root.recurring
                 source: "image://theme/icon-m-refresh"
+                color: Theme.secondaryColor
+                sourceSize.width: Theme.fontSizeExtraSmall
+                sourceSize.height: Theme.fontSizeExtraSmall
+            }
+
+            Icon {
+                id: reminderMark
+
+                visible: root.hasReminder
+                source: "image://theme/icon-m-alarm"
                 color: Theme.secondaryColor
                 sourceSize.width: Theme.fontSizeExtraSmall
                 sourceSize.height: Theme.fontSizeExtraSmall

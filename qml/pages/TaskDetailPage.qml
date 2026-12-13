@@ -270,17 +270,15 @@ Page {
                 icon.source: "image://theme/icon-m-refresh"
             }
 
-            // A repeating task is finished one occurrence at a time, so the
-            // page says what the switch does rather than leaving it to look
-            // like the whole series would close.
+            // A rule the editor cannot carry whole says where to change it.
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: page.hasRecurrence
+                visible: page.hasRecurrence && !page.recurrenceSupported
                 wrapMode: Text.WordWrap
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
-                text: page.recurrenceSupported ? qsTr("Done completes this occurrence and moves the task on.") : qsTr("Askare cannot edit this rule. Change it in Nextcloud.")
+                text: qsTr("Askare cannot edit this rule. Change it in Nextcloud.")
             }
 
             IconMenuItem {
@@ -377,6 +375,7 @@ Page {
                     summary: modelData.summary
                     dueText: page.moment(modelData.dueDate, modelData.dueTime)
                     recurring: modelData.hasRecurrence
+                    hasReminder: modelData.reminder >= 0
                     done: modelData.done
                     cancelled: modelData.cancelled
                     subtreeCount: Askare.subtreeSize(modelData.href)

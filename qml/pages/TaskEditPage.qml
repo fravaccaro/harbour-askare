@@ -44,6 +44,16 @@ Dialog {
         return value < 10 ? "0" + value : "" + value;
     }
 
+    function todayIso() {
+        var now = new Date();
+        return now.getFullYear() + "-" + page.pad(now.getMonth() + 1) + "-" + page.pad(now.getDate());
+    }
+
+    function nowTime() {
+        var now = new Date();
+        return page.pad(now.getHours()) + ":" + page.pad(now.getMinutes());
+    }
+
     function asDate(iso) {
         if (iso === "")
             return new Date();
@@ -129,12 +139,22 @@ Dialog {
     }
 
     function openRepeat() {
+        var startDate = page.todayIso();
+        var startTime = page.nowTime();
+        var anchor = page.startDate !== "" ? page.startDate : (page.dueDate !== "" ? page.dueDate : startDate);
         var dialog = pageStack.push(Qt.resolvedUrl("RepeatDialog.qml"), {
             "repeat": page.repeat,
-            "anchorDate": page.startDate !== "" ? page.startDate : page.dueDate
+            "anchorDate": anchor
         });
         dialog.accepted.connect(function() {
             page.repeat = dialog.result();
+            // A new task with no dates gets a start when it is given a rule,
+            // so the repeat has a day to stand on.
+            if (page.href === "" && page.startDate === "" && page.dueDate === ""
+                    && page.repeat.freq !== undefined && page.repeat.freq !== "") {
+                page.startDate = startDate;
+                page.startTime = startTime;
+            }
             page.refreshRepeatValue();
         });
     }
@@ -545,7 +565,7 @@ Dialog {
 
             ValueButton {
                 width: parent.width
-                enabled: (page.startDate !== "" || page.dueDate !== "") && !page.customRecurrence
+                enabled: !page.customRecurrence && (page.href === "" || page.startDate !== "" || page.dueDate !== "")
                 label: qsTr("Repeat")
                 value: page.customRecurrence ? qsTr("Custom repeat rule") : page.repeatValue
                 labelMargin: leftMargin + Theme.iconSizeMedium + Theme.paddingMedium
@@ -579,10 +599,20 @@ Dialog {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap
-                visible: !page.customRecurrence && page.startDate === "" && page.dueDate === ""
+                visible: !page.customRecurrence && page.href !== "" && page.startDate === "" && page.dueDate === ""
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 text: qsTr("Set a start or due date first.")
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                visible: !page.customRecurrence && page.href === "" && page.startDate === "" && page.dueDate === ""
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeExtraSmall
+                text: qsTr("Choosing a repeat sets the start to now.")
             }
 
             IconComboBox {
