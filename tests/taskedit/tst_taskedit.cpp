@@ -142,7 +142,7 @@ bool refuseWrites(bool refused)
                 " BEGIN SELECT RAISE(ABORT, 'refused'); END"))
             && query.exec(QStringLiteral(
                 "CREATE TRIGGER IF NOT EXISTS refuse_update BEFORE UPDATE ON tasks"
-                " WHEN NEW.etag = 'refused'"
+                " WHEN NEW.etag = 'refused' OR NEW.offered = 1"
                 " BEGIN SELECT RAISE(ABORT, 'refused'); END"))
             && query.exec(QStringLiteral(
                 "CREATE TRIGGER IF NOT EXISTS refuse_delete BEFORE DELETE ON tasks"
@@ -176,6 +176,11 @@ private slots:
     void aRefusedMoveLeavesTheTaskWhereItWas();
     void aRefusedVersionIsNotAdopted();
     void aRefusedSignOutKeepsTheTasks();
+    void aCreateOfferedAndUnansweredIsDeletedOnTheServer();
+    void aTaskTheServerNeverSawIsLetGoOfAtOnce();
+    void theOfferedMarkSurvivesAnEdit();
+    void theOfferedMarkIsClearedByAnAnswer();
+    void aRefusedMarkIsAnswered();
 
 private:
     Store m_store;
@@ -625,6 +630,97 @@ void TestTaskEdit::aRefusedSignOutKeepsTheTasks()
     QVERIFY(refuseWrites(true));
     QVERIFY(!m_store.clear());
     QCOMPARE(m_store.task(Href).summary, QStringLiteral("Water the plants"));
+}
+
+// A task the server has never answered for may be on the server all the same:
+// a create whose reply never came home was made there just as likely as not.
+// Deleting it here asks the server to delete it, whose 404 for an href it does
+// not hold is a success, rather than dropping the row and leaving a copy that
+// the next pull brings back.
+void TestTaskEdit::aCreateOfferedAndUnansweredIsDeletedOnTheServer()
+{
+    LocalTask task = storedTask(QString(), plainFile(QStringLiteral("Water the plants"),
+                                                     QString()));
+    task.etag.clear();
+    task.dirty = true;
+    QVERIFY(m_store.upsertLocal(task));
+    QVERIFY(m_store.markOffered(Href));
+    QVERIFY(m_store.task(Href).offered);
+
+    QVERIFY(m_store.retire(m_store.task(Href)));
+
+    const LocalTask after = m_store.task(Href);
+    QVERIFY(after.deleted);
+    QVERIFY(after.dirty);
+    QCOMPARE(m_store.dirtyTasks().size(), 1);
+}
+
+// One that was never offered has nothing on the server to delete, so it goes at
+// once rather than waiting for a round trip that would only answer 404.
+void TestTaskEdit::aTaskTheServerNeverSawIsLetGoOfAtOnce()
+{
+    LocalTask task = storedTask(QString(), plainFile(QStringLiteral("Water the plants"),
+                                                     QString()));
+    task.etag.clear();
+    task.dirty = true;
+    QVERIFY(m_store.upsertLocal(task));
+    QVERIFY(!m_store.task(Href).offered);
+
+    QVERIFY(m_store.retire(m_store.task(Href)));
+
+    QVERIFY(m_store.task(Href).href.isEmpty());
+}
+
+// An edit of a create whose answer is still owed keeps the mark: it goes out as
+// a conditional write at the same address, and a delete that follows is still
+// one to ask the server about.
+void TestTaskEdit::theOfferedMarkSurvivesAnEdit()
+{
+    const QString file = plainFile(QStringLiteral("Water the plants"), QString());
+    LocalTask task = storedTask(QString(), file);
+    task.etag.clear();
+    task.dirty = true;
+    QVERIFY(m_store.upsertLocal(task));
+    QVERIFY(m_store.markOffered(Href));
+
+    const LocalTask composed = TaskEdit::compose(
+                m_store.task(Href), file,
+                editorFields(QStringLiteral("Water the plants, back door"), QString(), file));
+    QVERIFY(m_store.upsertLocal(composed));
+
+    QVERIFY(m_store.task(Href).offered);
+}
+
+// The answer settles the doubt, so the mark goes with it.
+void TestTaskEdit::theOfferedMarkIsClearedByAnAnswer()
+{
+    LocalTask task = storedTask(QString(), plainFile(QStringLiteral("Water the plants"),
+                                                     QString()));
+    task.etag.clear();
+    task.dirty = true;
+    QVERIFY(m_store.upsertLocal(task));
+    QVERIFY(m_store.markOffered(Href));
+
+    QVERIFY(m_store.markClean(Href, QStringLiteral("v1")));
+
+    QVERIFY(!m_store.task(Href).offered);
+    QVERIFY(!m_store.task(Href).dirty);
+}
+
+// A device that will not take the mark answers, and the caller holds the row
+// back rather than sending a create whose doubt it cannot record.
+void TestTaskEdit::aRefusedMarkIsAnswered()
+{
+    LocalTask task = storedTask(QString(), plainFile(QStringLiteral("Water the plants"),
+                                                     QString()));
+    task.etag.clear();
+    task.dirty = true;
+    QVERIFY(m_store.upsertLocal(task));
+
+    QVERIFY(refuseWrites(true));
+    QVERIFY(!m_store.markOffered(Href));
+
+    QVERIFY(!m_store.task(Href).offered);
 }
 
 int main(int argc, char *argv[])

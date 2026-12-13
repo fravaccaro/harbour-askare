@@ -52,7 +52,7 @@ QString taskColumns()
     return QStringLiteral("SELECT href, calendar_href, uid, etag, ics, summary,"
                           " description, status, completed, due, priority,"
                           " reminder, reminded_for, parent_uid, dirty, deleted,"
-                          " location, url, tags"
+                          " location, url, tags, offered"
                           " FROM tasks");
 }
 
@@ -100,6 +100,7 @@ void bindTask(QSqlQuery *query, const LocalTask &task)
     query->bindValue(QStringLiteral(":parent"), task.parentUid);
     query->bindValue(QStringLiteral(":dirty"), task.dirty ? 1 : 0);
     query->bindValue(QStringLiteral(":deleted"), task.deleted ? 1 : 0);
+    query->bindValue(QStringLiteral(":offered"), task.offered ? 1 : 0);
 }
 
 }
@@ -198,6 +199,7 @@ bool Store::migrate()
     query.exec(QStringLiteral("ALTER TABLE tasks ADD COLUMN location TEXT"));
     query.exec(QStringLiteral("ALTER TABLE tasks ADD COLUMN url TEXT"));
     query.exec(QStringLiteral("ALTER TABLE tasks ADD COLUMN tags TEXT"));
+    query.exec(QStringLiteral("ALTER TABLE tasks ADD COLUMN offered INTEGER DEFAULT 0"));
     return calendars && tasks;
 }
 
@@ -275,6 +277,7 @@ LocalTask Store::readTask(const QSqlQuery &query) const
     task.location = query.value(16).toString();
     task.url = query.value(17).toString();
     task.tags = Ics::splitCategories(query.value(18).toString());
+    task.offered = query.value(19).toInt() != 0;
     return task;
 }
 
@@ -620,11 +623,12 @@ bool Store::upsertLocal(const LocalTask &task)
                                  "(href, calendar_href, uid, etag, ics, summary,"
                                  " description, status, completed, due, priority,"
                                  " reminder, reminded_for, parent_uid,"
-                                 " dirty, deleted, location, url, tags)"
+                                 " dirty, deleted, location, url, tags, offered)"
                                  " VALUES (:href, :calendar, :uid, :etag, :ics,"
                                  " :summary, :description, :status, :completed,"
                                  " :due, :priority, :reminder, :reminded, :parent,"
-                                 " :dirty, :deleted, :location, :url, :tags)"));
+                                 " :dirty, :deleted, :location, :url, :tags,"
+                                 " :offered)"));
     bindTask(&query, task);
     return query.exec();
 }
@@ -642,15 +646,28 @@ void Store::markReminded(const QString &href, const QString &stamp)
     query.exec();
 }
 
+// The answer has come home, so whatever create was in doubt has been settled:
+// the mark is cleared with the rest of it.
 bool Store::markClean(const QString &href, const QString &etag)
 {
     if (!isOpen())
         return false;
 
     QSqlQuery query(m_db);
-    query.prepare(QStringLiteral("UPDATE tasks SET dirty = 0, deleted = 0, etag = :etag"
-                                 " WHERE href = :href"));
+    query.prepare(QStringLiteral("UPDATE tasks SET dirty = 0, deleted = 0, etag = :etag,"
+                                 " offered = 0 WHERE href = :href"));
     query.bindValue(QStringLiteral(":etag"), etag);
+    query.bindValue(QStringLiteral(":href"), href);
+    return query.exec();
+}
+
+bool Store::markOffered(const QString &href)
+{
+    if (!isOpen())
+        return false;
+
+    QSqlQuery query(m_db);
+    query.prepare(QStringLiteral("UPDATE tasks SET offered = 1 WHERE href = :href"));
     query.bindValue(QStringLiteral(":href"), href);
     return query.exec();
 }
@@ -705,7 +722,14 @@ bool Store::remove(const QString &href)
 
 bool Store::retire(const LocalTask &task)
 {
-    return task.etag.isEmpty() ? remove(task.href) : markDeleted(task.href);
+    // A task the server never saw, and was never offered to, has nothing there
+    // to delete. One that was offered has an answer outstanding: a create whose
+    // reply never came home may have been made, so the delete is asked of the
+    // server rather than assumed - a DELETE naming an href it does not hold is
+    // answered 404, which is a success.
+    if (task.etag.isEmpty() && !task.offered)
+        return remove(task.href);
+    return markDeleted(task.href);
 }
 
 bool Store::carryOver(const QVector<LocalTask> &written,

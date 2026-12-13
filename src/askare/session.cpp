@@ -803,6 +803,19 @@ void Session::pushNext()
     }
 
     const LocalTask task = m_pendingUploads.takeFirst();
+    // A create is the one write that cannot be asked for twice: it names a
+    // resource the server may already hold, and it is the answer - not the
+    // request - that says whether the server made it. So the row is stamped
+    // before it goes out, and a delete that arrives while the answer is still
+    // owed waits for the server rather than dropping a task that may be there.
+    // The stamp is written now or not at all: an unstamped create in doubt is
+    // one a delete would let go of, so the row is left owed for the next run.
+    if (!task.deleted && task.etag.isEmpty() && !m_store->markOffered(task.href)) {
+        reportUnwritable();
+        pushNext();
+        return;
+    }
+
     // Kept so the answer can be told from the row it was built from: the user
     // may edit that row again before the answer arrives.
     m_inFlight = task;

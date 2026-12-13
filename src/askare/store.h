@@ -64,6 +64,11 @@ public:
     // is the one write that does not answer.
     void markReminded(const QString &href, const QString &stamp);
     bool markClean(const QString &href, const QString &etag);
+    // Says that a create has been offered, before it is offered: the request
+    // names a resource the server may already hold, and only the answer tells
+    // the two apart, so a row whose answer never came home is one that has to
+    // be asked about rather than let go of.
+    bool markOffered(const QString &href);
     // Leaves the task owed, carrying the version the server asked for.
     bool setEtag(const QString &href, const QString &etag);
     // Writes the server's version over a task changed here, as one write: a

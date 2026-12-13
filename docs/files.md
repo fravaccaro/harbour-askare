@@ -40,6 +40,12 @@ Moving a task to another list is a delete and a create on the server, so a task 
 
 A task can be deleted elsewhere - on the web page, or on another device - while a change to it is still waiting here. The server refuses the upload for naming a version it no longer has, and the sync that follows is what finds the task gone rather than merely changed. The change was yours and nobody has seen it, so the task is written back as it stood here, keeping the subtasks that name it, and Askare says so: *… was deleted on the server. The change made here is kept and sent again.* A task held open in the editor comes back the same way, in the list you saved it into, rather than arriving as a second task of its own. If the deletion was the point and the task is not wanted back, deleting it again is all it takes. A task that was already waiting to be deleted here asks for nothing: the server has done what the delete wanted.
 
+### A task created whose answer never came
+
+A task made while the answer was lost - the connection dropped after the server had already written it - is not made twice: a second attempt at the same address is refused, and the refresh that follows settles the two without a second copy.
+
+Deleting such a task before the server has answered asks the server to delete it rather than assuming it was never there. That is one request more for a task that was never sent at all, and it is what keeps a task you deleted from coming back on the next refresh.
+
 ## When the phone cannot keep a task
 
 The tasks live in a file on the phone, and a phone with no room left - or a file that cannot be written any more - is the one thing that can stand between an edit and being kept. Askare says so rather than pretending: *The change could not be saved on this device. There may be no room left for the tasks.*

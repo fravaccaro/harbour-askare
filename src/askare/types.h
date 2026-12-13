@@ -67,6 +67,12 @@ struct LocalTask
     QString remindedFor;
     bool dirty;
     bool deleted;
+    // A create was offered and the server has not answered it. A create names
+    // a resource the server may already hold, and it is the answer - not the
+    // request - that says so, so a row whose answer never came home may be on
+    // the server all the same. Empty of meaning for a task the server has
+    // answered for.
+    bool offered;
 
     LocalTask()
         : priority(0)
@@ -74,6 +80,7 @@ struct LocalTask
         , reminder(-1)
         , dirty(false)
         , deleted(false)
+        , offered(false)
     {
     }
 };
