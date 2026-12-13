@@ -961,6 +961,34 @@
         <source>Start within</source>
         <translation>Start within</translation>
     </message>
+    <message>
+        <source>Default (global)</source>
+        <translation>Default (global)</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Ascending</source>
+        <translation>Ascending</translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation>Descending</translation>
+    </message>
+    <message>
+        <source>Sorting</source>
+        <translation>Sorting</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>Sort by</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Direction</translation>
+    </message>
 </context>
 <context>
     <name>SearchPage</name>
@@ -1172,6 +1200,46 @@
         <source>Signed in as %1</source>
         <translation>Signed in as %1</translation>
     </message>
+    <message>
+        <source>Due date</source>
+        <translation>Due date</translation>
+    </message>
+    <message>
+        <source>Start date</source>
+        <translation>Start date</translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation>Priority</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Ascending</source>
+        <translation>Ascending</translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation>Descending</translation>
+    </message>
+    <message>
+        <source>Sorting</source>
+        <translation>Sorting</translation>
+    </message>
+    <message>
+        <source>Sort tasks by</source>
+        <translation>Sort tasks by</translation>
+    </message>
+    <message>
+        <source>Used by the task lists. A smart list can save its own order.</source>
+        <translation>Used by the task lists. A smart list can save its own order.</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Direction</translation>
+    </message>
 </context>
 <context>
     <name>SmartListDialog</name>
@@ -1185,7 +1253,7 @@
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished">Name</translation>
+        <translation>Name</translation>
     </message>
     <message>
         <source>Smart lists save what you searched for and the filters you set, to automatically group matching tasks.</source>
@@ -1519,11 +1587,11 @@
     </message>
     <message>
         <source>Start date</source>
-        <translation type="unfinished">Start date</translation>
+        <translation>Start date</translation>
     </message>
     <message>
         <source>Due date</source>
-        <translation type="unfinished">Due date</translation>
+        <translation>Due date</translation>
     </message>
     <message>
         <source>Due time</source>
@@ -1662,6 +1730,10 @@
     <message>
         <source>Search</source>
         <translation>Search</translation>
+    </message>
+    <message>
+        <source>Edit smart list</source>
+        <translation>Edit smart list</translation>
     </message>
 </context>
 <context>

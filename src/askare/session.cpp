@@ -295,6 +295,10 @@ Session::Session(Config *config, Store *store, CalendarModel *calendars,
     connect(m_config, &Config::showCancelledChanged, this,
             &Session::showCancelledTasksChanged);
     connect(m_config, &Config::showCancelledChanged, this, &Session::applyShowCancelled);
+    connect(m_config, &Config::sortKeyChanged, this, &Session::sortKeyChanged);
+    connect(m_config, &Config::sortOrderChanged, this, &Session::sortOrderChanged);
+    connect(m_config, &Config::sortKeyChanged, this, &Session::applySort);
+    connect(m_config, &Config::sortOrderChanged, this, &Session::applySort);
     connect(m_config, &Config::smartListsChanged, m_smartLists, &SmartListModel::reload);
     connect(m_config, &Config::readyChanged, this, &Session::syncIfStartupWanted);
     m_store->open();
@@ -303,6 +307,7 @@ Session::Session(Config *config, Store *store, CalendarModel *calendars,
     m_smartLists->reload();
     applyShowCompleted();
     applyShowCancelled();
+    applySort();
     if (m_config->isReady() && m_config->isConfigured())
         applyCredentials();
     applySyncTimer();
@@ -403,6 +408,31 @@ void Session::setShowCancelledTasks(bool show)
 void Session::applyShowCancelled()
 {
     m_tasks->setShowCancelled(m_config->showCancelled());
+}
+
+QString Session::sortKey() const
+{
+    return m_config->sortKey();
+}
+
+void Session::setSortKey(const QString &key)
+{
+    m_config->setSortKey(key);
+}
+
+QString Session::sortOrder() const
+{
+    return m_config->sortOrder();
+}
+
+void Session::setSortOrder(const QString &order)
+{
+    m_config->setSortOrder(order);
+}
+
+void Session::applySort()
+{
+    m_tasks->setDefaultSort(m_config->sortKey(), m_config->sortOrder());
 }
 
 void Session::applySyncTimer()

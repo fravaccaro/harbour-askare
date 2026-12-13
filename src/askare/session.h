@@ -43,6 +43,8 @@ class Session : public QObject
                NOTIFY showCompletedTasksChanged)
     Q_PROPERTY(bool showCancelledTasks READ showCancelledTasks WRITE setShowCancelledTasks
                NOTIFY showCancelledTasksChanged)
+    Q_PROPERTY(QString sortKey READ sortKey WRITE setSortKey NOTIFY sortKeyChanged)
+    Q_PROPERTY(QString sortOrder READ sortOrder WRITE setSortOrder NOTIFY sortOrderChanged)
     Q_PROPERTY(int openCount READ openCount NOTIFY coverChanged)
     Q_PROPERTY(int currentCount READ currentCount NOTIFY coverChanged)
     Q_PROPERTY(int todayCount READ todayCount NOTIFY coverChanged)
@@ -72,6 +74,8 @@ public:
     bool syncAfterPush() const;
     bool showCompletedTasks() const;
     bool showCancelledTasks() const;
+    QString sortKey() const;
+    QString sortOrder() const;
     int openCount() const;
     int currentCount() const;
     int todayCount() const;
@@ -137,6 +141,8 @@ signals:
     void syncAfterPushChanged();
     void showCompletedTasksChanged();
     void showCancelledTasksChanged();
+    void sortKeyChanged();
+    void sortOrderChanged();
     void coverChanged();
     void tasksChanged();
     void conflictsChanged();
@@ -154,6 +160,8 @@ public slots:
     void setSyncAfterPush(bool enabled);
     void setShowCompletedTasks(bool show);
     void setShowCancelledTasks(bool show);
+    void setSortKey(const QString &key);
+    void setSortOrder(const QString &order);
 
 private:
     void setBusy(bool busy);
@@ -162,6 +170,7 @@ private:
     void applySyncTimer();
     void applyShowCompleted();
     void applyShowCancelled();
+    void applySort();
     void syncIfStartupWanted();
     void reloadModels();
     void dropTask(const LocalTask &task);

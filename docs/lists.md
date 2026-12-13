@@ -27,7 +27,7 @@ A search worth returning to can be kept by name. Once there is something to keep
 
 Saved searches stand in a **Smart lists** section of their own on the Lists page, between the views above and the task lists of the server, each with the number of tasks it keeps. Choosing one shows what the search showed: every list, at every depth, finished and cancelled tasks included, narrowed by the words and the filters it holds. The section only appears once something has been saved.
 
-Press and hold a smart list for **Edit** and **Delete**, the delete waiting behind a remorse timer. **Edit** opens the search the set was saved from: its words are in the field, its filters are on, and the filter panel is already out, so what it holds can be read rather than guessed at. Narrow it, widen it, or clear it down to something else the way a fresh search is set up; **Update smart list** in the pulley menu then writes the change over the set it opened on, under the name it already has, and leaves the page. The name is not edited from there.
+Press and hold a smart list for **Edit** and **Delete**, the delete waiting behind a remorse timer. **Edit** opens the search the set was saved from: its words are in the field, its filters are on, and the filter panel is already out, so what it holds can be read rather than guessed at. Narrow it, widen it, or clear it down to something else the way a fresh search is set up; **Update smart list** in the pulley menu then writes the change over the set it opened on, under the name it already has, and leaves the page. The name is not edited from there. The same editor is reachable from **Edit smart list** in the task list's pulley menu while that set is the view on show.
 
 Deleting the one on show leaves the task list on All. Smart lists are kept on the device rather than on the server, so they are yours alone and they outlive a sign-out.
 
@@ -49,11 +49,13 @@ A task whose status is **Cancelled** asks for nothing further, so it counts as n
 
 **Show cancelled tasks**, on the settings page, decides whether All and the view of one list show them as well. It is off to begin with, so a cancelled task shows only under Completed. Turning it on gathers them into a **Cancelled** section at the foot of those lists too.
 
+**Sorting**, on the settings page, chooses the default order: **Due date**, **Start date**, **Priority** or **Name**, each ascending or descending. Missing dates and priorities always trail. The sections stay fixed, so the order applies inside To do, Completed and Cancelled. A smart list can save an order of its own; see [Filters](#filters).
+
 Wherever it appears, a cancelled task reads as struck through and muted. That is what tells it apart from a finished one, which is struck through but keeps its usual colour and a ticked box. A cancelled row carries no done box, and press and hold offers only **Edit** and **Delete**, because a cancelled task is not work waiting to be finished. It opens like any other, and **Edit** is where its status goes back to something open.
 
 ## The task list
 
-Tasks are grouped under **To do**, **Completed** and, where they are shown, **Cancelled**. Within a group, dated tasks come first in order of their date and undated ones trail. A row shows the title, the due date and time if the task has one, a repeat mark if it repeats, an alarm mark if it carries a reminder, and how many of its subtasks are done. In the views that mix lists, a coloured bar on the left says which list a task belongs to.
+Tasks are grouped under **To do**, **Completed** and, where they are shown, **Cancelled**. Within a group, the default order is due date, with undated tasks last; the settings page can change that to start date, priority or name. A row shows the title, the due date and time if the task has one, a repeat mark if it repeats, an alarm mark if it carries a reminder, and how many of its subtasks are done. In the views that mix lists, a coloured bar on the left says which list a task belongs to.
 
 Tap the switch on a row to mark a task done or open again. Tap the rest of the row to open the task. Press and hold for **Edit**, **Complete repeating task** on a repeating task, and **Delete**; deleting a task with subtasks says how many tasks will go. **Complete repeating task** waits behind a remorse timer, then stops the series at the occurrence it has reached; see [Viewing and editing](editing).
 
@@ -75,7 +77,11 @@ The pulley menu offers **Refresh**, **Search** and **New task**. A new task star
 - **Repeats** keeps tasks that do, or do not, repeat. The rule is read from the task itself, so a repeating task made in Nextcloud is found here as well.
 - **Reminder set** keeps tasks that do, or do not, carry a reminder.
 
-**Clear filters** empties the panel. Leaving the search page clears the filters along with the text; a search worth keeping is saved as a [smart list](#smart-lists) first.
+### Sorting
+
+At the foot of the panel, **Sorting** chooses the order of the results: **Default (global)**, **Due date**, **Start date**, **Priority** or **Name**, with **Ascending** or **Descending**. Default follows the settings page; any other choice counts as a filter and is saved with the smart list. Missing dates and priorities stay last in both directions.
+
+**Clear filters** empties the panel and returns sorting to **Default (global)**. Leaving the search page clears the filters along with the text; a search worth keeping is saved as a [smart list](#smart-lists) first.
 
 On the Lists page the pulley menu leads to **About**, **Settings** and **Refresh**. About shows the version, donations, translations, and the licence.
 

@@ -66,6 +66,18 @@ QString groupOf(const QString &status)
     return QStringLiteral("todo");
 }
 
+// The fixed order of the sections. Sorting never moves a completed row above
+// an open one, or the section headers would repeat.
+int groupRank(const QString &status)
+{
+    const QString group = groupOf(status);
+    if (group == QLatin1String("cancelled"))
+        return 2;
+    if (group == QLatin1String("completed"))
+        return 1;
+    return 0;
+}
+
 // The Completed view gathers everything no longer open: the tasks that were
 // finished and the ones that were cancelled, each under its own section.
 QVector<LocalTask> completedOf(const QVector<LocalTask> &tasks)
@@ -233,7 +245,8 @@ int activeFilterCount(const QVariantMap &f)
         !f.value(QStringLiteral("startDate")).toString().isEmpty(),
         !f.value(QStringLiteral("dueDate")).toString().isEmpty(),
         reminderWanted(f),
-        !f.value(QStringLiteral("recurrence")).toString().isEmpty()
+        !f.value(QStringLiteral("recurrence")).toString().isEmpty(),
+        !f.value(QStringLiteral("sort")).toString().isEmpty()
     };
     return std::count(set, set + (sizeof(set) / sizeof(set[0])), true);
 }
@@ -299,14 +312,18 @@ bool dayInSpan(const QDate &due, const QDate &now, const QString &within)
 
 // A task with no due day answers no span: it is due neither this week nor any
 // other.
+QDate dueDayOf(const LocalTask &task)
+{
+    return QDate::fromString(Ics::dateFromDue(task.due), QStringLiteral("yyyy-MM-dd"));
+}
+
 bool dueWithinPasses(const LocalTask &task, const QVariantMap &f)
 {
     const QString within = dueWithinKey(f);
     if (within.isEmpty())
         return true;
 
-    const QDate due = QDate::fromString(Ics::dateFromDue(task.due),
-                                        QStringLiteral("yyyy-MM-dd"));
+    const QDate due = dueDayOf(task);
     return due.isValid() && dayInSpan(due, QDate::currentDate(), within);
 }
 
@@ -385,6 +402,71 @@ QVector<LocalTask> filteredBy(const QVector<LocalTask> &tasks, const QVariantMap
     return out;
 }
 
+// A valid day comes before an empty one whichever way the sort runs; an empty
+// day at the top would put undated work ahead of everything else.
+bool dayBefore(const QDate &a, const QDate &b, bool descending)
+{
+    if (a.isValid() != b.isValid())
+        return a.isValid();
+    if (!a.isValid())
+        return false;
+    return descending ? a > b : a < b;
+}
+
+// Priority 0 means none, so it stays last in both directions. Among real
+// priorities, ascending is high to low: 1 is the highest.
+bool priorityBefore(int a, int b, bool descending)
+{
+    const bool aMissing = a <= 0;
+    const bool bMissing = b <= 0;
+    if (aMissing != bMissing)
+        return !aMissing;
+    if (aMissing)
+        return false;
+    return descending ? a > b : a < b;
+}
+
+bool taskLess(const LocalTask &a, const LocalTask &b, const QString &key,
+              bool descending, const QHash<QString, QDate> &starts)
+{
+    const int rankA = groupRank(a.status);
+    const int rankB = groupRank(b.status);
+    if (rankA != rankB)
+        return rankA < rankB;
+
+    if (key == QLatin1String("start")) {
+        const QDate dayA = starts.value(a.href);
+        const QDate dayB = starts.value(b.href);
+        if (dayA != dayB && (dayA.isValid() || dayB.isValid()))
+            return dayBefore(dayA, dayB, descending);
+    } else if (key == QLatin1String("priority")) {
+        if (a.priority != b.priority)
+            return priorityBefore(a.priority, b.priority, descending);
+    } else if (key == QLatin1String("name")) {
+        const int order = QString::localeAwareCompare(a.summary, b.summary);
+        if (order != 0)
+            return descending ? order > 0 : order < 0;
+    } else {
+        const QDate dayA = dueDayOf(a);
+        const QDate dayB = dueDayOf(b);
+        if (dayA != dayB && (dayA.isValid() || dayB.isValid()))
+            return dayBefore(dayA, dayB, descending);
+    }
+
+    // The same fallbacks in every order, so two rows never depend on the
+    // order they happened to arrive in.
+    const QDate dueA = dueDayOf(a);
+    const QDate dueB = dueDayOf(b);
+    if (dueA != dueB && (dueA.isValid() || dueB.isValid()))
+        return dayBefore(dueA, dueB, false);
+    if (a.priority != b.priority)
+        return priorityBefore(a.priority, b.priority, false);
+    const int order = QString::localeAwareCompare(a.summary, b.summary);
+    if (order != 0)
+        return order < 0;
+    return a.href < b.href;
+}
+
 // A row shows which list owns it by colour, so the colours are read once per
 // reload instead of once per row.
 QHash<QString, QString> colorsOf(const QVector<CalendarInfo> &calendars)
@@ -420,6 +502,8 @@ TaskModel::TaskModel(Store *store, QObject *parent)
     , m_showCompleted(true)
     , m_showCancelled(false)
     , m_searching(false)
+    , m_defaultSortKey(QStringLiteral("due"))
+    , m_defaultSortOrder(QStringLiteral("asc"))
 {
 }
 
@@ -445,6 +529,20 @@ void TaskModel::setShowCancelled(bool show)
         return;
 
     m_showCancelled = show;
+    reload();
+}
+
+void TaskModel::setDefaultSort(const QString &key, const QString &order)
+{
+    const QString nextKey = (key == QLatin1String("start") || key == QLatin1String("priority")
+                             || key == QLatin1String("name")) ? key : QStringLiteral("due");
+    const QString nextOrder = order == QLatin1String("desc") ? QStringLiteral("desc")
+                                                             : QStringLiteral("asc");
+    if (nextKey == m_defaultSortKey && nextOrder == m_defaultSortOrder)
+        return;
+
+    m_defaultSortKey = nextKey;
+    m_defaultSortOrder = nextOrder;
     reload();
 }
 
@@ -562,6 +660,11 @@ QVariantMap TaskModel::searchSet() const
     if (!m_search.isEmpty())
         out.insert(QStringLiteral("search"), m_search);
     return out;
+}
+
+QVariantMap TaskModel::smartListFilters() const
+{
+    return m_viewFilters;
 }
 
 void TaskModel::setSearch(const QString &text)
@@ -767,16 +870,57 @@ QVector<LocalTask> TaskModel::smartFiltered() const
 // The search view draws from every list, and a query or a filter does the
 // same from any view; otherwise the view holds, and only the mixed views
 // answer the completed and cancelled settings.
+QString TaskModel::effectiveSortKey() const
+{
+    const QVariantMap &filters = (m_filter == QLatin1String("smart") && !m_searching)
+            ? m_viewFilters : m_filters;
+    const QString key = filters.value(QStringLiteral("sort")).toString();
+    return key.isEmpty() ? m_defaultSortKey : key;
+}
+
+QString TaskModel::effectiveSortOrder() const
+{
+    const QVariantMap &filters = (m_filter == QLatin1String("smart") && !m_searching)
+            ? m_viewFilters : m_filters;
+    if (!filters.value(QStringLiteral("sort")).toString().isEmpty()) {
+        const QString order = filters.value(QStringLiteral("sortOrder")).toString();
+        if (order == QLatin1String("asc") || order == QLatin1String("desc"))
+            return order;
+    }
+    return m_defaultSortOrder;
+}
+
+void TaskModel::sortItems(QVector<LocalTask> *items) const
+{
+    const QString key = effectiveSortKey();
+    const bool descending = effectiveSortOrder() == QLatin1String("desc");
+    QHash<QString, QDate> starts;
+    if (key == QLatin1String("start")) {
+        for (const LocalTask &task : *items)
+            starts.insert(task.href, QDate::fromString(startDayOf(task),
+                                                       QStringLiteral("yyyy-MM-dd")));
+    }
+
+    std::stable_sort(items->begin(), items->end(),
+                     [&key, descending, &starts](const LocalTask &a, const LocalTask &b) {
+        return taskLess(a, b, key, descending, starts);
+    });
+}
+
 QVector<LocalTask> TaskModel::computeItems() const
 {
+    QVector<LocalTask> items;
     if (m_searching || !m_search.isEmpty() || filtersActive())
-        return searched();
-    if (m_filter == QLatin1String("smart"))
-        return smartFiltered();
+        items = searched();
+    else if (m_filter == QLatin1String("smart"))
+        items = smartFiltered();
+    else {
+        items = filtered();
+        if (isMixedView())
+            items = withSettings(items);
+    }
 
-    QVector<LocalTask> items = filtered();
-    if (isMixedView())
-        items = withSettings(items);
+    sortItems(&items);
     return items;
 }
 

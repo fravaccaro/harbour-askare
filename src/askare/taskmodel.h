@@ -92,6 +92,9 @@ public:
     // The query and the filters as one set, which is what a smart list saves.
     // The query rides along under a key of its own.
     Q_INVOKABLE QVariantMap searchSet() const;
+    // The saved set the smart view is showing, query and all. Empty outside a
+    // smart view, so the page can open its editor without asking Config.
+    Q_INVOKABLE QVariantMap smartListFilters() const;
     // Looks through every task in every list. An empty query shows the view
     // in full again, unless a filter still narrows it.
     void setSearch(const QString &text);
@@ -103,6 +106,9 @@ public:
     void setShowCompleted(bool show);
     // The same for cancelled tasks, which the actionable views never show.
     void setShowCancelled(bool show);
+    // The fallback order normal views use. A smart list may carry its own sort
+    // in the saved filter set.
+    void setDefaultSort(const QString &key, const QString &order);
     // Opens or closes the search view. Closing it restores the view the search
     // was opened over.
     void setSearching(bool searching);
@@ -149,6 +155,10 @@ private:
     QVector<LocalTask> smartFiltered() const;
     // The rows the current view holds, before the model takes them on.
     QVector<LocalTask> computeItems() const;
+    // The order the current view asks for: its own saved sort, or the default.
+    QString effectiveSortKey() const;
+    QString effectiveSortOrder() const;
+    void sortItems(QVector<LocalTask> *items) const;
     // The row's recurrence, read from its file the first time a delegate asks.
     RecurrenceRow recurrenceOf(const LocalTask &task) const;
     // Brings m_items to \a next in place, by insert, move and remove, so a
@@ -174,6 +184,8 @@ private:
     bool m_showCompleted;
     bool m_showCancelled;
     bool m_searching;
+    QString m_defaultSortKey;
+    QString m_defaultSortOrder;
     QVector<LocalTask> m_items;
     QHash<QString, ChildTally> m_tallies;
     QHash<QString, QString> m_colors;

@@ -5,9 +5,23 @@ Page {
     id: page
 
     readonly property var intervals: [0, 5, 15, 30, 60]
+    readonly property var sortKeys: ["due", "start", "priority", "name"]
+    readonly property var sortLabels: [qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
+    readonly property var sortOrders: ["asc", "desc"]
+    readonly property var sortOrderLabels: [qsTr("Ascending"), qsTr("Descending")]
 
     function intervalIndex(minutes) {
         var index = page.intervals.indexOf(minutes);
+        return index < 0 ? 0 : index;
+    }
+
+    function sortIndex(key) {
+        var index = page.sortKeys.indexOf(key);
+        return index < 0 ? 0 : index;
+    }
+
+    function orderIndex(order) {
+        var index = page.sortOrders.indexOf(order);
         return index < 0 ? 0 : index;
     }
 
@@ -48,6 +62,71 @@ Page {
                 description: qsTr("Cancelled tasks will appear under the Cancelled section.")
                 checked: Askare.showCancelledTasks
                 onCheckedChanged: Askare.showCancelledTasks = checked
+            }
+
+            SectionHeader {
+                text: qsTr("Sorting")
+            }
+
+            ComboBox {
+                // Guards the stored value against the index changes that happen
+                // while the menu is still being built.
+                property bool ready: false
+
+                width: parent.width
+                label: qsTr("Sort tasks by")
+                description: qsTr("Used by the task lists. A smart list can save its own order.")
+                Component.onCompleted: {
+                    currentIndex = page.sortIndex(Askare.sortKey);
+                    ready = true;
+                }
+                onCurrentIndexChanged: {
+                    if (ready && currentIndex >= 0)
+                        Askare.sortKey = page.sortKeys[currentIndex];
+
+                }
+
+                menu: ContextMenu {
+                    Repeater {
+                        model: page.sortLabels
+
+                        MenuItem {
+                            text: modelData
+                        }
+
+                    }
+
+                }
+
+            }
+
+            ComboBox {
+                property bool ready: false
+
+                width: parent.width
+                label: qsTr("Direction")
+                Component.onCompleted: {
+                    currentIndex = page.orderIndex(Askare.sortOrder);
+                    ready = true;
+                }
+                onCurrentIndexChanged: {
+                    if (ready && currentIndex >= 0)
+                        Askare.sortOrder = page.sortOrders[currentIndex];
+
+                }
+
+                menu: ContextMenu {
+                    Repeater {
+                        model: page.sortOrderLabels
+
+                        MenuItem {
+                            text: modelData
+                        }
+
+                    }
+
+                }
+
             }
 
             SectionHeader {

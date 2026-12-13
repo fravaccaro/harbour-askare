@@ -27,6 +27,10 @@ SilicaFlickable {
     readonly property var completionModes: ["atLeast", "atMost"]
     readonly property var reminderModes: ["any", "yes", "no"]
     readonly property var recurrenceModes: ["", "yes", "no"]
+    readonly property var sortModes: ["", "due", "start", "priority", "name"]
+    readonly property var sortLabels: [qsTr("Default (global)"), qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
+    readonly property var orderModes: ["asc", "desc"]
+    readonly property var orderLabels: [qsTr("Ascending"), qsTr("Descending")]
     // The empty first span is Any, which leaves the filter off. The labels run
     // beside the spans, so the menu and what it writes stay in step.
     readonly property var withinModes: ["", "today", "week", "month"]
@@ -121,7 +125,9 @@ SilicaFlickable {
             "dueDate": form.dueDate,
             "dueMode": form.dueMode,
             "recurrence": form.recurrenceModes[recurrenceBox.currentIndex],
-            "reminder": form.reminderModes[reminderBox.currentIndex]
+            "reminder": form.reminderModes[reminderBox.currentIndex],
+            "sort": form.sortModes[sortBox.currentIndex],
+            "sortOrder": form.orderModes[orderBox.currentIndex]
         };
     }
 
@@ -141,6 +147,8 @@ SilicaFlickable {
         form.dueMode = "on";
         recurrenceBox.currentIndex = 0;
         reminderBox.currentIndex = 0;
+        sortBox.currentIndex = 0;
+        orderBox.currentIndex = 0;
         form.resetting = false;
         Tasks.filters = {
         };
@@ -175,6 +183,11 @@ SilicaFlickable {
 
         var reminder = form.reminderModes.indexOf(filters.reminder);
         reminderBox.currentIndex = reminder >= 0 ? reminder : 0;
+
+        var sort = form.sortModes.indexOf(filters.sort || "");
+        sortBox.currentIndex = sort >= 0 ? sort : 0;
+        var order = form.orderModes.indexOf(filters.sortOrder || "asc");
+        orderBox.currentIndex = sortBox.currentIndex > 0 && order >= 0 ? order : 0;
     }
 
     function fillDates(filters) {
@@ -588,6 +601,73 @@ SilicaFlickable {
 
                 MenuItem {
                     text: qsTr("No")
+                }
+
+            }
+
+        }
+
+        SectionHeader {
+            text: qsTr("Sorting")
+        }
+
+        IconComboBox {
+            id: sortBox
+
+            width: parent.width
+            label: qsTr("Sort by")
+            icon.source: "image://theme/icon-m-levels"
+            currentIndex: 0
+            onCurrentIndexChanged: {
+                if (form.resetting)
+                    return;
+
+                if (currentIndex === 0)
+                    orderBox.currentIndex = 0;
+
+                form.apply();
+            }
+
+            menu: ContextMenu {
+                Repeater {
+                    model: form.sortLabels
+
+                    MenuItem {
+                        text: modelData
+                        horizontalAlignment: Text.AlignLeft
+                        leftPadding: Theme.iconSizeMedium + Theme.paddingMedium
+                    }
+
+                }
+
+            }
+
+        }
+
+        IconComboBox {
+            id: orderBox
+
+            width: parent.width
+            enabled: sortBox.currentIndex > 0
+            label: qsTr("Direction")
+            icon.source: "image://theme/icon-m-diagnostic"
+            currentIndex: 0
+            onCurrentIndexChanged: {
+                if (!form.resetting)
+                    form.apply();
+
+            }
+
+            menu: ContextMenu {
+                Repeater {
+                    model: form.orderLabels
+
+                    MenuItem {
+                        text: modelData
+                        horizontalAlignment: Text.AlignLeft
+                        leftPadding: Theme.iconSizeMedium + Theme.paddingMedium
+                    }
+
                 }
 
             }
