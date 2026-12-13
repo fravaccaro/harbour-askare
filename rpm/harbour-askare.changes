@@ -1,4 +1,12 @@
 * Sun Nov 8 2026 fravaccaro 0.3.0-1
+- Recurring tasks support
+- "Add smart list" shortcut
+- German translation
+- Icon labels for recurring tasks and tasks with a reminder
+- Start within filter
+- Fixed formatting 
+
+* Sun Nov 8 2026 fravaccaro 0.3.0-1
 - New tag icon
 - Smart lists
 
