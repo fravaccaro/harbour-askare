@@ -203,6 +203,7 @@ Page {
                 visible: page.priority > 0
                 text: priorityBands.labelFor(page.priority)
                 icon.source: priorityBands.iconFor(page.priority)
+                icon.color: Theme.primaryColor
             }
 
             IconField {

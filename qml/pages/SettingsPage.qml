@@ -7,8 +7,18 @@ Page {
     readonly property var intervals: [0, 5, 15, 30, 60]
     readonly property var sortKeys: ["due", "start", "priority", "name"]
     readonly property var sortLabels: [qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
+    readonly property var sortIcons: [
+        "image://theme/icon-m-date",
+        "image://theme/icon-m-date",
+        Qt.resolvedUrl("../icons/icon-m-priority-high.svg"),
+        "image://theme/icon-m-edit"
+    ]
     readonly property var sortOrders: ["asc", "desc"]
     readonly property var sortOrderLabels: [qsTr("Ascending"), qsTr("Descending")]
+    readonly property var sortOrderIcons: [
+        Qt.resolvedUrl("../icons/icon-m-sort-asc.svg"),
+        Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")
+    ]
 
     function intervalIndex(minutes) {
         var index = page.intervals.indexOf(minutes);
@@ -68,7 +78,7 @@ Page {
                 text: qsTr("Sorting")
             }
 
-            ComboBox {
+            IconComboBox {
                 // Guards the stored value against the index changes that happen
                 // while the menu is still being built.
                 property bool ready: false
@@ -76,6 +86,7 @@ Page {
                 width: parent.width
                 label: qsTr("Sort tasks by")
                 description: qsTr("Used by the task lists. A smart list can save its own order.")
+                icon.color: Theme.primaryColor
                 Component.onCompleted: {
                     currentIndex = page.sortIndex(Askare.sortKey);
                     ready = true;
@@ -90,8 +101,10 @@ Page {
                     Repeater {
                         model: page.sortLabels
 
-                        MenuItem {
+                        IconMenuItem {
                             text: modelData
+                            icon.source: page.sortIcons[index]
+                            icon.color: Theme.primaryColor
                         }
 
                     }
@@ -100,11 +113,12 @@ Page {
 
             }
 
-            ComboBox {
+            IconComboBox {
                 property bool ready: false
 
                 width: parent.width
                 label: qsTr("Direction")
+                icon.color: Theme.primaryColor
                 Component.onCompleted: {
                     currentIndex = page.orderIndex(Askare.sortOrder);
                     ready = true;
@@ -119,8 +133,10 @@ Page {
                     Repeater {
                         model: page.sortOrderLabels
 
-                        MenuItem {
+                        IconMenuItem {
                             text: modelData
+                            icon.source: page.sortOrderIcons[index]
+                            icon.color: Theme.primaryColor
                         }
 
                     }

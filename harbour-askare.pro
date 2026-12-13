@@ -81,6 +81,13 @@ DISTFILES += \
     translations/desktop/it.po \
     icons/harbour-askare.svg \
     qml/harbour-askare.qml \
+    qml/icons/icon-m-priority-high.svg \
+    qml/icons/icon-m-priority-low.svg \
+    qml/icons/icon-m-priority-medium.svg \
+    qml/icons/icon-m-priority.svg \
+    qml/icons/icon-m-sort-asc.svg \
+    qml/icons/icon-m-sort-desc.svg \
+    qml/icons/icon-m-sort.svg \
     qml/icons/icon-m-tag.svg \
     qml/components/AskareNotification.qml \
     qml/components/AskareSupportDialog.qml \

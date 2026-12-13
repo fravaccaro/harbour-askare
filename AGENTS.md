@@ -104,6 +104,7 @@ This document is a living contract. Keeping it accurate is part of the implement
 | `src/askare/smartlistmodel.*` | Saved searches, with the count of each |
 | `qml/pages/*` | Silica pages |
 | `qml/components/*` | Shared QML such as the SupportMe dialog |
+| `qml/icons/*` | Custom 112×112 wireframe SVG field and menu icons |
 | `qml/modules/Opal/*` | Bundled Opal About, SupportMe, and LinkHandler modules |
 | `harbour-askare.desktop.in` | The template the desktop file is generated from, holding its English strings |
 | `translations/desktop/*` | The gettext resource of those strings: the `.pot`, a `.po` per language and `LINGUAS` |

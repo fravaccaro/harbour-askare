@@ -99,6 +99,7 @@ IconComboBox {
     currentIndex: -1
     description: root.summary()
     icon.source: root.activeIcon()
+    icon.color: Theme.primaryColor
     onCurrentIndexChanged: {
         if (currentIndex >= 0)
             currentIndex = -1;
@@ -124,6 +125,7 @@ IconComboBox {
                     anchors.verticalCenter: parent.verticalCenter
                     sourceSize.width: Theme.iconSizeMedium
                     sourceSize.height: Theme.iconSizeMedium
+                    color: Theme.primaryColor
                     highlighted: parent.highlighted
                     source: modelData.icon ? modelData.icon : ""
                 }

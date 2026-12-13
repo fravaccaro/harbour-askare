@@ -385,7 +385,8 @@ Dialog {
 
                 width: parent.width
                 description: qsTr("Priority")
-                icon.source: "image://theme/icon-m-levels"
+                icon.source: priorityBands.iconFor(page.priority)
+                icon.color: Theme.primaryColor
                 lineCenterY: prioritySlider.height - Theme.itemSizeSmall / 2
                 lineBottomY: lineCenterY
 

@@ -29,8 +29,19 @@ SilicaFlickable {
     readonly property var recurrenceModes: ["", "yes", "no"]
     readonly property var sortModes: ["", "due", "start", "priority", "name"]
     readonly property var sortLabels: [qsTr("Default (global)"), qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
+    readonly property var sortIcons: [
+        Qt.resolvedUrl("../icons/icon-m-sort.svg"),
+        "image://theme/icon-m-date",
+        "image://theme/icon-m-date",
+        Qt.resolvedUrl("../icons/icon-m-priority-high.svg"),
+        "image://theme/icon-m-edit"
+    ]
     readonly property var orderModes: ["asc", "desc"]
     readonly property var orderLabels: [qsTr("Ascending"), qsTr("Descending")]
+    readonly property var orderIcons: [
+        Qt.resolvedUrl("../icons/icon-m-sort-asc.svg"),
+        Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")
+    ]
     readonly property var subtaskModes: ["", "top", "only"]
     readonly property var subtaskLabels: [qsTr("Any"), qsTr("Top-level only"), qsTr("Subtasks only")]
     // The empty first span is Any, which leaves the filter off. The labels run
@@ -40,7 +51,7 @@ SilicaFlickable {
     readonly property var priorityOptions: [{
         "value": "none",
         "text": priorityHelper.labelFor(0),
-        "icon": "image://theme/icon-m-levels"
+        "icon": priorityHelper.iconFor(0)
     }, {
         "value": "high",
         "text": priorityHelper.labelFor(1),
@@ -296,7 +307,7 @@ SilicaFlickable {
             id: priorityBox
 
             title: qsTr("Priority")
-            defaultIcon: "image://theme/icon-m-levels"
+            defaultIcon: priorityHelper.iconFor(0)
             options: form.priorityOptions
             onSelectionChanged: {
                 if (!form.resetting)
@@ -651,7 +662,7 @@ SilicaFlickable {
 
             width: parent.width
             label: qsTr("Sort by")
-            icon.source: "image://theme/icon-m-levels"
+            icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (form.resetting)
@@ -667,10 +678,10 @@ SilicaFlickable {
                 Repeater {
                     model: form.sortLabels
 
-                    MenuItem {
+                    IconMenuItem {
                         text: modelData
-                        horizontalAlignment: Text.AlignLeft
-                        leftPadding: Theme.iconSizeMedium + Theme.paddingMedium
+                        icon.source: form.sortIcons[index]
+                        icon.color: Theme.primaryColor
                     }
 
                 }
@@ -685,7 +696,7 @@ SilicaFlickable {
             width: parent.width
             enabled: sortBox.currentIndex > 0
             label: qsTr("Direction")
-            icon.source: "image://theme/icon-m-diagnostic"
+            icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (!form.resetting)
@@ -697,10 +708,10 @@ SilicaFlickable {
                 Repeater {
                     model: form.orderLabels
 
-                    MenuItem {
+                    IconMenuItem {
                         text: modelData
-                        horizontalAlignment: Text.AlignLeft
-                        leftPadding: Theme.iconSizeMedium + Theme.paddingMedium
+                        icon.source: form.orderIcons[index]
+                        icon.color: Theme.primaryColor
                     }
 
                 }
