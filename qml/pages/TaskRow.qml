@@ -139,12 +139,14 @@ ListItem {
         Row {
             id: dueRow
 
-            readonly property real markWidth: (recurrenceMark.visible ? recurrenceMark.width + spacing : 0) + (reminderMark.visible ? reminderMark.width + spacing : 0)
+            readonly property real markWidth: (recurrenceSlot.visible ? recurrenceSlot.width + spacing : 0) + (reminderSlot.visible ? reminderSlot.width + spacing : 0)
             width: parent.width
             visible: root.dueLine() !== "" || root.recurring || root.hasReminder
             spacing: Theme.paddingSmall
 
             Label {
+                id: dueLabel
+
                 width: Math.min(implicitWidth, parent.width - dueRow.markWidth)
                 visible: root.dueLine() !== ""
                 maximumLineCount: 1
@@ -154,24 +156,46 @@ ListItem {
                 text: root.dueLine()
             }
 
-            Icon {
-                id: recurrenceMark
+            Item {
+                id: recurrenceSlot
 
+                width: Theme.fontSizeExtraSmall
+                height: Math.max(dueLabel.implicitHeight, Theme.fontSizeExtraSmall)
                 visible: root.recurring
-                source: "image://theme/icon-m-refresh"
-                color: Theme.secondaryColor
-                sourceSize.width: Theme.fontSizeExtraSmall
-                sourceSize.height: Theme.fontSizeExtraSmall
+
+                Icon {
+                    id: recurrenceMark
+
+                    width: Theme.fontSizeExtraSmall
+                    height: Theme.fontSizeExtraSmall
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "image://theme/icon-m-refresh"
+                    color: Theme.secondaryColor
+                    sourceSize.width: Theme.fontSizeExtraSmall
+                    sourceSize.height: Theme.fontSizeExtraSmall
+                }
+
             }
 
-            Icon {
-                id: reminderMark
+            Item {
+                id: reminderSlot
 
+                width: Theme.fontSizeExtraSmall
+                height: Math.max(dueLabel.implicitHeight, Theme.fontSizeExtraSmall)
                 visible: root.hasReminder
-                source: "image://theme/icon-m-alarm"
-                color: Theme.secondaryColor
-                sourceSize.width: Theme.fontSizeExtraSmall
-                sourceSize.height: Theme.fontSizeExtraSmall
+
+                Icon {
+                    id: reminderMark
+
+                    width: Theme.fontSizeExtraSmall
+                    height: Theme.fontSizeExtraSmall
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "image://theme/icon-m-alarm"
+                    color: Theme.secondaryColor
+                    sourceSize.width: Theme.fontSizeExtraSmall
+                    sourceSize.height: Theme.fontSizeExtraSmall
+                }
+
             }
 
         }
