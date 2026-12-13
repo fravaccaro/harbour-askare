@@ -75,6 +75,7 @@ private slots:
     void marksATaskRecurring();
     void leavesAnUnreadRuleAlone();
     void keepsOverridesAsWritten();
+    void rewritesTextOnce();
     void dropsTheOverrides();
     void takesTheOccurrenceTheSeriesReached();
     void skipsTheDaysClosed();
@@ -151,6 +152,21 @@ void TestIcs::keepsOverridesAsWritten()
     // with: another client's record of that occurrence is not rewritten.
     QCOMPARE(after.size(), before.size());
     QCOMPARE(after.last(), QStringLiteral("END:VCALENDAR"));
+}
+
+void TestIcs::rewritesTextOnce()
+{
+    TodoFields fields;
+    fields.uid = QStringLiteral("notes");
+    fields.summary = QStringLiteral("A\\B,C;D");
+    fields.description = QStringLiteral("first\nsecond\\third,fourth;fifth");
+
+    const QString ics = Ics::create(fields);
+    const QString rewritten = Ics::rewrite(ics, Ics::parse(ics));
+    const TodoFields again = Ics::parse(rewritten);
+
+    QCOMPARE(again.summary, fields.summary);
+    QCOMPARE(again.description, fields.description);
 }
 
 void TestIcs::dropsTheOverrides()

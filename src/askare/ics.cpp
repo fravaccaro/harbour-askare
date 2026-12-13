@@ -264,10 +264,13 @@ QString valueOrEmpty(const TodoFields &fields, const QString &name)
 {
     if (name == QLatin1String("UID"))
         return fields.uid;
+    // SUMMARY and DESCRIPTION are escaped by fieldLine(), which is where every
+    // text line is written. Escaping them here as well turned a line break into
+    // the two characters "\n" on every rewrite.
     if (name == QLatin1String("SUMMARY"))
-        return Ics::escape(fields.summary);
+        return fields.summary;
     if (name == QLatin1String("DESCRIPTION"))
-        return Ics::escape(fields.description);
+        return fields.description;
     // LOCATION is a text value, so it is escaped here and written verbatim by
     // fieldLine. URL is a URI and passes through unescaped.
     if (name == QLatin1String("LOCATION"))
