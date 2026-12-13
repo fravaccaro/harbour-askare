@@ -26,10 +26,11 @@ SilicaFlickable {
     readonly property var dateModes: ["on", "before", "after"]
     readonly property var completionModes: ["atLeast", "atMost"]
     readonly property var reminderModes: ["any", "yes", "no"]
+    readonly property var recurrenceModes: ["", "yes", "no"]
     // The empty first span is Any, which leaves the filter off. The labels run
     // beside the spans, so the menu and what it writes stay in step.
-    readonly property var dueWithinModes: ["", "today", "week", "month"]
-    readonly property var dueWithinLabels: [qsTr("Any"), qsTr("Today"), qsTr("This week"), qsTr("This month")]
+    readonly property var withinModes: ["", "today", "week", "month"]
+    readonly property var withinLabels: [qsTr("Any"), qsTr("Today"), qsTr("This week"), qsTr("This month")]
     readonly property var priorityOptions: [{
         "value": "none",
         "text": priorityHelper.labelFor(0),
@@ -113,11 +114,13 @@ SilicaFlickable {
             "tags": tagChips.selected,
             "completion": completionSlider.value,
             "completionMode": form.completionMode,
-            "dueWithin": form.dueWithinModes[dueWithinBox.currentIndex],
+            "startWithin": form.withinModes[startWithinBox.currentIndex],
+            "dueWithin": form.withinModes[dueWithinBox.currentIndex],
             "startDate": form.startDate,
             "startMode": form.startMode,
             "dueDate": form.dueDate,
             "dueMode": form.dueMode,
+            "recurrence": form.recurrenceModes[recurrenceBox.currentIndex],
             "reminder": form.reminderModes[reminderBox.currentIndex]
         };
     }
@@ -130,11 +133,13 @@ SilicaFlickable {
         tagChips.clear();
         completionSlider.value = 0;
         form.completionMode = "atLeast";
+        startWithinBox.currentIndex = 0;
         dueWithinBox.currentIndex = 0;
         form.startDate = "";
         form.startMode = "on";
         form.dueDate = "";
         form.dueMode = "on";
+        recurrenceBox.currentIndex = 0;
         reminderBox.currentIndex = 0;
         form.resetting = false;
         Tasks.filters = {
@@ -158,8 +163,16 @@ SilicaFlickable {
         tagChips.selected = filters.tags || [];
         completionSlider.value = filters.completion || 0;
         form.completionMode = filters.completionMode === "atMost" ? "atMost" : "atLeast";
-        dueWithinBox.currentIndex = form.dueWithinModes.indexOf(form.dueWithinOf(filters));
+        startWithinBox.currentIndex = form.withinModes.indexOf(filters.startWithin || "");
+        if (startWithinBox.currentIndex < 0)
+            startWithinBox.currentIndex = 0;
+
+        dueWithinBox.currentIndex = form.withinModes.indexOf(form.dueWithinOf(filters));
         form.fillDates(filters);
+        recurrenceBox.currentIndex = form.recurrenceModes.indexOf(filters.recurrence);
+        if (recurrenceBox.currentIndex < 0)
+            recurrenceBox.currentIndex = 0;
+
         var reminder = form.reminderModes.indexOf(filters.reminder);
         reminderBox.currentIndex = reminder >= 0 ? reminder : 0;
     }
@@ -174,7 +187,7 @@ SilicaFlickable {
     // The span a saved set holds. A set saved before the span existed names
     // today with a boolean of its own, and one naming neither reads as Any.
     function dueWithinOf(filters) {
-        if (form.dueWithinModes.indexOf(filters.dueWithin) >= 0)
+        if (form.withinModes.indexOf(filters.dueWithin) >= 0)
             return filters.dueWithin;
 
         return filters.dueToday ? "today" : "";
@@ -329,8 +342,39 @@ SilicaFlickable {
             text: qsTr("Schedule")
         }
 
-        // The three spans are mutually exclusive, so they read as one choice
-        // rather than as three toggles.
+        // Each span is mutually exclusive, so it reads as one choice rather
+        // than as three toggles.
+        IconComboBox {
+            id: startWithinBox
+
+            width: parent.width
+            label: qsTr("Start within")
+            icon.source: "image://theme/icon-m-day-view"
+            currentIndex: 0
+            onCurrentIndexChanged: {
+                if (!form.resetting)
+                    form.apply();
+
+            }
+
+            // A ContextMenu centres its rows. These read down the same left
+            // edge as the option menus above them instead.
+            menu: ContextMenu {
+                Repeater {
+                    model: form.withinLabels
+
+                    MenuItem {
+                        text: modelData
+                        horizontalAlignment: Text.AlignLeft
+                        leftPadding: Theme.iconSizeMedium + Theme.paddingMedium
+                    }
+
+                }
+
+            }
+
+        }
+
         IconComboBox {
             id: dueWithinBox
 
@@ -348,7 +392,7 @@ SilicaFlickable {
             // edge as the option menus above them instead.
             menu: ContextMenu {
                 Repeater {
-                    model: form.dueWithinLabels
+                    model: form.withinLabels
 
                     MenuItem {
                         text: modelData
@@ -488,6 +532,36 @@ SilicaFlickable {
                 form.dueDate = "";
                 form.apply();
             }
+        }
+
+        IconComboBox {
+            id: recurrenceBox
+
+            width: parent.width
+            label: qsTr("Repeats")
+            icon.source: "image://theme/icon-m-refresh"
+            currentIndex: 0
+            onCurrentIndexChanged: {
+                if (!form.resetting)
+                    form.apply();
+
+            }
+
+            menu: ContextMenu {
+                MenuItem {
+                    text: qsTr("Any")
+                }
+
+                MenuItem {
+                    text: qsTr("Yes")
+                }
+
+                MenuItem {
+                    text: qsTr("No")
+                }
+
+            }
+
         }
 
         IconComboBox {

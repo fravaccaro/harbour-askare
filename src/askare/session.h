@@ -12,6 +12,7 @@
 
 #include "config.h"
 #include "davclient.h"
+#include "ics.h"
 #include "loginflow.h"
 #include "store.h"
 #include "types.h"
@@ -91,8 +92,14 @@ public:
     Q_INVOKABLE void toggleDone(const QString &href);
     // Completes a task without flipping it open again.
     Q_INVOKABLE void markDone(const QString &href);
+    // Stops a repeating task at the occurrence it has reached, leaving the
+    // occurrences already completed in the file.
+    Q_INVOKABLE void completeSeries(const QString &href);
     Q_INVOKABLE QString renderNotes(const QString &markdown) const;
     Q_INVOKABLE QVariantMap taskFields(const QString &href) const;
+    // The plain repeat object the editor and its dialog use, as words. An empty
+    // object, or one naming no frequency, is a task that does not repeat.
+    Q_INVOKABLE QString repeatText(const QVariantMap &repeat) const;
     // The task another app's share makes, keyed as taskFields() is, so the
     // editor is opened with it the way an existing task is. Neither writes
     // anything: the task is the editor's to save, as one typed by hand is. An
@@ -165,6 +172,19 @@ private:
     void pushDirty();
     void applyPercent(const QString &href, int percent);
     LocalTask editedTask(const QVariantMap &fields) const;
+    // The task as its resource now reads, owed to the server.
+    LocalTask carried(const LocalTask &task, const QString &ics,
+                      const TodoFields &fields) const;
+    // A repeating task after this edit: the occurrence marked done, or the last
+    // one taken back. Invalid when the edit is the master's own.
+    Ics::Revision revisedSeries(const LocalTask &task, const TodoFields &fields) const;
+    // The user's fields written over the file, but with the master's state,
+    // which completion() works out for itself.
+    QString fieldsOnMaster(const QString &ics, const TodoFields &fields) const;
+    // Reloads the views when the date turns, so Today empties at midnight
+    // rather than on the next sync.
+    void applyDayTimer();
+    void onDayTurned();
     void onLoginUrl(const QString &url);
     void onLoggedIn(const QString &server, const QString &user,
                     const QString &password);
@@ -199,6 +219,7 @@ private:
     LoginFlow m_login;
     DavClient m_dav;
     QTimer m_syncTimer;
+    QTimer m_dayTimer;
     QVector<CalendarInfo> m_pendingCalendars;
     QVector<LocalTask> m_pendingUploads;
     // The task the write now on the wire was built from. The answer is taken

@@ -18,6 +18,14 @@ Page {
     property int priority: 0
     property int percent: 0
     property int reminder: -1
+    property bool recurring: false
+    property bool hasRecurrence: false
+    property bool recurrenceSupported: false
+    property bool seriesClosed: false
+    property bool seriesOpen: false
+    property string recurrence
+    property var repeat: ({
+    })
     property string status: "NEEDS-ACTION"
     property string location
     property string url
@@ -76,6 +84,21 @@ Page {
 
     function toggleDone() {
         Askare.toggleDone(page.href);
+    }
+
+    // A repeating task is finished one occurrence at a time, so the action
+    // names that rather than the series.
+    function doneLabel() {
+        if (page.isDone)
+            return page.seriesClosed ? qsTr("Reopen repeating task") : (page.recurring ? qsTr("Reopen last repeat") : qsTr("Mark to-do"));
+
+        return page.recurring ? qsTr("Complete this repeat") : qsTr("Mark done");
+    }
+
+    function completeSeries() {
+        Remorse.popupAction(page, qsTr("Completing repeating task"), function() {
+            Askare.completeSeries(page.href);
+        });
     }
 
     function remove() {
@@ -143,8 +166,14 @@ Page {
             }
 
             MenuItem {
-                text: page.isDone ? qsTr("Mark to-do") : qsTr("Mark done")
+                text: page.doneLabel()
                 onClicked: page.toggleDone()
+            }
+
+            MenuItem {
+                visible: page.seriesOpen && !page.isDone && page.status !== "CANCELLED"
+                text: qsTr("Complete repeating task")
+                onClicked: page.completeSeries()
             }
 
         }
@@ -218,7 +247,7 @@ Page {
             }
 
             SectionHeader {
-                visible: page.startDate !== "" || page.dueDate !== "" || page.reminder >= 0
+                visible: page.startDate !== "" || page.dueDate !== "" || page.reminder >= 0 || page.hasRecurrence
                 text: qsTr("Schedule")
             }
 
@@ -234,6 +263,24 @@ Page {
                 visible: page.dueDate !== ""
                 text: page.moment(page.dueDate, page.dueTime)
                 icon.source: "image://theme/icon-m-date"
+            }
+
+            IconMenuItem {
+                description: qsTr("Repeats")
+                visible: page.hasRecurrence
+                text: page.recurrence
+                icon.source: "image://theme/icon-m-refresh"
+            }
+
+            // A rule the editor cannot carry whole says where to change it.
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                visible: page.hasRecurrence && !page.recurrenceSupported
+                wrapMode: Text.WordWrap
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeExtraSmall
+                text: qsTr("Askare cannot edit this rule. Change it in Nextcloud.")
             }
 
             IconMenuItem {
@@ -329,6 +376,8 @@ Page {
                     width: page.width
                     summary: modelData.summary
                     dueText: page.moment(modelData.dueDate, modelData.dueTime)
+                    recurring: modelData.hasRecurrence
+                    hasReminder: modelData.reminder >= 0
                     done: modelData.done
                     cancelled: modelData.cancelled
                     subtreeCount: Askare.subtreeSize(modelData.href)

@@ -295,6 +295,10 @@
         <source>Smart lists</source>
         <translation>Elenchi intelligenti</translation>
     </message>
+    <message>
+        <source>Add smart list</source>
+        <translation>Aggiungi elenco intelligente</translation>
+    </message>
 </context>
 <context>
     <name>LoginFlow</name>
@@ -577,6 +581,136 @@
     </message>
 </context>
 <context>
+    <name>Recurrence</name>
+    <message>
+        <source>%1 and %2</source>
+        <translation>%1 e %2</translation>
+    </message>
+    <message>
+        <source>first</source>
+        <translation>primo</translation>
+    </message>
+    <message>
+        <source>second</source>
+        <translation>secondo</translation>
+    </message>
+    <message>
+        <source>third</source>
+        <translation>terzo</translation>
+    </message>
+    <message>
+        <source>fourth</source>
+        <translation>quarto</translation>
+    </message>
+    <message>
+        <source>fifth</source>
+        <translation>quinto</translation>
+    </message>
+    <message>
+        <source>last</source>
+        <translation>ultimo</translation>
+    </message>
+    <message>
+        <source>second to last</source>
+        <translation>penultimo</translation>
+    </message>
+    <message>
+        <source>%1 from the end</source>
+        <translation>%1 dalla fine</translation>
+    </message>
+    <message>
+        <source>Every day</source>
+        <translation>Ogni giorno</translation>
+    </message>
+    <message>
+        <source>Every week</source>
+        <translation>Ogni settimana</translation>
+    </message>
+    <message>
+        <source>Every month</source>
+        <translation>Ogni mese</translation>
+    </message>
+    <message>
+        <source>Every year</source>
+        <translation>Ogni anno</translation>
+    </message>
+    <message numerus="yes">
+        <source>Every %n days</source>
+        <translation>
+            <numerusform>Ogni giorno</numerusform>
+            <numerusform>Ogni %n giorni</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Every %n weeks</source>
+        <translation>
+            <numerusform>Ogni settimana</numerusform>
+            <numerusform>Ogni %n settimane</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Every %n months</source>
+        <translation>
+            <numerusform>Ogni mese</numerusform>
+            <numerusform>Ogni %n mesi</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Every %n years</source>
+        <translation>
+            <numerusform>Ogni anno</numerusform>
+            <numerusform>Ogni %n anni</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>on %1</source>
+        <translation>il %1</translation>
+    </message>
+    <message>
+        <source>on the %1</source>
+        <translation>il %1</translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation>%1 %2</translation>
+    </message>
+    <message>
+        <source>in %1</source>
+        <translation>in %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n times</source>
+        <translation>
+            <numerusform>una volta</numerusform>
+            <numerusform>%n volte</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>until %1</source>
+        <translation>fino %1</translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation>%1, %2</translation>
+    </message>
+    <message>
+        <source>the last day</source>
+        <translation>ultimo giorno</translation>
+    </message>
+    <message>
+        <source>the second to last day</source>
+        <translation>penultimo giorno</translation>
+    </message>
+    <message>
+        <source>the %1 day from the end</source>
+        <translation>giorno %1 dalla fine</translation>
+    </message>
+    <message>
+        <source>day %1</source>
+        <translation>giorno %1</translation>
+    </message>
+</context>
+<context>
     <name>ReminderOptions</name>
     <message>
         <source>No reminder</source>
@@ -606,6 +740,105 @@
             <numerusform>%n minuto prima</numerusform>
             <numerusform>%n minuti prima</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>RepeatDialog</name>
+    <message>
+        <source>Daily</source>
+        <translation>Giornaliera</translation>
+    </message>
+    <message>
+        <source>Weekly</source>
+        <translation>Settimanale</translation>
+    </message>
+    <message>
+        <source>Monthly</source>
+        <translation>Mensile</translation>
+    </message>
+    <message>
+        <source>Yearly</source>
+        <translation>Annuale</translation>
+    </message>
+    <message>
+        <source>On date</source>
+        <translation>Alla data</translation>
+    </message>
+    <message>
+        <source>After a set number of times</source>
+        <translation>Dopo un numero di volte</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n days</source>
+        <translation>
+            <numerusform>%n giorno</numerusform>
+            <numerusform>%n giorni</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n weeks</source>
+        <translation>
+            <numerusform>%n settimana</numerusform>
+            <numerusform>%n settimane</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n months</source>
+        <translation>
+            <numerusform>%n mese</numerusform>
+            <numerusform>%n mesi</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n years</source>
+        <translation>
+            <numerusform>%n anno</numerusform>
+            <numerusform>%n anni</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salva</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Ripeti</translation>
+    </message>
+    <message>
+        <source>Frequency</source>
+        <translation>Frequenza</translation>
+    </message>
+    <message>
+        <source>Repeat every</source>
+        <translation>Ripeti ogni</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Il giorno</translation>
+    </message>
+    <message>
+        <source>Ends</source>
+        <translation>Termina</translation>
+    </message>
+    <message>
+        <source>Until</source>
+        <translation>Fino</translation>
+    </message>
+    <message>
+        <source>Choose a date</source>
+        <translation>Scegli una data</translation>
+    </message>
+    <message>
+        <source>Occurrences</source>
+        <translation>Ripetizioni</translation>
+    </message>
+    <message>
+        <source>Number of times</source>
+        <translation>Numero di volte</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Nessuna</translation>
     </message>
 </context>
 <context>
@@ -721,6 +954,14 @@
     <message>
         <source>This month</source>
         <translation>Questo mese</translation>
+    </message>
+    <message>
+        <source>Repeats</source>
+        <translation>Si ripete</translation>
+    </message>
+    <message>
+        <source>Start within</source>
+        <translation>Inizia entro</translation>
     </message>
 </context>
 <context>
@@ -838,6 +1079,14 @@
     <message>
         <source>%1 was deleted on the server. The change made here is kept and sent again.</source>
         <translation>%1 è stata eliminata sul server. La modifica fatta qui è conservata e inviata di nuovo.</translation>
+    </message>
+    <message>
+        <source>Repeats</source>
+        <translation>Si ripete</translation>
+    </message>
+    <message>
+        <source>Custom repeat rule</source>
+        <translation>Regola personalizzata</translation>
     </message>
 </context>
 <context>
@@ -1139,6 +1388,34 @@
         <source>Details</source>
         <translation>Dettagli</translation>
     </message>
+    <message>
+        <source>Repeats</source>
+        <translation>Si ripete</translation>
+    </message>
+    <message>
+        <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
+        <translation>Askare non può modificare questa regola. Cambiala in Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Reopen repeating task</source>
+        <translation>Riapri attività ricorrente</translation>
+    </message>
+    <message>
+        <source>Complete repeating task</source>
+        <translation>Completa attività ricorrente</translation>
+    </message>
+    <message>
+        <source>Completing repeating task</source>
+        <translation>Completamento attività ricorrente</translation>
+    </message>
+    <message>
+        <source>Reopen last repeat</source>
+        <translation>Riapri ultima ripetizione</translation>
+    </message>
+    <message>
+        <source>Complete this repeat</source>
+        <translation>Completa questa ripetizione</translation>
+    </message>
 </context>
 <context>
     <name>TaskEditPage</name>
@@ -1262,6 +1539,22 @@
         <source>Please set a time for the start and due dates.</source>
         <translation>Imposta un&apos;ora per la data di inizio e di scadenza.</translation>
     </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Ripeti</translation>
+    </message>
+    <message>
+        <source>Custom repeat rule</source>
+        <translation>Regola personalizzata</translation>
+    </message>
+    <message>
+        <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
+        <translation>Askare non può modificare questa regola. Cambiala in Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Set a start or due date first.</source>
+        <translation>Imposta prima una data di inizio o scadenza.</translation>
+    </message>
 </context>
 <context>
     <name>TaskListHeader</name>
@@ -1299,6 +1592,10 @@
         <source>Important</source>
         <translation>Importanti</translation>
     </message>
+    <message>
+        <source>Custom repeat rule</source>
+        <translation>Regola personalizzata</translation>
+    </message>
 </context>
 <context>
     <name>TaskRow</name>
@@ -1324,6 +1621,14 @@
     <message>
         <source>Delete</source>
         <translation>Elimina</translation>
+    </message>
+    <message>
+        <source>Complete repeating task</source>
+        <translation>Completa attività ricorrente</translation>
+    </message>
+    <message>
+        <source>Completing repeating task</source>
+        <translation>Completamento attività ricorrente</translation>
     </message>
 </context>
 <context>

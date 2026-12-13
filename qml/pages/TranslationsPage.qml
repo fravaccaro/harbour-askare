@@ -22,6 +22,11 @@ Page {
             }
 
             DetailItem {
+                label: "Deutsch"
+                value: "Dominik-h-hub"
+            }
+
+            DetailItem {
                 label: "Italiano"
                 value: "fravaccaro"
             }

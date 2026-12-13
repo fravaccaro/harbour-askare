@@ -94,7 +94,8 @@ This document is a living contract. Keeping it accurate is part of the implement
 | `src/askare/httpclient.*` | `QNetworkAccessManager` wrapper |
 | `src/askare/davclient.*` | CalDAV PROPFIND, REPORT, PUT, DELETE |
 | `src/askare/davxml.*` | DAV XML readers |
-| `src/askare/ics.*` | VTODO unfold, parse, rewrite |
+| `src/askare/ics.*` | VTODO unfold, parse, rewrite, and the occurrence a repeating task stands at |
+| `src/askare/recurrence.*` | The RRULE of a repeating task and the days it names |
 | `src/askare/sharedtext.*` | Text and addresses shared from other apps, made fit for a task |
 | `src/askare/store.*` | SQLite copy of lists and tasks |
 | `src/askare/session.*` | QML-facing controller |
@@ -107,12 +108,15 @@ This document is a living contract. Keeping it accurate is part of the implement
 | `harbour-askare.desktop.in` | The template the desktop file is generated from, holding its English strings |
 | `translations/desktop/*` | The gettext resource of those strings: the `.pot`, a `.po` per language and `LINGUAS` |
 | `scripts/*` | Maintenance run by hand, not by the build |
+| `tests/*` | QtTest cases for the recurrence engine and the ICS layer, each directory with its own `.pro` |
 | `README.md`, `docs/*` | Documentation site: Jekyll with `just-the-docs`, configured in `_config.yml` |
 | `landing/index.html` | Marketing page, kept out of the Jekyll build; published copy lives in the portfolio site |
 
 Networking and ICS stay in C++. Pages bind to `Askare`, `Calendars`, `Tasks`, and `SmartLists`.
 
 A list model is brought to its new contents **in place** - insert, move, remove and `dataChanged`, matched on a stable key - and never through `beginResetModel()`. A reset destroys every delegate, and a delegate is where a Silica remorse lives, so a reload would throw away a delete the user had already begun on another row.
+
+A repeating task is **one resource**: a master VTODO with its `RRULE`, and one component per occurrence that an override carries, marked by `RECURRENCE-ID`. `Ics::rewrite()` takes on the fields of the master alone and leaves an override byte for byte as it arrived, since an override is another client's record of that occurrence. What the views read is the first occurrence still open - `Ics::standing()` - so completing one is `Ics::completion()` (an override written, the master moved on or closed, `COUNT` stepped down) and undoing it is `Ics::reopening()`. Closing the whole series is `Ics::seriesCompletion()`: the master is completed at the current occurrence and keeps the rule, with no override written; reopening then opens the master again, removing a completed override only when it names the master's own day. Stored `due` stays the master's, which is the occurrence open today because completion moves it forward. Today is a date rather than a sync, so `Session::applyDayTimer()` reloads the views at local midnight. The editor writes a rule as a plain repeat object through `Session::editedTask()`; a rule outside the supported subset, or one the dialog cannot carry whole, is shown as a custom repeat and left untouched.
 
 The name the sharing list calls the app, `Description` in the `[X-Share Method task]` section, is a string of the desktop file like `Comment`, and is translated there with `Description[<code>]` lines. Neither can come from the `.ts` files: the catalog route of `MDesktopEntry` reads `/usr/share/translations`, where a Harbour package may install nothing. The two of them are a gettext resource of their own instead - `harbour-askare.desktop.in` and `translations/desktop/` - and `harbour-askare.desktop` is **generated from them by `scripts/desktop-translations.sh` and committed**, so that no build needs gettext. Edit the template, never the desktop file.
 

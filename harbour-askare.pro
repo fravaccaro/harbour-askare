@@ -30,6 +30,7 @@ SOURCES += \
     src/askare/ics.cpp \
     src/askare/loginflow.cpp \
     src/askare/markdown.cpp \
+    src/askare/recurrence.cpp \
     src/askare/reminders.cpp \
     src/askare/secretsstore.cpp \
     src/askare/session.cpp \
@@ -49,6 +50,7 @@ HEADERS += \
     src/askare/loginflow.h \
     src/askare/markdown.h \
     src/askare/notificationhints.h \
+    src/askare/recurrence.h \
     src/askare/reminders.h \
     src/askare/secretsstore.h \
     src/askare/session.h \
@@ -99,6 +101,7 @@ DISTFILES += \
     qml/pages/LoginPage.qml \
     qml/pages/PriorityTag.qml \
     qml/pages/ReminderOptions.qml \
+    qml/pages/RepeatDialog.qml \
     qml/pages/SearchFilters.qml \
     qml/pages/SearchPage.qml \
     qml/pages/SettingsPage.qml \

@@ -2,19 +2,24 @@
     \qmltype TaskRow
     \brief One task in a list: its list colour, done toggle, title and due line.
 
-    Press and hold offers Edit, the done toggle, and Delete, the last behind a
-    remorse timer. \c subtreeSize is called only when Delete is chosen, so a
-    long list does not count descendants for every row. The row carries no
-    backend reference.
+    Press and hold offers Edit, Complete repeating task, and Delete, the last
+    two behind a remorse timer. \c subtreeSize is called only when Delete is
+    chosen, so a long list does not count descendants for every row. The row
+    carries no backend reference.
 
     A \l done row is struck through. A \l cancelled one is struck through and
-    muted, and drops the toggle from both the row and the menu.
+    muted, and drops the toggle from both the row and the menu. A \l recurring
+    row carries a small repeat mark beside its due line, and a \l hasReminder
+    row an alarm mark after it. Completing one occurrence of a series flashes
+    the switch, since the row stays open at the next occurrence.
 
     \qml
     TaskRow {
         summary: "Buy milk"
         dueDate: "2026-11-08"
         dueTime: "09:30"
+        recurring: true
+        hasReminder: true
         done: false
         showListColor: true
         listColor: "#e08a1e"
@@ -23,6 +28,7 @@
         subtreeSize: function() { return 1 }
         onToggled: Askare.toggleDone(href)
         onClicked: app.pushTask(href)
+        onCompleteSeriesRequested: Askare.completeSeries(href)
     }
     \endqml
 */
@@ -35,7 +41,13 @@ ListItem {
     property string summary
     property string dueDate
     property string dueTime
+    property bool recurring: false
+    property bool seriesOpen: false
+    property bool hasReminder: false
     property bool done: false
+    // A completed occurrence moves the series on, so the switch cannot stay
+    // checked. It flashes instead, then settles on the next occurrence.
+    property bool completionFlash: false
     property bool cancelled: false
     property bool showListColor: false
     property string listColor
@@ -48,6 +60,7 @@ ListItem {
 
     signal toggled()
     signal editRequested()
+    signal completeSeriesRequested()
     signal deleteConfirmed()
 
     function dueLine() {
@@ -68,7 +81,28 @@ ListItem {
         });
     }
 
+    function confirmCompleteSeries() {
+        root.remorseAction(qsTr("Completing repeating task"), function() {
+            root.completeSeriesRequested();
+        });
+    }
+
+    function toggle() {
+        if (!root.done && root.recurring) {
+            root.completionFlash = true;
+            completionFlashTimer.restart();
+        }
+        root.toggled();
+    }
+
     contentHeight: Theme.itemSizeMedium
+
+    Timer {
+        id: completionFlashTimer
+
+        interval: 900
+        onTriggered: root.completionFlash = false
+    }
 
     Rectangle {
         id: listColorMark
@@ -93,9 +127,9 @@ ListItem {
 
         width: root.cancelled ? 0 : Theme.itemSizeSmall
         visible: !root.cancelled
-        checked: root.done
+        checked: root.done || root.completionFlash
         automaticCheck: false
-        onClicked: root.toggled()
+        onClicked: root.toggle()
 
         anchors {
             left: parent.left
@@ -127,13 +161,69 @@ ListItem {
             text: root.summary
         }
 
-        Label {
+        Row {
+            id: dueRow
+
+            readonly property real markWidth: (recurrenceSlot.visible ? recurrenceSlot.width + spacing : 0) + (reminderSlot.visible ? reminderSlot.width + spacing : 0)
+
             width: parent.width
-            visible: root.dueLine() !== ""
-            truncationMode: TruncationMode.Fade
-            color: Theme.secondaryColor
-            font.pixelSize: Theme.fontSizeExtraSmall
-            text: root.dueLine()
+            visible: root.dueLine() !== "" || root.recurring || root.hasReminder
+            spacing: Theme.paddingSmall
+
+            Label {
+                id: dueLabel
+
+                width: Math.min(implicitWidth, parent.width - dueRow.markWidth)
+                visible: root.dueLine() !== ""
+                maximumLineCount: 1
+                truncationMode: TruncationMode.Fade
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeExtraSmall
+                text: root.dueLine()
+            }
+
+            Item {
+                id: recurrenceSlot
+
+                width: Theme.fontSizeExtraSmall
+                height: Math.max(dueLabel.implicitHeight, Theme.fontSizeExtraSmall)
+                visible: root.recurring
+
+                Icon {
+                    id: recurrenceMark
+
+                    width: Theme.fontSizeExtraSmall
+                    height: Theme.fontSizeExtraSmall
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "image://theme/icon-m-refresh"
+                    color: Theme.secondaryColor
+                    sourceSize.width: Theme.fontSizeExtraSmall
+                    sourceSize.height: Theme.fontSizeExtraSmall
+                }
+
+            }
+
+            Item {
+                id: reminderSlot
+
+                width: Theme.fontSizeExtraSmall
+                height: Math.max(dueLabel.implicitHeight, Theme.fontSizeExtraSmall)
+                visible: root.hasReminder
+
+                Icon {
+                    id: reminderMark
+
+                    width: Theme.fontSizeExtraSmall
+                    height: Theme.fontSizeExtraSmall
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "image://theme/icon-m-alarm"
+                    color: Theme.secondaryColor
+                    sourceSize.width: Theme.fontSizeExtraSmall
+                    sourceSize.height: Theme.fontSizeExtraSmall
+                }
+
+            }
+
         }
 
         Label {
@@ -151,6 +241,12 @@ ListItem {
         MenuItem {
             text: qsTr("Edit")
             onClicked: root.editRequested()
+        }
+
+        MenuItem {
+            visible: root.seriesOpen
+            text: qsTr("Complete repeating task")
+            onClicked: root.confirmCompleteSeries()
         }
 
         MenuItem {

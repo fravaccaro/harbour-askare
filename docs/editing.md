@@ -11,7 +11,7 @@ nav_order: 3
 
 Opening a task always shows its status, reading **No status** when it has none. Its priority, when it starts and when it is due, the reminder it carries, where it is, the URL it links to, the tags it wears and the notes each show only when set, so a task carries just the fields it has. The URL is a link that opens in the browser, and tags show as chips on a row of their own. How far along the task is, and its subtasks with a count of the ones already done, follow. Tapping a subtask opens it like any other task, with the same fields again however deep it sits; press and hold offers **Edit**, **Mark done** and **Delete**, as a row of the task list does.
 
-The pulley menu holds **Edit**, **Mark done**, **Add subtask** and **Delete**.
+The pulley menu holds **Edit**, **Mark done**, **Add subtask** and **Delete**. For a repeating task the second reads **Complete this occurrence**, or **Reopen last occurrence** once that one is done.
 
 ## Editing
 
@@ -30,6 +30,18 @@ The editor takes:
 * **Notes**
 
 A task may not start after it is due; the editor says so and refuses to save until one of the two dates moves. A date must carry a time of day, so the editor refuses to save a date left without one, as a task first made all-day on the Nextcloud side arrives. **Clear start date** and **Clear due date** remove a date again, and clearing the due date clears the reminder with it.
+
+## Repeating tasks
+
+A task that repeats says so on its page, under **Repeats**, with the rule read back as words: *Every 2 weeks on Monday, 10 times*. The row in the task list carries a small repeat mark beside its due line, so a repeating task can be picked out in a search or a smart list as well.
+
+**Repeat** in the editor opens the rule. Choose **Never**, **Daily**, **Weekly**, **Monthly** or **Yearly**, then how often it repeats and, for a weekly rule, the days it falls on. **Ends** leaves the series open, stops it on a date, or after a number of occurrences. A rule starts from the task's start date, or its due date when it has no start, so the day already chosen is the one a new weekly or monthly rule uses. A new task with neither date gets the current day and time as its start when a repeat is chosen. Choosing **Never** removes the rule and the occurrences that were kept for it, and leaves the task at the date it has now.
+
+A rule Askare cannot read, or one it can read but cannot edit without losing a part of it - an ordinal weekday, a set position, or a day or month on a frequency that has no place for it - shows as **Custom repeat rule**. The task keeps its dates and can still be finished and edited, but the rule itself is changed in Nextcloud or wherever it was made; Askare leaves it alone rather than replacing it with an empty one.
+
+Marking a repeating task done from its switch finishes the occurrence it stands at and moves the task on to the next: the dates step forward, and the occurrence just done is kept in the file as one of its own, so it is still there in Nextcloud. Tapping the switch on the task again puts that last occurrence back. The task list shows the occurrence the series has reached, so the row carries the date it is next due rather than the day the series began.
+
+The task page also offers **Complete repeating task** under the pulley. It waits behind a remorse timer, then stops the series at the occurrence it has reached: the task closes, no later occurrence is due, and the occurrences already finished stay in the task history. The rule itself is kept, so **Reopen repeating task** puts the task back at the occurrence it stopped on; future exceptions return with it. Once the last occurrence of a series is done - its **until** day has passed or its **count** is used up - the task closes like any finished one.
 
 ## Sharing into Askare
 

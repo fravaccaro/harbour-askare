@@ -43,6 +43,19 @@ The runtime dependencies are the Silica components, the WebView, the notificatio
 
 `main.cpp` claims the application's bus name, so the build needs `QT += dbus` and the spec a `BuildRequires: pkgconfig(Qt5DBus)`.
 
+## Tests
+
+The recurrence engine and the ICS layer carry QtTest cases under `tests/`, each directory with a `.pro` of its own. Neither is part of the app's build, and both need only Qt 5 Core and Test, so they run on a desktop as they stand. Build them in a directory of their own, since a `.pro` writes its Makefile and objects where it is run:
+
+```bash
+mkdir -p /tmp/askare-tests/ics && cd /tmp/askare-tests/ics
+qmake /path/to/harbour-askare/tests/ics/ics.pro
+make
+./tst_ics
+```
+
+`tests/recurrence` is built the same way around `recurrence.pro`.
+
 ## Translations
 
 English and Italian ship with the app. Translators work on the [Transifex project](https://explore.transifex.com/fravaccaro/askare). A new language is a further `.ts` file beside it:

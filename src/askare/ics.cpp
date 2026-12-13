@@ -6,21 +6,27 @@
 #include <QStringList>
 #include <QTime>
 #include <QUuid>
+#include <QVector>
+
+#include "recurrence.h"
 
 namespace {
 
 const char *kKnown[] = {
     "UID", "SUMMARY", "DESCRIPTION", "LOCATION", "URL", "CATEGORIES", "STATUS",
-    "COMPLETED", "DTSTART", "DUE", "PRIORITY", "PERCENT-COMPLETE", "DTSTAMP"
+    "COMPLETED", "DTSTART", "DUE", "PRIORITY", "PERCENT-COMPLETE", "DTSTAMP",
+    "RRULE", "RDATE", "EXDATE"
 };
 
 const int kKnownCount = sizeof(kKnown) / sizeof(kKnown[0]);
 
 // A point in time the user picks by day, so it is written as a date unless a
-// time of day was set.
+// time of day was set. A RECURRENCE-ID carries the same value type as the
+// DTSTART it names, so it follows the same rule.
 bool isDateOrTime(const QString &name)
 {
-    return name == QLatin1String("DUE") || name == QLatin1String("DTSTART");
+    return name == QLatin1String("DUE") || name == QLatin1String("DTSTART")
+            || name == QLatin1String("RECURRENCE-ID");
 }
 
 bool isKnown(const QString &name)
@@ -187,29 +193,84 @@ QStringList alarmBlock(const TodoFields &fields)
     return block;
 }
 
-QStringList todoBlock(const QStringList &lines)
+// Where each VTODO of a resource begins and ends. A repeating task may hold
+// several: the master, and one component per occurrence that overrides it.
+struct Span
 {
-    QStringList block;
-    bool inside = false;
-    for (const QString &line : lines) {
-        if (line.startsWith(QLatin1String("BEGIN:VTODO")))
-            inside = true;
-        if (inside)
-            block.append(line);
-        if (line.startsWith(QLatin1String("END:VTODO")))
-            break;
+    int begin;
+    int end;
+};
+
+QVector<Span> todoSpans(const QStringList &lines)
+{
+    QVector<Span> spans;
+    int begin = -1;
+    for (int i = 0; i < lines.size(); ++i) {
+        if (lines.at(i).startsWith(QLatin1String("BEGIN:VTODO"))) {
+            begin = i;
+        } else if (begin >= 0 && lines.at(i).startsWith(QLatin1String("END:VTODO"))) {
+            Span span;
+            span.begin = begin;
+            span.end = i;
+            spans.append(span);
+            begin = -1;
+        }
     }
-    return block;
+    return spans;
+}
+
+bool hasOverride(const QStringList &lines, const Span &span)
+{
+    for (int i = span.begin; i <= span.end; ++i) {
+        if (Ics::propertyName(lines.at(i)) == QLatin1String("RECURRENCE-ID"))
+            return true;
+    }
+    return false;
+}
+
+int masterSpan(const QStringList &lines, const QVector<Span> &spans)
+{
+    for (int i = 0; i < spans.size(); ++i) {
+        if (!hasOverride(lines, spans.at(i)))
+            return i;
+    }
+    return -1;
+}
+
+QStringList blockOf(const QStringList &lines, const Span &span)
+{
+    return lines.mid(span.begin, span.end - span.begin + 1);
+}
+
+QStringList masterBlock(const QStringList &lines)
+{
+    const QVector<Span> spans = todoSpans(lines);
+    const int master = masterSpan(lines, spans);
+    if (master < 0)
+        return QStringList();
+    return blockOf(lines, spans.at(master));
+}
+
+QString blockValue(const QStringList &block, const QString &name)
+{
+    for (const QString &line : block) {
+        if (Ics::propertyName(line) == name)
+            return Ics::propertyValue(line);
+    }
+    return QString();
 }
 
 QString valueOrEmpty(const TodoFields &fields, const QString &name)
 {
     if (name == QLatin1String("UID"))
         return fields.uid;
+    // SUMMARY and DESCRIPTION are escaped by fieldLine(), which is where every
+    // text line is written. Escaping them here as well turned a line break into
+    // the two characters "\n" on every rewrite.
     if (name == QLatin1String("SUMMARY"))
-        return Ics::escape(fields.summary);
+        return fields.summary;
     if (name == QLatin1String("DESCRIPTION"))
-        return Ics::escape(fields.description);
+        return fields.description;
     // LOCATION is a text value, so it is escaped here and written verbatim by
     // fieldLine. URL is a URI and passes through unescaped.
     if (name == QLatin1String("LOCATION"))
@@ -234,6 +295,12 @@ QString valueOrEmpty(const TodoFields &fields, const QString &name)
         return fields.percent > 0 ? QString::number(fields.percent) : QString();
     if (name == QLatin1String("DTSTAMP"))
         return Ics::nowStamp();
+    if (name == QLatin1String("RRULE"))
+        return fields.rrule;
+    if (name == QLatin1String("RDATE"))
+        return fields.rdate;
+    if (name == QLatin1String("EXDATE"))
+        return fields.exdate;
     return QString();
 }
 
@@ -286,12 +353,186 @@ void applyLine(TodoFields *fields, const QString &name, const QString &value)
         fields->priority = value.toInt();
     else if (name == QLatin1String("PERCENT-COMPLETE"))
         fields->percent = value.toInt();
+    else if (name == QLatin1String("RRULE"))
+        fields->rrule = value;
+    else if (name == QLatin1String("RDATE"))
+        fields->rdate = value;
+    else if (name == QLatin1String("EXDATE"))
+        fields->exdate = value;
+    else if (name == QLatin1String("RECURRENCE-ID"))
+        fields->recurrenceId = value;
 }
 
-// The calendar day a stamp names, so a time of day does not change which day it is.
-bool namesDay(const QString &stamp, const QString &day)
+// The calendar days a property names, in the compact form a task is kept by.
+QStringList namedDays(const QString &value)
 {
-    return stamp.size() >= 8 && stamp.left(8) == day;
+    QStringList out;
+    for (const QString &part : value.split(QLatin1Char(','), QString::SkipEmptyParts)) {
+        const QDate day = Recurrence::dayOf(part.trimmed());
+        if (day.isValid())
+            out.append(day.toString(QStringLiteral("yyyyMMdd")));
+    }
+    return out;
+}
+
+bool namesDay(const QStringList &days, const QDate &day)
+{
+    return days.contains(day.toString(QStringLiteral("yyyyMMdd")));
+}
+
+QDate anchorDayOf(const TodoFields &fields)
+{
+    const QDate start = Recurrence::dayOf(fields.start);
+    return start.isValid() ? start : Recurrence::dayOf(fields.due);
+}
+
+// The day a stamp names, moved to another while its time and value type stay.
+QString stampOnDay(const QString &stamp, const QDate &day)
+{
+    if (stamp.size() < 8 || !day.isValid())
+        return QString();
+    return day.toString(QStringLiteral("yyyyMMdd")) + stamp.mid(8);
+}
+
+Ics::Occurrence occurrenceOnDay(const TodoFields &fields, const QDate &anchor,
+                                const QDate &day)
+{
+    Ics::Occurrence out;
+    const QDate dueDay = Recurrence::dayOf(fields.due);
+    if (dueDay.isValid())
+        out.due = stampOnDay(fields.due, dueDay.addDays(anchor.daysTo(day)));
+    if (!fields.start.isEmpty())
+        out.start = stampOnDay(fields.start, day);
+    out.valid = true;
+    return out;
+}
+
+// The days that no longer count as open: an occurrence an override completed
+// or cancelled, and one an EXDATE took away.
+QStringList closedDays(const QString &ics)
+{
+    const QStringList lines = Ics::unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
+    const QVector<Span> spans = todoSpans(lines);
+    QStringList out;
+    for (const Span &span : spans) {
+        if (!hasOverride(lines, span))
+            continue;
+        const QStringList block = blockOf(lines, span);
+        const QString status = blockValue(block, QStringLiteral("STATUS"));
+        if (!Ics::isCompleted(status) && !Ics::isCancelled(status))
+            continue;
+        const QDate day = Recurrence::dayOf(blockValue(block, QStringLiteral("RECURRENCE-ID")));
+        if (day.isValid())
+            out.append(day.toString(QStringLiteral("yyyyMMdd")));
+    }
+    return out;
+}
+
+// The next day the series names, whether the rule or a dated occurrence gives it.
+QDate nextNamedDay(const TodoFields &fields, const Recurrence::Rule &rule,
+                   const QDate &anchor, const QDate &day)
+{
+    QDate next;
+    if (Recurrence::isValid(rule))
+        next = Recurrence::firstAfter(rule, anchor, day);
+    for (const QString &stamp : namedDays(fields.rdate)) {
+        const QDate extra = Recurrence::dayOf(stamp);
+        if (extra.isValid() && extra > day && (!next.isValid() || extra < next))
+            next = extra;
+    }
+    return next;
+}
+
+QDate nextOpenDay(const TodoFields &fields, const Recurrence::Rule &rule,
+                  const QDate &anchor, const QDate &day, const QStringList &closed)
+{
+    QDate next = nextNamedDay(fields, rule, anchor, day);
+    for (int step = 0; step < 1000 && next.isValid() && namesDay(closed, next); ++step)
+        next = nextNamedDay(fields, rule, anchor, next);
+    return next;
+}
+
+// The first occurrence of a series that is still open, with the master fields
+// the file holds. Invalid when the task does not repeat or every occurrence is
+// behind it.
+Ics::Occurrence firstOpenOccurrence(const TodoFields &fields, const QString &ics)
+{
+    if (Ics::isCompleted(fields.status) || Ics::isCancelled(fields.status))
+        return Ics::Occurrence();
+
+    const QDate anchor = anchorDayOf(fields);
+    const Recurrence::Rule rule = Recurrence::parse(fields.rrule);
+    if (!anchor.isValid() || (!Recurrence::isValid(rule) && fields.rdate.isEmpty()))
+        return Ics::Occurrence();
+
+    const QStringList closed = closedDays(ics) + namedDays(fields.exdate);
+    QDate day = anchor;
+    for (int step = 0; step < 1000 && day.isValid(); ++step) {
+        if (!namesDay(closed, day))
+            return occurrenceOnDay(fields, anchor, day);
+        day = nextNamedDay(fields, rule, anchor, day);
+    }
+    return Ics::Occurrence();
+}
+
+QStringList overrideBlock(const TodoFields &fields, const Ics::Occurrence &occurrence)
+{
+    const QString recurrenceId = occurrence.start.isEmpty() ? occurrence.due
+                                                           : occurrence.start;
+    QStringList block;
+    block << QStringLiteral("BEGIN:VTODO");
+    appendLine(&block, fieldLine(QStringLiteral("UID"), fields.uid));
+    appendLine(&block, fieldLine(QStringLiteral("RECURRENCE-ID"), recurrenceId));
+    appendLine(&block, fieldLine(QStringLiteral("DTSTAMP"), Ics::nowStamp()));
+    appendLine(&block, fieldLine(QStringLiteral("SUMMARY"), fields.summary));
+    appendLine(&block, fieldLine(QStringLiteral("DTSTART"), occurrence.start));
+    appendLine(&block, fieldLine(QStringLiteral("DUE"), occurrence.due));
+    block << QStringLiteral("STATUS:COMPLETED")
+          << QStringLiteral("PERCENT-COMPLETE:100")
+          << QStringLiteral("COMPLETED:") + Ics::nowStamp()
+          << QStringLiteral("END:VTODO");
+    return block;
+}
+
+QString appendTodo(const QString &ics, const QStringList &block)
+{
+    QStringList lines = Ics::unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
+    const int end = lines.lastIndexOf(QStringLiteral("END:VCALENDAR"));
+    const int at = end >= 0 ? end : lines.size();
+    for (int i = 0; i < block.size(); ++i)
+        lines.insert(at + i, block.at(i));
+    return Ics::fold(lines.join(QLatin1Char('\n')));
+}
+
+// A rolled-forward COUNT names the occurrences still to come, so it shrinks by
+// the one just done. A rule without one is kept byte for byte.
+QString shorterRule(const QString &value)
+{
+    Recurrence::Rule rule = Recurrence::parse(value);
+    if (!Recurrence::isValid(rule) || rule.count <= 1)
+        return value;
+    --rule.count;
+    return Recurrence::serialise(rule);
+}
+
+int closedOverrideOnDay(const QStringList &lines, const QVector<Span> &spans,
+                        const QDate &day)
+{
+    if (!day.isValid())
+        return -1;
+    for (int i = 0; i < spans.size(); ++i) {
+        if (!hasOverride(lines, spans.at(i)))
+            continue;
+        const QStringList block = blockOf(lines, spans.at(i));
+        const QString status = blockValue(block, QStringLiteral("STATUS"));
+        if (!Ics::isCompleted(status) && !Ics::isCancelled(status))
+            continue;
+        const QDate candidate = Recurrence::dayOf(
+                    blockValue(block, QStringLiteral("RECURRENCE-ID")));
+        if (candidate == day)
+            return i;
+    }
+    return -1;
 }
 
 }
@@ -418,7 +659,7 @@ TodoFields parse(const QString &ics)
     fields.tags.clear();
     const QStringList lines = unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
     int depth = 0;
-    for (const QString &line : todoBlock(lines)) {
+    for (const QString &line : masterBlock(lines)) {
         if (isSubComponentStart(line)) {
             ++depth;
             continue;
@@ -456,18 +697,22 @@ void appendMissing(QStringList *out, QStringList *seen, const TodoFields &fields
     }
 }
 
-QString rewrite(const QString &ics, const TodoFields &fields)
+// One VTODO rewritten from the fields, its own subcomponents kept. The alarm
+// Askare manages is rebuilt; every other one stays as it was written.
+QStringList rewriteTodo(const QStringList &block, const TodoFields &fields)
 {
-    const QStringList lines = unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
     QStringList out;
     QStringList seen;
     QStringList nested;
     QStringList kept;
-    bool inTodo = false;
     bool replacedAlarm = false;
     int depth = 0;
-    for (const QString &line : lines) {
-        if (inTodo && depth == 0 && isSubComponentStart(line)) {
+    for (const QString &line : block) {
+        if (line.startsWith(QLatin1String("BEGIN:VTODO"))) {
+            out.append(line);
+            continue;
+        }
+        if (depth == 0 && isSubComponentStart(line)) {
             depth = 1;
             nested.clear();
             nested.append(line);
@@ -480,7 +725,6 @@ QString rewrite(const QString &ics, const TodoFields &fields)
             else if (isSubComponentEnd(line))
                 --depth;
             if (depth == 0) {
-                // The alarm Askare manages is rebuilt below; keep any other.
                 if (!replacedAlarm && isManagedAlarm(nested))
                     replacedAlarm = true;
                 else
@@ -489,27 +733,20 @@ QString rewrite(const QString &ics, const TodoFields &fields)
             }
             continue;
         }
-        if (line.startsWith(QLatin1String("BEGIN:VTODO"))) {
-            inTodo = true;
-            out.append(line);
-            continue;
-        }
         if (line.startsWith(QLatin1String("END:VTODO"))) {
             // A VTODO body is properties first, then its alarms.
             appendMissing(&out, &seen, fields);
             appendLine(&out, parentLine(fields));
             out.append(kept);
             out.append(alarmBlock(fields));
-            kept.clear();
-            inTodo = false;
             out.append(line);
             continue;
         }
         // Only the parent link is rebuilt; other link types pass through.
-        if (inTodo && isParentLink(line))
+        if (isParentLink(line))
             continue;
         const QString name = propertyName(line);
-        if (inTodo && isKnown(name)) {
+        if (isKnown(name)) {
             if (seen.contains(name))
                 continue;
             seen.append(name);
@@ -520,6 +757,52 @@ QString rewrite(const QString &ics, const TodoFields &fields)
         }
         out.append(line);
     }
+    return out;
+}
+
+// Only the master takes the fields on. An occurrence an override marks done
+// is another client's record of it, and is left byte for byte as it arrived.
+QString rewrite(const QString &ics, const TodoFields &fields)
+{
+    const QStringList lines = unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
+    const QVector<Span> spans = todoSpans(lines);
+    const int master = masterSpan(lines, spans);
+    if (master < 0)
+        return fold(lines.join(QLatin1Char('\n')));
+
+    const Span span = spans.at(master);
+    QStringList out;
+    for (int i = 0; i < span.begin; ++i)
+        out.append(lines.at(i));
+    out.append(rewriteTodo(blockOf(lines, span), fields));
+    for (int i = span.end + 1; i < lines.size(); ++i)
+        out.append(lines.at(i));
+    return fold(out.join(QLatin1Char('\n')));
+}
+
+
+// A series that stops repeating keeps the master, not the records of its
+// occurrences: those name days the file no longer holds.
+QString withoutOverrides(const QString &ics)
+{
+    const QStringList lines = unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
+    const QVector<Span> spans = todoSpans(lines);
+    const int master = masterSpan(lines, spans);
+    if (master < 0)
+        return fold(lines.join(QLatin1Char('\n')));
+
+    QStringList out;
+    int copied = 0;
+    for (int i = 0; i < spans.size(); ++i) {
+        if (i == master)
+            continue;
+        const Span span = spans.at(i);
+        for (int line = copied; line < span.begin; ++line)
+            out.append(lines.at(line));
+        copied = span.end + 1;
+    }
+    for (int line = copied; line < lines.size(); ++line)
+        out.append(lines.at(line));
     return fold(out.join(QLatin1Char('\n')));
 }
 
@@ -564,6 +847,9 @@ QString create(const TodoFields &fields)
     appendLine(&lines, fieldLine(QStringLiteral("COMPLETED"), copy.completed));
     appendLine(&lines, fieldLine(QStringLiteral("DTSTART"), copy.start));
     appendLine(&lines, fieldLine(QStringLiteral("DUE"), copy.due));
+    appendLine(&lines, fieldLine(QStringLiteral("RRULE"), copy.rrule));
+    appendLine(&lines, fieldLine(QStringLiteral("RDATE"), copy.rdate));
+    appendLine(&lines, fieldLine(QStringLiteral("EXDATE"), copy.exdate));
     appendLine(&lines, fieldLine(QStringLiteral("PRIORITY"),
                                  copy.priority > 0 ? QString::number(copy.priority)
                                                    : QString()));
@@ -640,6 +926,12 @@ QDateTime dueDateTime(const QString &due)
     return stamp;
 }
 
+QDate localDay(const QString &stamp)
+{
+    const QDateTime moment = dueDateTime(stamp);
+    return moment.isValid() ? moment.date() : QDate();
+}
+
 QDateTime reminderAt(const QString &due, int minutesBefore)
 {
     if (minutesBefore < 0)
@@ -677,27 +969,184 @@ int percentFromStatus(const QString &status, int percent)
     return percent;
 }
 
-bool isCurrent(const QString &status, const QString &due)
+Occurrence::Occurrence()
+    : valid(false)
 {
-    if (isCompleted(status) || isCancelled(status))
-        return false;
-    if (due.isEmpty())
-        return true;
-
-    const QString today = QDate::currentDate().toString(QStringLiteral("yyyyMMdd"));
-    return due.left(8) <= today;
 }
 
-// Open work due today, or that starts today. Overdue and undated tasks stay in
-// Current unless they also start today.
-bool isToday(const LocalTask &task)
+Revision::Revision()
+    : valid(false)
+{
+}
+
+// The master fields and the occurrence the series has reached, read in one
+// pass: most tasks do not repeat, and one parse serves both answers.
+Standing standing(const QString &ics)
+{
+    Standing out;
+    out.fields = parse(ics);
+    out.occurrence = firstOpenOccurrence(out.fields, ics);
+    out.repeating = anchorDayOf(out.fields).isValid()
+            && (Recurrence::isValid(Recurrence::parse(out.fields.rrule))
+                || !out.fields.rdate.isEmpty());
+    return out;
+}
+
+bool isRecurring(const QString &ics)
+{
+    return standing(ics).repeating;
+}
+
+QString recurrenceText(const TodoFields &fields)
+{
+    return Recurrence::describe(Recurrence::parse(fields.rrule));
+}
+
+// One occurrence is done: it is written beside the master as an override, and
+// the master moves on to the next, or closes when that was the last.
+Revision completion(const QString &ics)
+{
+    Revision out;
+    const TodoFields fields = parse(ics);
+    const Occurrence open = firstOpenOccurrence(fields, ics);
+    const QDate anchor = anchorDayOf(fields);
+    const QDate done = Recurrence::dayOf(open.start.isEmpty() ? open.due : open.start);
+    if (!open.valid || !done.isValid())
+        return out;
+
+    const QDate next = nextOpenDay(fields, Recurrence::parse(fields.rrule), anchor,
+                                   done, closedDays(ics) + namedDays(fields.exdate));
+    TodoFields master = fields;
+    if (next.isValid()) {
+        const Occurrence following = occurrenceOnDay(fields, anchor, next);
+        if (!following.start.isEmpty())
+            master.start = following.start;
+        master.due = following.due;
+        master.status = QStringLiteral("NEEDS-ACTION");
+        master.percent = 0;
+        master.completed.clear();
+        master.rrule = shorterRule(master.rrule);
+    } else {
+        master.status = QStringLiteral("COMPLETED");
+        master.percent = 100;
+        master.completed = nowStamp();
+    }
+
+    out.ics = appendTodo(rewrite(ics, master), overrideBlock(fields, open));
+    out.fields = master;
+    out.valid = true;
+    return out;
+}
+
+// The series stops at the occurrence it has reached. The master is closed at
+// that occurrence, and the rule stays so reopening can resume it; no override
+// is written, since there is no later occurrence to move on to.
+Revision seriesCompletion(const QString &ics)
+{
+    Revision out;
+    const TodoFields fields = parse(ics);
+    if (isCompleted(fields.status) || isCancelled(fields.status))
+        return out;
+
+    const Occurrence open = firstOpenOccurrence(fields, ics);
+    if (!open.valid)
+        return out;
+
+    TodoFields master = fields;
+    if (!open.start.isEmpty())
+        master.start = open.start;
+    master.due = open.due;
+    master.status = QStringLiteral("COMPLETED");
+    master.percent = 100;
+    master.completed = nowStamp();
+
+    out.ics = rewrite(ics, master);
+    out.fields = master;
+    out.valid = true;
+    return out;
+}
+
+// A closed series whose own day carries no completed override was closed as a
+// whole. One closed at its last occurrence has that occurrence's override.
+bool seriesClosed(const QString &ics)
+{
+    const TodoFields fields = parse(ics);
+    if (!isCompleted(fields.status) && !isCancelled(fields.status))
+        return false;
+    if (fields.rrule.isEmpty() && fields.rdate.isEmpty())
+        return false;
+
+    const QStringList lines = unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
+    const QVector<Span> spans = todoSpans(lines);
+    return closedOverrideOnDay(lines, spans, anchorDayOf(fields)) < 0;
+}
+
+// The last completed occurrence is taken back: its override leaves the file and
+// the master stands at its dates again. A series closed as a whole has no such
+// override, so its master is simply opened again.
+Revision reopening(const QString &ics)
+{
+    Revision out;
+    const TodoFields fields = parse(ics);
+    if (!isCompleted(fields.status) && !isCancelled(fields.status))
+        return out;
+
+    const QStringList lines = unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
+    const QVector<Span> spans = todoSpans(lines);
+    const int current = closedOverrideOnDay(lines, spans, anchorDayOf(fields));
+
+    TodoFields master = fields;
+    QStringList kept;
+    for (int i = 0; i < lines.size(); ++i) {
+        if (current >= 0 && i >= spans.at(current).begin && i <= spans.at(current).end)
+            continue;
+        kept.append(lines.at(i));
+    }
+
+    if (current >= 0) {
+        const QStringList block = blockOf(lines, spans.at(current));
+        const QString start = blockValue(block, QStringLiteral("DTSTART"));
+        const QString due = blockValue(block, QStringLiteral("DUE"));
+        if (!start.isEmpty())
+            master.start = start;
+        if (!due.isEmpty())
+            master.due = due;
+    }
+    master.status = QStringLiteral("NEEDS-ACTION");
+    master.percent = 0;
+    master.completed.clear();
+
+    out.ics = rewrite(fold(kept.join(QLatin1Char('\n'))), master);
+    out.fields = master;
+    out.valid = true;
+    return out;
+}
+
+bool isCurrent(const LocalTask &task, const QDate &today)
 {
     if (isCompleted(task.status) || isCancelled(task.status))
         return false;
 
-    const QString today = QDate::currentDate().toString(QStringLiteral("yyyyMMdd"));
-    const QString start = parse(task.ics).start;
-    return namesDay(task.due, today) || namesDay(start, today);
+    const Standing now = standing(task.ics);
+    const QString moment = now.occurrence.valid
+            ? (now.occurrence.due.isEmpty() ? now.occurrence.start : now.occurrence.due)
+            : task.due;
+    const QDate due = localDay(moment);
+    return !due.isValid() || due <= today;
+}
+
+// Open work due today, or that starts today, at the occurrence a repeating task
+// has reached. Overdue and undated tasks stay in Current unless they also
+// start today.
+bool isToday(const LocalTask &task, const QDate &today)
+{
+    if (isCompleted(task.status) || isCancelled(task.status))
+        return false;
+
+    const Standing now = standing(task.ics);
+    const QString start = now.occurrence.valid ? now.occurrence.start : now.fields.start;
+    const QString due = now.occurrence.valid ? now.occurrence.due : task.due;
+    return localDay(due) == today || localDay(start) == today;
 }
 
 // Nextcloud's Important list: an incomplete task in the high band (1-4).

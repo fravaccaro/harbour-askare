@@ -2,30 +2,32 @@
 
 #include <algorithm>
 
+#include <QCoreApplication>
 #include <QDate>
 #include <QLocale>
 
 #include "ics.h"
+#include "recurrence.h"
 #include "store.h"
 #include "url.h"
 
 namespace {
 
-QVector<LocalTask> currentOf(const QVector<LocalTask> &tasks)
+QVector<LocalTask> currentOf(const QVector<LocalTask> &tasks, const QDate &today)
 {
     QVector<LocalTask> out;
     for (const LocalTask &task : tasks) {
-        if (Ics::isCurrent(task.status, task.due))
+        if (Ics::isCurrent(task, today))
             out.append(task);
     }
     return out;
 }
 
-QVector<LocalTask> todayOf(const QVector<LocalTask> &tasks)
+QVector<LocalTask> todayOf(const QVector<LocalTask> &tasks, const QDate &today)
 {
     QVector<LocalTask> out;
     for (const LocalTask &task : tasks) {
-        if (Ics::isToday(task))
+        if (Ics::isToday(task, today))
             out.append(task);
     }
     return out;
@@ -227,9 +229,11 @@ int activeFilterCount(const QVariantMap &f)
         !f.value(QStringLiteral("tags")).toList().isEmpty(),
         f.value(QStringLiteral("completion")).toInt() > 0,
         !dueWithinKey(f).isEmpty(),
+        !f.value(QStringLiteral("startWithin")).toString().isEmpty(),
         !f.value(QStringLiteral("startDate")).toString().isEmpty(),
         !f.value(QStringLiteral("dueDate")).toString().isEmpty(),
-        reminderWanted(f)
+        reminderWanted(f),
+        !f.value(QStringLiteral("recurrence")).toString().isEmpty()
     };
     return std::count(set, set + (sizeof(set) / sizeof(set[0])), true);
 }
@@ -306,13 +310,28 @@ bool dueWithinPasses(const LocalTask &task, const QVariantMap &f)
     return due.isValid() && dayInSpan(due, QDate::currentDate(), within);
 }
 
+QString startDayOf(const LocalTask &task)
+{
+    return Ics::dateFromDue(Ics::parse(task.ics).start);
+}
+
+bool startWithinPasses(const LocalTask &task, const QVariantMap &f)
+{
+    const QString within = f.value(QStringLiteral("startWithin")).toString();
+    if (within.isEmpty())
+        return true;
+
+    const QDate start = QDate::fromString(startDayOf(task), QStringLiteral("yyyy-MM-dd"));
+    return start.isValid() && dayInSpan(start, QDate::currentDate(), within);
+}
+
 bool startPasses(const LocalTask &task, const QVariantMap &f)
 {
     const QString chosen = f.value(QStringLiteral("startDate")).toString();
     if (chosen.isEmpty())
         return true;
-    const QString day = Ics::dateFromDue(Ics::parse(task.ics).start);
-    return dayMatches(day, chosen, f.value(QStringLiteral("startMode")).toString());
+    return dayMatches(startDayOf(task), chosen,
+                      f.value(QStringLiteral("startMode")).toString());
 }
 
 bool duePasses(const LocalTask &task, const QVariantMap &f)
@@ -334,12 +353,26 @@ bool reminderPasses(const LocalTask &task, const QVariantMap &f)
     return true;
 }
 
+// Any rule makes a task repeat, even one the engine cannot walk: a filter is
+// about what the file holds, not about what Askare can edit.
+bool recurrencePasses(const LocalTask &task, const QVariantMap &f)
+{
+    const QString want = f.value(QStringLiteral("recurrence")).toString();
+    if (want != QLatin1String("yes") && want != QLatin1String("no"))
+        return true;
+
+    const TodoFields fields = Ics::parse(task.ics);
+    const bool repeats = !fields.rrule.isEmpty() || !fields.rdate.isEmpty();
+    return want == QLatin1String("yes") ? repeats : !repeats;
+}
+
 // A task is kept only when every filter that is set accepts it.
 bool passesFilters(const LocalTask &task, const QVariantMap &f)
 {
     return statusPasses(task, f) && listPasses(task, f) && priorityPasses(task, f)
             && tagsPass(task, f) && completionPasses(task, f) && dueWithinPasses(task, f)
-            && startPasses(task, f) && duePasses(task, f) && reminderPasses(task, f);
+            && startWithinPasses(task, f) && startPasses(task, f) && duePasses(task, f)
+            && reminderPasses(task, f) && recurrencePasses(task, f);
 }
 
 QVector<LocalTask> filteredBy(const QVector<LocalTask> &tasks, const QVariantMap &f)
@@ -605,6 +638,10 @@ QHash<int, QByteArray> TaskModel::roleNames() const
     roles.insert(CompletedRole, "completed");
     roles.insert(DoneRole, "done");
     roles.insert(GroupRole, "group");
+    roles.insert(RecurringRole, "recurring");
+    roles.insert(RecurrenceRole, "recurrence");
+    roles.insert(RecurrenceSupportedRole, "recurrenceSupported");
+    roles.insert(SeriesOpenRole, "seriesOpen");
     roles.insert(ChildCountRole, "childCount");
     roles.insert(ChildDoneCountRole, "childDoneCount");
     return roles;
@@ -616,6 +653,7 @@ QVariant TaskModel::data(const QModelIndex &index, int role) const
         return QVariant();
 
     const LocalTask &task = m_items.at(index.row());
+    const RecurrenceRow row = recurrenceOf(task);
     switch (role) {
     case HrefRole:
         return task.href;
@@ -632,11 +670,11 @@ QVariant TaskModel::data(const QModelIndex &index, int role) const
     case StatusRole:
         return task.status;
     case DueRole:
-        return task.due;
+        return row.occurrence.valid ? row.occurrence.due : task.due;
     case DueDateRole:
-        return Ics::dateFromDue(task.due);
+        return Ics::dateFromDue(row.occurrence.valid ? row.occurrence.due : task.due);
     case DueTimeRole:
-        return Ics::timeFromDue(task.due);
+        return Ics::timeFromDue(row.occurrence.valid ? row.occurrence.due : task.due);
     case ReminderRole:
         return task.reminder;
     case PriorityRole:
@@ -649,6 +687,14 @@ QVariant TaskModel::data(const QModelIndex &index, int role) const
         return Ics::isCompleted(task.status);
     case GroupRole:
         return groupOf(task.status);
+    case RecurringRole:
+        return row.repeating;
+    case RecurrenceRole:
+        return row.text;
+    case RecurrenceSupportedRole:
+        return row.supported;
+    case SeriesOpenRole:
+        return row.seriesOpen;
     case ChildCountRole:
         return tallyOf(task.uid).first;
     case ChildDoneCountRole:
@@ -677,10 +723,11 @@ QVector<LocalTask> TaskModel::withSettings(const QVector<LocalTask> &tasks) cons
 // must not hide behind its parent.
 QVector<LocalTask> TaskModel::filtered() const
 {
+    const QDate today = QDate::currentDate();
     if (m_filter == QLatin1String("current"))
-        return currentOf(m_store->tasks());
+        return currentOf(m_store->tasks(), today);
     if (m_filter == QLatin1String("today"))
-        return todayOf(m_store->tasks());
+        return todayOf(m_store->tasks(), today);
     if (m_filter == QLatin1String("important"))
         return importantOf(m_store->tasks());
     if (m_filter == QLatin1String("completed"))
@@ -740,7 +787,36 @@ void TaskModel::reload()
     // tallies and colours.
     m_tallies = talliesOf(m_store->tasks());
     m_colors = colorsOf(m_store->calendars());
+    m_recurrences.clear();
     syncItems(next);
+}
+
+TaskModel::RecurrenceRow TaskModel::recurrenceOf(const LocalTask &task) const
+{
+    const QHash<QString, RecurrenceRow>::const_iterator cached
+            = m_recurrences.constFind(task.href);
+    if (cached != m_recurrences.constEnd())
+        return cached.value();
+
+    RecurrenceRow row;
+    if (!task.ics.isEmpty()) {
+        const Ics::Standing now = Ics::standing(task.ics);
+        row.repeating = !now.fields.rrule.isEmpty() || !now.fields.rdate.isEmpty();
+        QDate anchor = Recurrence::dayOf(now.fields.start);
+        if (!anchor.isValid())
+            anchor = Recurrence::dayOf(now.fields.due);
+        row.supported = !now.fields.rrule.isEmpty() && anchor.isValid()
+                && Recurrence::isEditable(Recurrence::parse(now.fields.rrule));
+        row.text = row.supported
+                ? Ics::recurrenceText(now.fields)
+                : (row.repeating
+                   ? QCoreApplication::translate("TaskModel", "Custom repeat rule")
+                   : QString());
+        row.occurrence = now.occurrence;
+        row.seriesOpen = now.occurrence.valid;
+    }
+    m_recurrences.insert(task.href, row);
+    return row;
 }
 
 // The existing row carrying this href at or after \a from, or -1. Hrefs are
