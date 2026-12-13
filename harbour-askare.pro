@@ -81,6 +81,10 @@ DISTFILES += \
     translations/desktop/it.po \
     icons/harbour-askare.svg \
     qml/harbour-askare.qml \
+    qml/icons/icon-m-due-date.svg \
+    qml/icons/icon-m-due-time.svg \
+    qml/icons/icon-m-due-within.svg \
+    qml/icons/icon-m-list.svg \
     qml/icons/icon-m-priority-high.svg \
     qml/icons/icon-m-priority-low.svg \
     qml/icons/icon-m-priority-medium.svg \
@@ -88,6 +92,17 @@ DISTFILES += \
     qml/icons/icon-m-sort-asc.svg \
     qml/icons/icon-m-sort-desc.svg \
     qml/icons/icon-m-sort.svg \
+    qml/icons/icon-m-start-date.svg \
+    qml/icons/icon-m-start-time.svg \
+    qml/icons/icon-m-start-within.svg \
+    qml/icons/icon-m-status-cancelled.svg \
+    qml/icons/icon-m-status-completed.svg \
+    qml/icons/icon-m-status-in-process.svg \
+    qml/icons/icon-m-status-needs-action.svg \
+    qml/icons/icon-m-status-none.svg \
+    qml/icons/icon-m-subtasks-only.svg \
+    qml/icons/icon-m-subtasks-top.svg \
+    qml/icons/icon-m-subtasks.svg \
     qml/icons/icon-m-tag.svg \
     qml/components/AskareNotification.qml \
     qml/components/AskareSupportDialog.qml \

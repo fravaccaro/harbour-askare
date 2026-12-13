@@ -8,8 +8,8 @@ Page {
     readonly property var sortKeys: ["due", "start", "priority", "name"]
     readonly property var sortLabels: [qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
     readonly property var sortIcons: [
-        "image://theme/icon-m-date",
-        "image://theme/icon-m-date",
+        Qt.resolvedUrl("../icons/icon-m-due-date.svg"),
+        Qt.resolvedUrl("../icons/icon-m-start-date.svg"),
         Qt.resolvedUrl("../icons/icon-m-priority-high.svg"),
         "image://theme/icon-m-edit"
     ]

@@ -31,8 +31,8 @@ SilicaFlickable {
     readonly property var sortLabels: [qsTr("Default (global)"), qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
     readonly property var sortIcons: [
         Qt.resolvedUrl("../icons/icon-m-sort.svg"),
-        "image://theme/icon-m-date",
-        "image://theme/icon-m-date",
+        Qt.resolvedUrl("../icons/icon-m-due-date.svg"),
+        Qt.resolvedUrl("../icons/icon-m-start-date.svg"),
         Qt.resolvedUrl("../icons/icon-m-priority-high.svg"),
         "image://theme/icon-m-edit"
     ]
@@ -44,6 +44,11 @@ SilicaFlickable {
     ]
     readonly property var subtaskModes: ["", "top", "only"]
     readonly property var subtaskLabels: [qsTr("Any"), qsTr("Top-level only"), qsTr("Subtasks only")]
+    readonly property var subtaskIcons: [
+        Qt.resolvedUrl("../icons/icon-m-subtasks.svg"),
+        Qt.resolvedUrl("../icons/icon-m-subtasks-top.svg"),
+        Qt.resolvedUrl("../icons/icon-m-subtasks-only.svg")
+    ]
     // The empty first span is Any, which leaves the filter off. The labels run
     // beside the spans, so the menu and what it writes stay in step.
     readonly property var withinModes: ["", "today", "week", "month"]
@@ -252,7 +257,7 @@ SilicaFlickable {
             id: listBox
 
             title: qsTr("List")
-            defaultIcon: "image://theme/icon-m-events"
+            defaultIcon: Qt.resolvedUrl("../icons/icon-m-list.svg")
             options: form.listOptions
             onSelectionChanged: {
                 if (!form.resetting)
@@ -266,7 +271,7 @@ SilicaFlickable {
 
             width: parent.width
             label: qsTr("Subtasks")
-            icon.source: "image://theme/icon-m-events"
+            icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (!form.resetting)
@@ -278,10 +283,10 @@ SilicaFlickable {
                 Repeater {
                     model: form.subtaskLabels
 
-                    MenuItem {
+                    IconMenuItem {
                         text: modelData
-                        horizontalAlignment: Text.AlignLeft
-                        leftPadding: Theme.iconSizeMedium + Theme.paddingMedium
+                        icon.source: form.subtaskIcons[index]
+                        icon.color: Theme.primaryColor
                     }
 
                 }
@@ -294,7 +299,7 @@ SilicaFlickable {
             id: statusBox
 
             title: qsTr("Status")
-            defaultIcon: "image://theme/icon-m-diagnostic"
+            defaultIcon: statusHelper.iconFor("")
             options: form.statusOptions
             onSelectionChanged: {
                 if (!form.resetting)
@@ -408,7 +413,8 @@ SilicaFlickable {
 
             width: parent.width
             label: qsTr("Start within")
-            icon.source: "image://theme/icon-m-day-view"
+            icon.source: Qt.resolvedUrl("../icons/icon-m-start-within.svg")
+            icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (!form.resetting)
@@ -439,7 +445,8 @@ SilicaFlickable {
 
             width: parent.width
             label: qsTr("Due within")
-            icon.source: "image://theme/icon-m-day-view"
+            icon.source: Qt.resolvedUrl("../icons/icon-m-due-within.svg")
+            icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (!form.resetting)
@@ -477,7 +484,8 @@ SilicaFlickable {
             })
 
             Icon {
-                source: "image://theme/icon-m-date"
+                source: Qt.resolvedUrl("../icons/icon-m-start-date.svg")
+                color: Theme.primaryColor
 
                 anchors {
                     left: parent.left
@@ -541,7 +549,8 @@ SilicaFlickable {
             })
 
             Icon {
-                source: "image://theme/icon-m-date"
+                source: Qt.resolvedUrl("../icons/icon-m-due-date.svg")
+                color: Theme.primaryColor
 
                 anchors {
                     left: parent.left

@@ -311,7 +311,8 @@ Dialog {
                 width: parent.width
                 visible: !page.newSubtask
                 label: qsTr("List")
-                icon.source: "image://theme/icon-m-events"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-list.svg")
+                icon.color: Theme.primaryColor
                 // Shown only once another list is picked, so an untouched
                 // subtask does not warn about a move that is not happening.
                 description: page.isSubtask && page.chosenCalendar() !== page.calendarHref ? qsTr("This subtask becomes a task of its own, and its own subtasks follow it.") : ""
@@ -345,6 +346,7 @@ Dialog {
 
                 width: parent.width
                 label: qsTr("Status")
+                icon.color: Theme.primaryColor
                 Component.onCompleted: {
                     currentIndex = statusOptions.indexOf(page.status);
                     ready = true;
@@ -366,6 +368,7 @@ Dialog {
                         IconMenuItem {
                             text: statusOptions.labelFor(modelData)
                             icon.source: statusOptions.iconFor(modelData)
+                            icon.color: Theme.primaryColor
                         }
 
                     }
@@ -455,7 +458,8 @@ Dialog {
                 onClicked: page.pickStart()
 
                 Icon {
-                    source: "image://theme/icon-m-date"
+                    source: Qt.resolvedUrl("../icons/icon-m-start-date.svg")
+                    color: Theme.primaryColor
 
                     anchors {
                         left: parent.left
@@ -477,7 +481,8 @@ Dialog {
                 onClicked: page.pickStartTime()
 
                 Icon {
-                    source: "image://theme/icon-m-timer"
+                    source: Qt.resolvedUrl("../icons/icon-m-start-time.svg")
+                    color: Theme.primaryColor
 
                     anchors {
                         left: parent.left
@@ -505,7 +510,8 @@ Dialog {
                 onClicked: page.pickDue()
 
                 Icon {
-                    source: "image://theme/icon-m-date"
+                    source: Qt.resolvedUrl("../icons/icon-m-due-date.svg")
+                    color: Theme.primaryColor
 
                     anchors {
                         left: parent.left
@@ -527,7 +533,8 @@ Dialog {
                 onClicked: page.pickDueTime()
 
                 Icon {
-                    source: "image://theme/icon-m-timer"
+                    source: Qt.resolvedUrl("../icons/icon-m-due-time.svg")
+                    color: Theme.primaryColor
 
                     anchors {
                         left: parent.left

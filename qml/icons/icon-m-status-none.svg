@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- No status / default status filter: a dashed wireframe circle at 60%
+     opacity, representing an unset task state. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <circle cx="56" cy="56" r="32" fill="none" stroke="#ffffff" stroke-width="4"
+          stroke-dasharray="10 8" stroke-linecap="round" stroke-opacity="0.6"/>
+</svg>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A medium field icon on the 112 canvas for task lists: three check squares
+     down the left with horizontal lines beside them. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <rect x="20" y="24" width="12" height="12" rx="2" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <rect x="20" y="50" width="12" height="12" rx="2" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <rect x="20" y="76" width="12" height="12" rx="2" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <path d="M44 30 H92 M44 56 H92 M44 82 H92"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+</svg>

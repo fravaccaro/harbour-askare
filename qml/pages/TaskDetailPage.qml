@@ -196,6 +196,7 @@ Page {
                 description: qsTr("Status")
                 text: statusOptions.labelFor(page.status)
                 icon.source: statusOptions.iconFor(page.status)
+                icon.color: Theme.primaryColor
             }
 
             IconMenuItem {
@@ -256,14 +257,16 @@ Page {
                 description: qsTr("Start")
                 visible: page.startDate !== ""
                 text: page.moment(page.startDate, page.startTime)
-                icon.source: "image://theme/icon-m-date"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-start-date.svg")
+                icon.color: Theme.primaryColor
             }
 
             IconMenuItem {
                 description: qsTr("Due")
                 visible: page.dueDate !== ""
                 text: page.moment(page.dueDate, page.dueTime)
-                icon.source: "image://theme/icon-m-date"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-due-date.svg")
+                icon.color: Theme.primaryColor
             }
 
             IconMenuItem {

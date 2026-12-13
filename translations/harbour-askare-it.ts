@@ -1059,7 +1059,7 @@
     </message>
     <message>
         <source>Edit smart list</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Modifica elenco intelligente</translation>
     </message>
 </context>
 <context>
