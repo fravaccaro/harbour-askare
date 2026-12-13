@@ -67,7 +67,7 @@ Dialog {
         "text": qsTr("On date")
     }, {
         "value": "count",
-        "text": qsTr("After a number of times")
+        "text": qsTr("After a set number of times")
     }]
     readonly property var dayOptions: [{
         "value": "MO",
@@ -446,7 +446,7 @@ Dialog {
                 width: parent.width
                 visible: dialog.frequency !== "" && dialog.endMode === "count"
                 label: qsTr("Occurrences")
-                placeholderText: qsTr("Occurrences")
+                placeholderText: qsTr("Number of times")
                 inputMethodHints: Qt.ImhDigitsOnly
                 EnterKey.iconSource: "image://theme/icon-m-enter-close"
                 EnterKey.onClicked: focus = false

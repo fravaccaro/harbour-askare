@@ -90,13 +90,13 @@ Page {
     // names that rather than the series.
     function doneLabel() {
         if (page.isDone)
-            return page.seriesClosed ? qsTr("Reopen series") : (page.recurring ? qsTr("Reopen last occurrence") : qsTr("Mark to-do"));
+            return page.seriesClosed ? qsTr("Reopen repeating task") : (page.recurring ? qsTr("Reopen last repeat") : qsTr("Mark to-do"));
 
-        return page.recurring ? qsTr("Complete this occurrence") : qsTr("Mark done");
+        return page.recurring ? qsTr("Complete this repeat") : qsTr("Mark done");
     }
 
     function completeSeries() {
-        Remorse.popupAction(page, qsTr("Completing all occurrences"), function() {
+        Remorse.popupAction(page, qsTr("Completing repeating task"), function() {
             Askare.completeSeries(page.href);
         });
     }
@@ -172,7 +172,7 @@ Page {
 
             MenuItem {
                 visible: page.seriesOpen && !page.isDone && page.status !== "CANCELLED"
-                text: qsTr("Complete all occurrences")
+                text: qsTr("Complete repeating task")
                 onClicked: page.completeSeries()
             }
 

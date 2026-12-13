@@ -751,8 +751,8 @@
         <translation>On date</translation>
     </message>
     <message>
-        <source>After a number of times</source>
-        <translation>After a number of times</translation>
+        <source>After a set number of times</source>
+        <translation>After a set number of times</translation>
     </message>
     <message numerus="yes">
         <source>%n days</source>
@@ -1391,16 +1391,16 @@
         <translation>Askare cannot edit this rule. Change it in Nextcloud.</translation>
     </message>
     <message>
-        <source>Reopen series</source>
-        <translation>Reopen series</translation>
+        <source>Reopen repeating task</source>
+        <translation>Reopen repeating task</translation>
     </message>
     <message>
-        <source>Complete all occurrences</source>
-        <translation>Complete all occurrences</translation>
+        <source>Complete repeating task</source>
+        <translation>Complete repeating task</translation>
     </message>
     <message>
-        <source>Completing all occurrences</source>
-        <translation>Completing all occurrences</translation>
+        <source>Completing repeating task</source>
+        <translation>Completing repeating task</translation>
     </message>
 </context>
 <context>
@@ -1617,12 +1617,12 @@
         <translation>Delete</translation>
     </message>
     <message>
-        <source>Complete all occurrences</source>
-        <translation>Complete all occurrences</translation>
+        <source>Complete repeating task</source>
+        <translation>Complete repeating task</translation>
     </message>
     <message>
-        <source>Completing all occurrences</source>
-        <translation>Completing all occurrences</translation>
+        <source>Completing repeating task</source>
+        <translation>Completing repeating task</translation>
     </message>
 </context>
 <context>

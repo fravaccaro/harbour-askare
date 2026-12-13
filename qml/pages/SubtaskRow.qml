@@ -11,7 +11,8 @@
     A \l done row is struck through. A \l cancelled one is struck through and
     muted, and drops the toggle from both the row and the menu, since it is not
     work waiting to be finished. A \l recurring row carries a repeat mark beside
-    its due hint, and a \l hasReminder row an alarm mark after it.
+    its due hint, and a \l hasReminder row an alarm mark after it. Completing one
+    occurrence of a series flashes the switch.
 
     \qml
     SubtaskRow {
@@ -40,6 +41,9 @@ ListItem {
     property bool recurring: false
     property bool hasReminder: false
     property bool done: false
+    // A completed occurrence moves the series on, so the switch flashes once
+    // and then settles on the next occurrence.
+    property bool completionFlash: false
     // A cancelled subtask reads as struck through and muted, and carries no
     // done toggle: it is not work waiting to be finished.
     property bool cancelled: false
@@ -50,6 +54,21 @@ ListItem {
     signal editRequested()
     signal deleteConfirmed()
 
+    function toggle() {
+        if (!root.done && root.recurring) {
+            root.completionFlash = true;
+            completionFlashTimer.restart();
+        }
+        root.toggled();
+    }
+
+    Timer {
+        id: completionFlashTimer
+
+        interval: 900
+        onTriggered: root.completionFlash = false
+    }
+
     contentHeight: Theme.itemSizeSmall
 
     TextSwitch {
@@ -57,9 +76,9 @@ ListItem {
 
         width: root.cancelled ? 0 : Theme.itemSizeSmall
         visible: !root.cancelled
-        checked: root.done
+        checked: root.done || root.completionFlash
         automaticCheck: false
-        onClicked: root.toggled()
+        onClicked: root.toggle()
 
         anchors {
             left: parent.left

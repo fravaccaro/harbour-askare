@@ -2,7 +2,7 @@
     \qmltype TaskRow
     \brief One task in a list: its list colour, done toggle, title and due line.
 
-    Press and hold offers Edit, Complete all occurrences, and Delete, the last
+    Press and hold offers Edit, Complete repeating task, and Delete, the last
     two behind a remorse timer. \c subtreeSize is called only when Delete is
     chosen, so a long list does not count descendants for every row. The row
     carries no backend reference.
@@ -10,7 +10,8 @@
     A \l done row is struck through. A \l cancelled one is struck through and
     muted, and drops the toggle from both the row and the menu. A \l recurring
     row carries a small repeat mark beside its due line, and a \l hasReminder
-    row an alarm mark after it.
+    row an alarm mark after it. Completing one occurrence of a series flashes
+    the switch, since the row stays open at the next occurrence.
 
     \qml
     TaskRow {
@@ -44,6 +45,9 @@ ListItem {
     property bool seriesOpen: false
     property bool hasReminder: false
     property bool done: false
+    // A completed occurrence moves the series on, so the switch cannot stay
+    // checked. It flashes instead, then settles on the next occurrence.
+    property bool completionFlash: false
     property bool cancelled: false
     property bool showListColor: false
     property string listColor
@@ -78,9 +82,24 @@ ListItem {
     }
 
     function confirmCompleteSeries() {
-        root.remorseAction(qsTr("Completing all occurrences"), function() {
+        root.remorseAction(qsTr("Completing repeating task"), function() {
             root.completeSeriesRequested();
         });
+    }
+
+    function toggle() {
+        if (!root.done && root.recurring) {
+            root.completionFlash = true;
+            completionFlashTimer.restart();
+        }
+        root.toggled();
+    }
+
+    Timer {
+        id: completionFlashTimer
+
+        interval: 900
+        onTriggered: root.completionFlash = false
     }
 
     contentHeight: Theme.itemSizeMedium
@@ -108,9 +127,9 @@ ListItem {
 
         width: root.cancelled ? 0 : Theme.itemSizeSmall
         visible: !root.cancelled
-        checked: root.done
+        checked: root.done || root.completionFlash
         automaticCheck: false
-        onClicked: root.toggled()
+        onClicked: root.toggle()
 
         anchors {
             left: parent.left
@@ -226,7 +245,7 @@ ListItem {
 
         MenuItem {
             visible: root.seriesOpen
-            text: qsTr("Complete all occurrences")
+            text: qsTr("Complete repeating task")
             onClicked: root.confirmCompleteSeries()
         }
 

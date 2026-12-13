@@ -297,7 +297,7 @@
     </message>
     <message>
         <source>Add smart list</source>
-        <translation type="unfinished"></translation>
+        <translation>Aggiungi elenco intelligente</translation>
     </message>
 </context>
 <context>
@@ -584,7 +584,7 @@
     <name>Recurrence</name>
     <message>
         <source>%1 and %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 e %2</translation>
     </message>
     <message>
         <source>first</source>
@@ -730,91 +730,91 @@
     <name>RepeatDialog</name>
     <message>
         <source>Never</source>
-        <translation type="unfinished"></translation>
+        <translation>Mai</translation>
     </message>
     <message>
         <source>Daily</source>
-        <translation type="unfinished"></translation>
+        <translation>Giornalmente</translation>
     </message>
     <message>
         <source>Weekly</source>
-        <translation type="unfinished"></translation>
+        <translation>Settimanalmente</translation>
     </message>
     <message>
         <source>Monthly</source>
-        <translation type="unfinished"></translation>
+        <translation>Mensilmente</translation>
     </message>
     <message>
         <source>Yearly</source>
-        <translation type="unfinished"></translation>
+        <translation>Annualmente</translation>
     </message>
     <message>
         <source>On date</source>
-        <translation type="unfinished"></translation>
+        <translation>Alla data</translation>
     </message>
     <message>
-        <source>After a number of times</source>
-        <translation type="unfinished"></translation>
+        <source>After a set number of times</source>
+        <translation type="unfinished">Dopo un numero di volte</translation>
     </message>
     <message numerus="yes">
         <source>%n days</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n giorno</numerusform>
+            <numerusform>%n giorni</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n weeks</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n settimana</numerusform>
+            <numerusform>%n settimane</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n months</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n mese</numerusform>
+            <numerusform>%n mesi</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n years</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n anno</numerusform>
+            <numerusform>%n anni</numerusform>
         </translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Salva</translation>
+        <translation>Salva</translation>
     </message>
     <message>
         <source>Repeat</source>
-        <translation type="unfinished"></translation>
+        <translation>Ripeti</translation>
     </message>
     <message>
         <source>Frequency</source>
-        <translation type="unfinished"></translation>
+        <translation>Frequenza</translation>
     </message>
     <message>
         <source>Repeat every</source>
-        <translation type="unfinished"></translation>
+        <translation>Ripeti ogni</translation>
     </message>
     <message>
         <source>On</source>
-        <translation type="unfinished">Il giorno</translation>
+        <translation>Il giorno</translation>
     </message>
     <message>
         <source>Ends</source>
-        <translation type="unfinished"></translation>
+        <translation>Termina</translation>
     </message>
     <message>
         <source>Until</source>
-        <translation type="unfinished"></translation>
+        <translation>Fino</translation>
     </message>
     <message>
         <source>Choose a date</source>
-        <translation type="unfinished"></translation>
+        <translation>Scegli una data</translation>
     </message>
     <message>
         <source>Occurrences</source>
@@ -822,11 +822,11 @@
     </message>
     <message>
         <source>On day %1 of the month</source>
-        <translation type="unfinished"></translation>
+        <translation>Il giorno %1 del mese</translation>
     </message>
     <message>
         <source>On day %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Il giorno %1 di %2</translation>
     </message>
 </context>
 <context>
@@ -945,11 +945,11 @@
     </message>
     <message>
         <source>Repeats</source>
-        <translation type="unfinished"></translation>
+        <translation>Si ripete</translation>
     </message>
     <message>
         <source>Start within</source>
-        <translation type="unfinished"></translation>
+        <translation>Inizia entro</translation>
     </message>
 </context>
 <context>
@@ -1070,11 +1070,11 @@
     </message>
     <message>
         <source>Repeats</source>
-        <translation type="unfinished"></translation>
+        <translation>Si ripete</translation>
     </message>
     <message>
         <source>Custom repeat rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Regola personalizzata</translation>
     </message>
 </context>
 <context>
@@ -1378,31 +1378,31 @@
     </message>
     <message>
         <source>Repeats</source>
-        <translation type="unfinished"></translation>
+        <translation>Si ripete</translation>
     </message>
     <message>
         <source>Reopen last occurrence</source>
-        <translation type="unfinished"></translation>
+        <translation>Riapri ultima ripetizione</translation>
     </message>
     <message>
         <source>Complete this occurrence</source>
-        <translation type="unfinished"></translation>
+        <translation>Completa questa ripetizione</translation>
     </message>
     <message>
         <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
-        <translation type="unfinished"></translation>
+        <translation>Askare non può modificare questa regola. Cambiala in Nextcloud.</translation>
     </message>
     <message>
-        <source>Reopen series</source>
-        <translation type="unfinished"></translation>
+        <source>Reopen repeating task</source>
+        <translation>Riapri attività ricorrente</translation>
     </message>
     <message>
-        <source>Complete all occurrences</source>
-        <translation type="unfinished"></translation>
+        <source>Complete repeating task</source>
+        <translation>Completa attività ricorrente</translation>
     </message>
     <message>
-        <source>Completing all occurrences</source>
-        <translation type="unfinished"></translation>
+        <source>Completing repeating task</source>
+        <translation>Completamento attività ricorrente</translation>
     </message>
 </context>
 <context>
@@ -1529,23 +1529,23 @@
     </message>
     <message>
         <source>Never</source>
-        <translation type="unfinished"></translation>
+        <translation>Mai</translation>
     </message>
     <message>
         <source>Repeat</source>
-        <translation type="unfinished"></translation>
+        <translation>Ripeti</translation>
     </message>
     <message>
         <source>Custom repeat rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Regola personalizzata</translation>
     </message>
     <message>
         <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
-        <translation type="unfinished"></translation>
+        <translation>Askare non può modificare questa regola. Cambiala in Nextcloud.</translation>
     </message>
     <message>
         <source>Set a start or due date first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Imposta prima una data di inizio o scadenza.</translation>
     </message>
     <message>
         <source>Choosing a repeat sets the start to now.</source>
@@ -1590,7 +1590,7 @@
     </message>
     <message>
         <source>Custom repeat rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Regola personalizzata</translation>
     </message>
 </context>
 <context>
@@ -1619,12 +1619,12 @@
         <translation>Elimina</translation>
     </message>
     <message>
-        <source>Complete all occurrences</source>
-        <translation type="unfinished"></translation>
+        <source>Complete repeating task</source>
+        <translation>Completa attività ricorrente</translation>
     </message>
     <message>
-        <source>Completing all occurrences</source>
-        <translation type="unfinished"></translation>
+        <source>Completing repeating task</source>
+        <translation>Completamento attività ricorrente</translation>
     </message>
 </context>
 <context>

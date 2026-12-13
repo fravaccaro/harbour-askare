@@ -751,7 +751,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>After a number of times</source>
+        <source>After a set number of times</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
@@ -1391,15 +1391,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Reopen series</source>
+        <source>Reopen repeating task</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Complete all occurrences</source>
+        <source>Complete repeating task</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Completing all occurrences</source>
+        <source>Completing repeating task</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1617,11 +1617,11 @@
         <translation>Löschen</translation>
     </message>
     <message>
-        <source>Complete all occurrences</source>
+        <source>Complete repeating task</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Completing all occurrences</source>
+        <source>Completing repeating task</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

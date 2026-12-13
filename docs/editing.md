@@ -41,7 +41,7 @@ A rule Askare cannot read, or one it can read but cannot edit without losing a p
 
 Marking a repeating task done from its switch finishes the occurrence it stands at and moves the task on to the next: the dates step forward, and the occurrence just done is kept in the file as one of its own, so it is still there in Nextcloud. Tapping the switch on the task again puts that last occurrence back. The task list shows the occurrence the series has reached, so the row carries the date it is next due rather than the day the series began.
 
-The task page also offers **Complete all occurrences** under the pulley. It waits behind a remorse timer, then stops the series at the occurrence it has reached: the task closes, no later occurrence is due, and the occurrences already finished stay in the task history. The rule itself is kept, so **Reopen series** puts the task back at the occurrence it stopped on; future exceptions return with it. Once the last occurrence of a series is done - its **until** day has passed or its **count** is used up - the task closes like any finished one.
+The task page also offers **Complete repeating task** under the pulley. It waits behind a remorse timer, then stops the series at the occurrence it has reached: the task closes, no later occurrence is due, and the occurrences already finished stay in the task history. The rule itself is kept, so **Reopen repeating task** puts the task back at the occurrence it stopped on; future exceptions return with it. Once the last occurrence of a series is done - its **until** day has passed or its **count** is used up - the task closes like any finished one.
 
 ## Sharing into Askare
 

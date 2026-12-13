@@ -607,15 +607,6 @@ Dialog {
                 text: qsTr("Set a start or due date first.")
             }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.WordWrap
-                visible: !page.customRecurrence && page.href === "" && page.startDate === "" && page.dueDate === ""
-                color: Theme.secondaryColor
-                font.pixelSize: Theme.fontSizeExtraSmall
-                text: qsTr("Choosing a repeat sets the start to now.")
-            }
 
             IconComboBox {
                 // Guards the task's reminder while the menu is still building.
