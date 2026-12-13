@@ -55,7 +55,7 @@ Wherever it appears, a cancelled task reads as struck through and muted. That is
 
 Tasks are grouped under **To do**, **Completed** and, where they are shown, **Cancelled**. Within a group, dated tasks come first in order of their date and undated ones trail. A row shows the title, the due date and time if the task has one, a repeat mark if it repeats, an alarm mark if it carries a reminder, and how many of its subtasks are done. In the views that mix lists, a coloured bar on the left says which list a task belongs to.
 
-Tap the switch on a row to mark a task done or open again. Tap the rest of the row to open the task. Press and hold for **Edit**, **Complete all occurrences** on a repeating task, and **Delete**; deleting a task with subtasks says how many tasks will go. **Complete all occurrences** asks first, then stops the series at the occurrence it has reached; see [Viewing and editing](editing).
+Tap the switch on a row to mark a task done or open again. Tap the rest of the row to open the task. Press and hold for **Edit**, **Complete all occurrences** on a repeating task, and **Delete**; deleting a task with subtasks says how many tasks will go. **Complete all occurrences** waits behind a remorse timer, then stops the series at the occurrence it has reached; see [Viewing and editing](editing).
 
 The pulley menu offers **Refresh**, **Search** and **New task**. A new task started here lands in the list currently shown, or can be moved to another one in the editor.
 

@@ -84,7 +84,6 @@ DISTFILES += \
     qml/icons/icon-m-tag.svg \
     qml/components/AskareNotification.qml \
     qml/components/AskareSupportDialog.qml \
-    qml/components/CompleteSeriesDialog.qml \
     qml/components/ConflictField.qml \
     qml/components/MultiSelectBox.qml \
     qml/components/MultiSelectChips.qml \

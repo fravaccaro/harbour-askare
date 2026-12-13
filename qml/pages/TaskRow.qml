@@ -2,10 +2,10 @@
     \qmltype TaskRow
     \brief One task in a list: its list colour, done toggle, title and due line.
 
-    Press and hold offers Edit, Complete all occurrences on a repeating row,
-    and Delete, the last behind a remorse timer. \c subtreeSize is called only
-    when Delete is chosen, so a long list does not count descendants for every
-    row. The row carries no backend reference.
+    Press and hold offers Edit, Complete all occurrences, and Delete, the last
+    two behind a remorse timer. \c subtreeSize is called only when Delete is
+    chosen, so a long list does not count descendants for every row. The row
+    carries no backend reference.
 
     A \l done row is struck through. A \l cancelled one is struck through and
     muted, and drops the toggle from both the row and the menu. A \l recurring
@@ -27,7 +27,7 @@
         subtreeSize: function() { return 1 }
         onToggled: Askare.toggleDone(href)
         onClicked: app.pushTask(href)
-        onCompleteSeriesRequested: app.completeSeries(href)
+        onCompleteSeriesRequested: Askare.completeSeries(href)
     }
     \endqml
 */
@@ -74,6 +74,12 @@ ListItem {
         var label = total > 1 ? qsTr("Deleting %n tasks", "", total) : qsTr("Deleting");
         root.remorseAction(label, function() {
             root.deleteConfirmed();
+        });
+    }
+
+    function confirmCompleteSeries() {
+        root.remorseAction(qsTr("Completing all occurrences"), function() {
+            root.completeSeriesRequested();
         });
     }
 
@@ -221,7 +227,7 @@ ListItem {
         MenuItem {
             visible: root.seriesOpen
             text: qsTr("Complete all occurrences")
-            onClicked: root.completeSeriesRequested()
+            onClicked: root.confirmCompleteSeries()
         }
 
         MenuItem {

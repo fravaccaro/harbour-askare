@@ -35,6 +35,6 @@ TaskRow {
     onClicked: app.pushTask(model.href)
     onToggled: Askare.toggleDone(model.href)
     onEditRequested: app.editTask(model.href)
-    onCompleteSeriesRequested: app.completeSeries(model.href)
+    onCompleteSeriesRequested: Askare.completeSeries(model.href)
     onDeleteConfirmed: Askare.deleteTask(model.href)
 }

@@ -96,7 +96,9 @@ Page {
     }
 
     function completeSeries() {
-        app.completeSeries(page.href);
+        Remorse.popupAction(page, qsTr("Completing all occurrences"), function() {
+            Askare.completeSeries(page.href);
+        });
     }
 
     function remove() {

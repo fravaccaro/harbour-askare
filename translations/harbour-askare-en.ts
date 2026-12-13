@@ -107,21 +107,6 @@
     </message>
 </context>
 <context>
-    <name>CompleteSeriesDialog</name>
-    <message>
-        <source>Complete all</source>
-        <translation>Complete all</translation>
-    </message>
-    <message>
-        <source>Complete all occurrences?</source>
-        <translation>Complete all occurrences?</translation>
-    </message>
-    <message>
-        <source>The task will stop repeating from this occurrence. Occurrences already completed stay in the task history.</source>
-        <translation>The task will stop repeating from this occurrence. Occurrences already completed stay in the task history.</translation>
-    </message>
-</context>
-<context>
     <name>ConflictField</name>
     <message>
         <source>None</source>
@@ -1413,6 +1398,10 @@
         <source>Complete all occurrences</source>
         <translation>Complete all occurrences</translation>
     </message>
+    <message>
+        <source>Completing all occurrences</source>
+        <translation>Completing all occurrences</translation>
+    </message>
 </context>
 <context>
     <name>TaskEditPage</name>
@@ -1630,6 +1619,10 @@
     <message>
         <source>Complete all occurrences</source>
         <translation>Complete all occurrences</translation>
+    </message>
+    <message>
+        <source>Completing all occurrences</source>
+        <translation>Completing all occurrences</translation>
     </message>
 </context>
 <context>

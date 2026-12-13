@@ -107,21 +107,6 @@
     </message>
 </context>
 <context>
-    <name>CompleteSeriesDialog</name>
-    <message>
-        <source>Complete all</source>
-        <translation type="unfinished">Completa tutte</translation>
-    </message>
-    <message>
-        <source>Complete all occurrences?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The task will stop repeating from this occurrence. Occurrences already completed stay in the task history.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>ConflictField</name>
     <message>
         <source>None</source>
@@ -1415,6 +1400,10 @@
         <source>Complete all occurrences</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Completing all occurrences</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TaskEditPage</name>
@@ -1631,6 +1620,10 @@
     </message>
     <message>
         <source>Complete all occurrences</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Completing all occurrences</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
