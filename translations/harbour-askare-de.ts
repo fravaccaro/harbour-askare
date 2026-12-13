@@ -998,8 +998,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Subtasks</source>
-        <translation type="unfinished">Unteraufgaben</translation>
+        <source>All tasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

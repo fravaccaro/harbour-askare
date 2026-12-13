@@ -85,10 +85,15 @@ DISTFILES += \
     qml/icons/icon-m-due-time.svg \
     qml/icons/icon-m-due-within.svg \
     qml/icons/icon-m-list.svg \
+    qml/icons/icon-m-name.svg \
     qml/icons/icon-m-priority-high.svg \
     qml/icons/icon-m-priority-low.svg \
     qml/icons/icon-m-priority-medium.svg \
     qml/icons/icon-m-priority.svg \
+    qml/icons/icon-m-reminder-off.svg \
+    qml/icons/icon-m-reminder.svg \
+    qml/icons/icon-m-repeat-off.svg \
+    qml/icons/icon-m-repeat.svg \
     qml/icons/icon-m-sort-asc.svg \
     qml/icons/icon-m-sort-desc.svg \
     qml/icons/icon-m-sort.svg \

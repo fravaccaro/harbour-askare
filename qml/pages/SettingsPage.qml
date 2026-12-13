@@ -11,7 +11,7 @@ Page {
         Qt.resolvedUrl("../icons/icon-m-due-date.svg"),
         Qt.resolvedUrl("../icons/icon-m-start-date.svg"),
         Qt.resolvedUrl("../icons/icon-m-priority-high.svg"),
-        "image://theme/icon-m-edit"
+        Qt.resolvedUrl("../icons/icon-m-name.svg")
     ]
     readonly property var sortOrders: ["asc", "desc"]
     readonly property var sortOrderLabels: [qsTr("Ascending"), qsTr("Descending")]

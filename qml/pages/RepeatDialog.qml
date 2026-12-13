@@ -287,7 +287,8 @@ Dialog {
 
                 width: parent.width
                 label: qsTr("Frequency")
-                icon.source: "image://theme/icon-m-refresh"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-repeat.svg")
+                icon.color: Theme.primaryColor
 
                 menu: ContextMenu {
                     Repeater {
@@ -404,7 +405,8 @@ Dialog {
                 onClicked: dialog.pickUntil()
 
                 Icon {
-                    source: "image://theme/icon-m-date"
+                    source: Qt.resolvedUrl("../icons/icon-m-due-date.svg")
+                    color: Theme.primaryColor
 
                     anchors {
                         left: parent.left

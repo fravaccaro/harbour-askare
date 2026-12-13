@@ -273,7 +273,8 @@ Page {
                 description: qsTr("Repeats")
                 visible: page.hasRecurrence
                 text: page.recurrence
-                icon.source: "image://theme/icon-m-refresh"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-repeat.svg")
+                icon.color: Theme.primaryColor
             }
 
             // A rule the editor cannot carry whole says where to change it.
@@ -291,7 +292,8 @@ Page {
                 description: qsTr("Reminder")
                 visible: page.reminder >= 0
                 text: reminderOptions.labelFor(page.reminder)
-                icon.source: "image://theme/icon-m-alarm"
+                icon.source: reminderOptions.iconFor(page.reminder)
+                icon.color: Theme.primaryColor
             }
 
             SectionHeader {

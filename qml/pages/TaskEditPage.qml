@@ -300,7 +300,8 @@ Dialog {
                 EnterKey.onClicked: notesField.focus = true
 
                 leftItem: Icon {
-                    source: "image://theme/icon-m-edit"
+                    source: Qt.resolvedUrl("../icons/icon-m-name.svg")
+                    color: Theme.primaryColor
                 }
 
             }
@@ -583,7 +584,8 @@ Dialog {
                 onClicked: page.openRepeat()
 
                 Icon {
-                    source: "image://theme/icon-m-refresh"
+                    source: Qt.resolvedUrl("../icons/icon-m-repeat.svg")
+                    color: Theme.primaryColor
 
                     anchors {
                         left: parent.left
@@ -623,6 +625,7 @@ Dialog {
                 enabled: page.dueDate !== ""
                 label: qsTr("Reminder")
                 description: enabled ? qsTr("Send a notification while Askare is running.") : qsTr("Set a due date first.")
+                icon.color: Theme.primaryColor
                 Component.onCompleted: {
                     currentIndex = reminderOptions.indexOf(page.reminder);
                     ready = true;
@@ -639,7 +642,8 @@ Dialog {
 
                         IconMenuItem {
                             text: reminderOptions.labelFor(modelData)
-                            icon.source: "image://theme/icon-m-alarm"
+                            icon.source: reminderOptions.iconFor(modelData)
+                            icon.color: Theme.primaryColor
                         }
 
                     }

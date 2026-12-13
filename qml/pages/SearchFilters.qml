@@ -26,7 +26,19 @@ SilicaFlickable {
     readonly property var dateModes: ["on", "before", "after"]
     readonly property var completionModes: ["atLeast", "atMost"]
     readonly property var reminderModes: ["any", "yes", "no"]
+    readonly property var reminderLabels: [qsTr("Any"), qsTr("Yes"), qsTr("No")]
+    readonly property var reminderIcons: [
+        Qt.resolvedUrl("../icons/icon-m-reminder.svg"),
+        Qt.resolvedUrl("../icons/icon-m-reminder.svg"),
+        Qt.resolvedUrl("../icons/icon-m-reminder-off.svg")
+    ]
     readonly property var recurrenceModes: ["", "yes", "no"]
+    readonly property var recurrenceLabels: [qsTr("Any"), qsTr("Yes"), qsTr("No")]
+    readonly property var recurrenceIcons: [
+        Qt.resolvedUrl("../icons/icon-m-repeat.svg"),
+        Qt.resolvedUrl("../icons/icon-m-repeat.svg"),
+        Qt.resolvedUrl("../icons/icon-m-repeat-off.svg")
+    ]
     readonly property var sortModes: ["", "due", "start", "priority", "name"]
     readonly property var sortLabels: [qsTr("Default (global)"), qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
     readonly property var sortIcons: [
@@ -34,7 +46,7 @@ SilicaFlickable {
         Qt.resolvedUrl("../icons/icon-m-due-date.svg"),
         Qt.resolvedUrl("../icons/icon-m-start-date.svg"),
         Qt.resolvedUrl("../icons/icon-m-priority-high.svg"),
-        "image://theme/icon-m-edit"
+        Qt.resolvedUrl("../icons/icon-m-name.svg")
     ]
     readonly property var orderModes: ["asc", "desc"]
     readonly property var orderLabels: [qsTr("Ascending"), qsTr("Descending")]
@@ -43,7 +55,7 @@ SilicaFlickable {
         Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")
     ]
     readonly property var subtaskModes: ["", "top", "only"]
-    readonly property var subtaskLabels: [qsTr("Any"), qsTr("Top-level only"), qsTr("Subtasks only")]
+    readonly property var subtaskLabels: [qsTr("All tasks"), qsTr("Top-level only"), qsTr("Subtasks only")]
     readonly property var subtaskIcons: [
         Qt.resolvedUrl("../icons/icon-m-subtasks.svg"),
         Qt.resolvedUrl("../icons/icon-m-subtasks-top.svg"),
@@ -270,7 +282,7 @@ SilicaFlickable {
             id: subtaskBox
 
             width: parent.width
-            label: qsTr("Subtasks")
+            label: qsTr("Show")
             icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
@@ -607,7 +619,7 @@ SilicaFlickable {
 
             width: parent.width
             label: qsTr("Repeats")
-            icon.source: "image://theme/icon-m-refresh"
+            icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (!form.resetting)
@@ -616,16 +628,15 @@ SilicaFlickable {
             }
 
             menu: ContextMenu {
-                MenuItem {
-                    text: qsTr("Any")
-                }
+                Repeater {
+                    model: form.recurrenceLabels
 
-                MenuItem {
-                    text: qsTr("Yes")
-                }
+                    IconMenuItem {
+                        text: modelData
+                        icon.source: form.recurrenceIcons[index]
+                        icon.color: Theme.primaryColor
+                    }
 
-                MenuItem {
-                    text: qsTr("No")
                 }
 
             }
@@ -637,7 +648,7 @@ SilicaFlickable {
 
             width: parent.width
             label: qsTr("Reminder set")
-            icon.source: "image://theme/icon-m-alarm"
+            icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (!form.resetting)
@@ -646,16 +657,15 @@ SilicaFlickable {
             }
 
             menu: ContextMenu {
-                MenuItem {
-                    text: qsTr("Any")
-                }
+                Repeater {
+                    model: form.reminderLabels
 
-                MenuItem {
-                    text: qsTr("Yes")
-                }
+                    IconMenuItem {
+                        text: modelData
+                        icon.source: form.reminderIcons[index]
+                        icon.color: Theme.primaryColor
+                    }
 
-                MenuItem {
-                    text: qsTr("No")
                 }
 
             }

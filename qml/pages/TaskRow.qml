@@ -209,7 +209,7 @@ ListItem {
                     width: Theme.fontSizeExtraSmall
                     height: Theme.fontSizeExtraSmall
                     anchors.verticalCenter: parent.verticalCenter
-                    source: "image://theme/icon-m-refresh"
+                    source: Qt.resolvedUrl("../icons/icon-m-repeat.svg")
                     color: Theme.secondaryColor
                     sourceSize.width: Theme.fontSizeExtraSmall
                     sourceSize.height: Theme.fontSizeExtraSmall
@@ -230,7 +230,7 @@ ListItem {
                     width: Theme.fontSizeExtraSmall
                     height: Theme.fontSizeExtraSmall
                     anchors.verticalCenter: parent.verticalCenter
-                    source: "image://theme/icon-m-alarm"
+                    source: Qt.resolvedUrl("../icons/icon-m-reminder.svg")
                     color: Theme.secondaryColor
                     sourceSize.width: Theme.fontSizeExtraSmall
                     sourceSize.height: Theme.fontSizeExtraSmall
