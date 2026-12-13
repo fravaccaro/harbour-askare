@@ -212,7 +212,8 @@ Page {
 
                 width: parent.width
                 description: qsTr("Completion")
-                icon.source: "image://theme/icon-m-acknowledge"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-completion.svg")
+                icon.color: Theme.primaryColor
                 lineCenterY: completionBar.barCenterY
                 lineBottomY: lineCenterY
 
@@ -237,7 +238,7 @@ Page {
                 visible: page.tags.length > 0
                 topPadding: Theme.paddingMedium
                 description: qsTr("Tags")
-                icon.source: Qt.resolvedUrl("../icons/icon-m-tag.svg")
+                icon.source: Qt.resolvedUrl("../icons/icon-m-tags.svg")
                 icon.color: Theme.primaryColor
 
                 TagChips {

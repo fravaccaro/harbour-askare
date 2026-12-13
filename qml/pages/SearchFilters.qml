@@ -338,7 +338,8 @@ SilicaFlickable {
 
             width: parent.width
             description: qsTr("Completion")
-            icon.source: "image://theme/icon-m-acknowledge"
+            icon.source: Qt.resolvedUrl("../icons/icon-m-completion.svg")
+            icon.color: Theme.primaryColor
             lineCenterY: completionSlider.height - Theme.itemSizeSmall / 2
             lineBottomY: lineCenterY
 
@@ -396,7 +397,7 @@ SilicaFlickable {
             topPadding: Theme.paddingMedium
             visible: form.tagOptions.length > 0
             description: qsTr("Tags")
-            icon.source: Qt.resolvedUrl("../icons/icon-m-tag.svg")
+            icon.source: Qt.resolvedUrl("../icons/icon-m-tags.svg")
             icon.color: Theme.primaryColor
 
             MultiSelectChips {

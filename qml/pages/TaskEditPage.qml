@@ -415,7 +415,8 @@ Dialog {
 
                 width: parent.width
                 description: qsTr("Completion")
-                icon.source: "image://theme/icon-m-acknowledge"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-completion.svg")
+                icon.color: Theme.primaryColor
                 lineCenterY: completionSlider.height - Theme.itemSizeSmall / 2
                 lineBottomY: lineCenterY
 
