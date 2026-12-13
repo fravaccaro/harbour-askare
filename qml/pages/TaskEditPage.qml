@@ -7,6 +7,14 @@ Dialog {
     property string href
     property string calendarHref
     property string uid
+    // What the text on show was read from, taken as the editor opens rather
+    // than when it saves. A sync can replace the task while the dialog is
+    // held: the save is composed over this file and offered against this
+    // version, so a task that moved under the dialog is refused rather than
+    // the older text landing over a change nobody here has read. Both are
+    // empty for a task the server has never seen.
+    readonly property string version: Askare.versionOfTask(page.href)
+    readonly property string file: Askare.taskFile(page.href)
     property string parentUid
     property string summary
     property string description
@@ -227,15 +235,21 @@ Dialog {
             statusBox.currentIndex = statusOptions.indexOf(page.percent > 0 ? "IN-PROCESS" : "NEEDS-ACTION");
     }
 
-    function save() {
-        page.summary = summaryField.text;
-        page.description = notesField.text;
-        page.location = locationField.text;
-        page.url = urlField.text;
-        page.tags = tagEditor.tags;
+    // What the editor has to say about the task, keyed as saveTask() takes it.
+    // A custom rule is not the editor's to rewrite, so it is left out and the
+    // stored rule survives the save.
+    function editorFields() {
         var fields = {
             "href": page.href,
             "calendarHref": page.chosenCalendar(),
+            // The identity of the task on show: the uid is what finds it when
+            // another client has carried it to another list, and the version
+            // and the file are what its text was read from, so a task that
+            // moved under the dialog is followed and asked about rather than
+            // written over.
+            "uid": page.uid,
+            "version": page.version,
+            "file": page.file,
             "parentUid": page.parentUid,
             "summary": page.summary,
             "description": page.description,
@@ -251,12 +265,39 @@ Dialog {
             "status": page.status,
             "reminder": page.reminder
         };
-        // A custom rule is not the editor's to rewrite, so it is left out and
-        // the stored rule survives the save.
         if (!page.customRecurrence)
             fields.repeat = page.repeat;
 
-        Askare.saveTask(fields);
+        return fields;
+    }
+
+    function save() {
+        page.summary = summaryField.text;
+        page.description = notesField.text;
+        page.location = locationField.text;
+        page.url = urlField.text;
+        page.tags = tagEditor.tags;
+        var fields = page.editorFields();
+        // False is a task this device would not keep: the dialog has already
+        // been accepted, so the text cannot be kept by refusing the close. The
+        // window takes it back and opens an editor with it again.
+        if (!Askare.saveTask(fields))
+            page.keepDraft(fields);
+    }
+
+    // What the editor was holding, as the properties another editor takes. The
+    // version and the file are not among them: they are read from the task as
+    // the editor opens, and a write the device refused left that task as it
+    // was, so the retry is offered against the same version.
+    function keepDraft(fields) {
+        var draft = {
+        };
+        for (var key in fields) {
+            if (key !== "version" && key !== "file")
+                draft[key] = fields[key];
+
+        }
+        app.keepUnsavedTask(draft);
     }
 
     // The window looks for this page by name, so a request to add a task from

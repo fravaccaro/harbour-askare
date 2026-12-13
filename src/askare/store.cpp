@@ -128,14 +128,39 @@ bool Store::open()
     return migrate();
 }
 
-void Store::clear()
+bool Store::clear()
 {
-    if (!m_db.isOpen())
-        return;
+    if (!isOpen())
+        return false;
 
-    QSqlQuery query(m_db);
-    query.exec(QStringLiteral("DELETE FROM tasks"));
-    query.exec(QStringLiteral("DELETE FROM calendars"));
+    return inTransaction([this]() {
+        QSqlQuery query(m_db);
+        return query.exec(QStringLiteral("DELETE FROM tasks"))
+                && query.exec(QStringLiteral("DELETE FROM calendars"));
+    });
+}
+
+// One group of writes at a time, so a device that refuses part of it leaves
+// none of it: a file gone bad between two statements would otherwise settle an
+// edit nobody has seen, or lose a note between the row written and the one
+// dropped. The commit is part of it - a device with no room left can refuse
+// there as well, and the rollback is what keeps the cache whole.
+bool Store::inTransaction(const std::function<bool()> &writes)
+{
+    if (!isOpen() || !m_db.transaction())
+        return false;
+
+    if (!writes()) {
+        m_db.rollback();
+        return false;
+    }
+
+    if (!m_db.commit()) {
+        m_db.rollback();
+        return false;
+    }
+
+    return true;
 }
 
 bool Store::migrate()
@@ -176,26 +201,32 @@ bool Store::migrate()
     return calendars && tasks;
 }
 
-void Store::replaceCalendars(const QVector<CalendarInfo> &calendars)
+bool Store::replaceCalendars(const QVector<CalendarInfo> &calendars)
 {
     if (!isOpen())
-        return;
+        return false;
 
-    QSqlQuery clear(m_db);
-    clear.exec(QStringLiteral("DELETE FROM calendars"));
-    QSqlQuery query(m_db);
-    query.prepare(QStringLiteral("INSERT INTO calendars"
-                                 "(href, display_name, color, ctag, sync_token)"
-                                 " VALUES (:href, :name, :color, :ctag, :token)"));
-    for (const CalendarInfo &info : calendars) {
-        query.bindValue(QStringLiteral(":href"), Url::pathWithSlash(info.href));
-        query.bindValue(QStringLiteral(":name"),
-                        info.displayName.isEmpty() ? tr("Tasks") : info.displayName);
-        query.bindValue(QStringLiteral(":color"), info.color);
-        query.bindValue(QStringLiteral(":ctag"), info.ctag);
-        query.bindValue(QStringLiteral(":token"), info.syncToken);
-        query.exec();
-    }
+    return inTransaction([this, &calendars]() {
+        QSqlQuery drop(m_db);
+        if (!drop.exec(QStringLiteral("DELETE FROM calendars")))
+            return false;
+
+        QSqlQuery query(m_db);
+        query.prepare(QStringLiteral("INSERT INTO calendars"
+                                     "(href, display_name, color, ctag, sync_token)"
+                                     " VALUES (:href, :name, :color, :ctag, :token)"));
+        for (const CalendarInfo &info : calendars) {
+            query.bindValue(QStringLiteral(":href"), Url::pathWithSlash(info.href));
+            query.bindValue(QStringLiteral(":name"),
+                            info.displayName.isEmpty() ? tr("Tasks") : info.displayName);
+            query.bindValue(QStringLiteral(":color"), info.color);
+            query.bindValue(QStringLiteral(":ctag"), info.ctag);
+            query.bindValue(QStringLiteral(":token"), info.syncToken);
+            if (!query.exec())
+                return false;
+        }
+        return true;
+    });
 }
 
 QVector<CalendarInfo> Store::calendars() const
@@ -352,6 +383,33 @@ LocalTask Store::task(const QString &href) const
     return readTask(query);
 }
 
+// A task carried to another list keeps its uid, so the row it was carried to
+// is the task the href no longer names. A row the server has is preferred to
+// one still owed here, and the address breaks the tie, so the answer does not
+// depend on the order the rows were written in.
+LocalTask Store::taskOfUid(const QString &uid) const
+{
+    if (!isOpen() || uid.isEmpty())
+        return LocalTask();
+
+    QSqlQuery query(m_db);
+    query.prepare(taskColumns() + QStringLiteral(" WHERE uid = :uid AND deleted = 0"
+                                                 " ORDER BY dirty, href LIMIT 1"));
+    query.bindValue(QStringLiteral(":uid"), uid);
+    if (!query.exec() || !query.next())
+        return LocalTask();
+
+    return readTask(query);
+}
+
+LocalTask Store::taskForEdit(const QString &href, const QString &uid) const
+{
+    const LocalTask atHref = task(href);
+    if (!atHref.href.isEmpty() || uid.isEmpty())
+        return atHref;
+    return taskOfUid(uid);
+}
+
 int Store::openCount() const
 {
     if (!isOpen())
@@ -465,11 +523,11 @@ bool Store::clashesWith(const RemoteTask &remote) const
     return existing.dirty && existing.etag != remote.etag;
 }
 
-void Store::upsertRemoteTask(const QString &calendarHref, const RemoteTask &remote)
+bool Store::upsertRemoteTask(const QString &calendarHref, const RemoteTask &remote)
 {
     const LocalTask existing = task(remote.href);
     if (existing.dirty)
-        return;
+        return true;
 
     const TodoFields fields = Ics::parse(remote.ics);
     LocalTask next;
@@ -493,27 +551,32 @@ void Store::upsertRemoteTask(const QString &calendarHref, const RemoteTask &remo
     next.remindedFor = existing.remindedFor;
     next.dirty = false;
     next.deleted = false;
-    upsertLocal(next);
+    return upsertLocal(next);
 }
 
-void Store::dropMissing(const QString &calendarHref, const QStringList &keep)
+bool Store::dropMissing(const QString &calendarHref, const QStringList &keep)
 {
     if (!isOpen())
-        return;
+        return false;
 
     QSqlQuery query(m_db);
     query.prepare(QStringLiteral("SELECT href, dirty FROM tasks"
                                  " WHERE calendar_href = :calendar AND deleted = 0"));
     query.bindValue(QStringLiteral(":calendar"), calendarHref);
-    query.exec();
+    if (!query.exec())
+        return false;
+
     QSqlQuery drop(m_db);
     drop.prepare(QStringLiteral("DELETE FROM tasks WHERE href = :href"));
     while (query.next()) {
         if (query.value(1).toInt() != 0 || keep.contains(query.value(0).toString()))
             continue;
         drop.bindValue(QStringLiteral(":href"), query.value(0).toString());
-        drop.exec();
+        if (!drop.exec())
+            return false;
     }
+
+    return true;
 }
 
 QVector<RemoteTask> Store::mergeRemote(const QString &calendarHref,
@@ -524,21 +587,33 @@ QVector<RemoteTask> Store::mergeRemote(const QString &calendarHref,
         return clashes;
 
     QStringList keep;
-    for (const RemoteTask &task : tasks) {
+    for (const RemoteTask &task : tasks)
         keep.append(task.href);
-        if (clashesWith(task))
-            clashes.append(task);
-        else
-            upsertRemoteTask(calendarHref, task);
-    }
-    dropMissing(calendarHref, keep);
+
+    const bool applied = inTransaction([&]() {
+        for (const RemoteTask &task : tasks) {
+            if (clashesWith(task))
+                clashes.append(task);
+            else if (!upsertRemoteTask(calendarHref, task))
+                return false;
+        }
+        return dropMissing(calendarHref, keep);
+    });
+
+    // A pull the device would not take is left for the next one rather than
+    // said here: it is the server's own listing, the cache it rolled back to is
+    // what was there before, and a device with no room would make a message of
+    // every refresh. What the user's own writes meet is said at the edit.
+    if (!applied)
+        return QVector<RemoteTask>();
+
     return clashes;
 }
 
-void Store::upsertLocal(const LocalTask &task)
+bool Store::upsertLocal(const LocalTask &task)
 {
     if (!isOpen())
-        return;
+        return false;
 
     QSqlQuery query(m_db);
     query.prepare(QStringLiteral("INSERT OR REPLACE INTO tasks"
@@ -551,7 +626,7 @@ void Store::upsertLocal(const LocalTask &task)
                                  " :due, :priority, :reminder, :reminded, :parent,"
                                  " :dirty, :deleted, :location, :url, :tags)"));
     bindTask(&query, task);
-    query.exec();
+    return query.exec();
 }
 
 void Store::markReminded(const QString &href, const QString &stamp)
@@ -567,61 +642,84 @@ void Store::markReminded(const QString &href, const QString &stamp)
     query.exec();
 }
 
-void Store::markClean(const QString &href, const QString &etag)
+bool Store::markClean(const QString &href, const QString &etag)
 {
     if (!isOpen())
-        return;
+        return false;
 
     QSqlQuery query(m_db);
     query.prepare(QStringLiteral("UPDATE tasks SET dirty = 0, deleted = 0, etag = :etag"
                                  " WHERE href = :href"));
     query.bindValue(QStringLiteral(":etag"), etag);
     query.bindValue(QStringLiteral(":href"), href);
-    query.exec();
+    return query.exec();
 }
 
 // Unlike markClean(), the task stays owed: the edit made here still has to go
 // out, but it now carries the version the server asked for, so what goes out
 // is a conditional write again rather than one that overwrites blindly.
-void Store::setEtag(const QString &href, const QString &etag)
+bool Store::setEtag(const QString &href, const QString &etag)
 {
     if (!isOpen())
-        return;
+        return false;
 
     QSqlQuery query(m_db);
     query.prepare(QStringLiteral("UPDATE tasks SET etag = :etag WHERE href = :href"));
     query.bindValue(QStringLiteral(":etag"), etag);
     query.bindValue(QStringLiteral(":href"), href);
-    query.exec();
+    return query.exec();
 }
 
 // Taking the server's version is the one write that goes over an edit made
 // here, so the flag that holds upsertRemoteTask() back is cleared first.
-void Store::acceptRemote(const QString &calendarHref, const RemoteTask &remote)
+bool Store::acceptRemote(const QString &calendarHref, const RemoteTask &remote)
 {
-    markClean(remote.href, remote.etag);
-    upsertRemoteTask(calendarHref, remote);
+    return inTransaction([&]() {
+        return markClean(remote.href, remote.etag)
+                && upsertRemoteTask(calendarHref, remote);
+    });
 }
 
-void Store::markDeleted(const QString &href)
+bool Store::markDeleted(const QString &href)
 {
     if (!isOpen())
-        return;
+        return false;
 
     QSqlQuery query(m_db);
     query.prepare(QStringLiteral("UPDATE tasks SET deleted = 1, dirty = 1"
                                  " WHERE href = :href"));
     query.bindValue(QStringLiteral(":href"), href);
-    query.exec();
+    return query.exec();
 }
 
-void Store::remove(const QString &href)
+bool Store::remove(const QString &href)
 {
     if (!isOpen())
-        return;
+        return false;
 
     QSqlQuery query(m_db);
     query.prepare(QStringLiteral("DELETE FROM tasks WHERE href = :href"));
     query.bindValue(QStringLiteral(":href"), href);
-    query.exec();
+    return query.exec();
+}
+
+bool Store::retire(const LocalTask &task)
+{
+    return task.etag.isEmpty() ? remove(task.href) : markDeleted(task.href);
+}
+
+bool Store::carryOver(const QVector<LocalTask> &written,
+                      const QVector<LocalTask> &retired)
+{
+    return inTransaction([&]() {
+        for (const LocalTask &task : written) {
+            if (!upsertLocal(task))
+                return false;
+        }
+        for (const LocalTask &task : retired) {
+            if (!retire(task))
+                return false;
+        }
+        return true;
+    });
 }

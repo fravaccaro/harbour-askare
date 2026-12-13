@@ -45,7 +45,7 @@ The runtime dependencies are the Silica components, the WebView, the notificatio
 
 ## Tests
 
-The recurrence engine and the ICS layer carry QtTest cases under `tests/`, each directory with a `.pro` of its own. Neither is part of the app's build, and both need only Qt 5 Core and Test, so they run on a desktop as they stand. Build them in a directory of their own, since a `.pro` writes its Makefile and objects where it is run:
+The recurrence engine, the ICS layer and what a save composes carry QtTest cases under `tests/`, each directory with a `.pro` of its own. None is part of the app's build. The first two need only Qt 5 Core and Test, so they run on a desktop as they stand; `tests/taskedit` needs Qt 5 Sql as well, since it follows an edit into a real database - opened in a temporary data directory of its own rather than the device's. Build them in a directory of their own, since a `.pro` writes its Makefile and objects where it is run:
 
 ```bash
 mkdir -p /tmp/askare-tests/ics && cd /tmp/askare-tests/ics
@@ -54,7 +54,7 @@ make
 ./tst_ics
 ```
 
-`tests/recurrence` is built the same way around `recurrence.pro`.
+`tests/recurrence` and `tests/taskedit` are built the same way, around `recurrence.pro` and `taskedit.pro`.
 
 ## Translations
 

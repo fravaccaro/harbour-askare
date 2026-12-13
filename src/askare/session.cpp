@@ -9,26 +9,11 @@
 #include "recurrence.h"
 #include "sharedtext.h"
 #include "smartlistmodel.h"
+#include "taskedit.h"
 #include "taskmodel.h"
 #include "url.h"
 
 namespace {
-
-// Where a task of this uid lives inside a collection.
-QString hrefIn(const QString &calendarHref, const QString &uid)
-{
-    return Url::pathWithSlash(calendarHref) + uid + QStringLiteral(".ics");
-}
-
-// A QStringList reaches QML as a sequence wrapper, which boxes as one element
-// when carried through a plain object. A QVariantList arrives as a real array.
-QVariantList toVariantList(const QStringList &values)
-{
-    QVariantList out;
-    for (const QString &value : values)
-        out.append(value);
-    return out;
-}
 
 // Only a field the two versions disagree on is worth putting to the user.
 // Priority, status and reminder travel as they are stored, since the words for
@@ -66,41 +51,6 @@ QString ruleText(const QString &value)
     return Recurrence::isValid(rule) ? Recurrence::serialise(rule) : value;
 }
 
-QVariantList toVariantList(const QList<int> &values)
-{
-    QVariantList out;
-    for (int value : values)
-        out.append(value);
-    return out;
-}
-
-QString weekdayCode(const QDate &day)
-{
-    static const char *const codes[] = {"MO", "TU", "WE", "TH", "FR", "SA", "SU"};
-    if (!day.isValid() || day.dayOfWeek() < 1 || day.dayOfWeek() > 7)
-        return QString();
-    return QString::fromLatin1(codes[day.dayOfWeek() - 1]);
-}
-
-QStringList weekdaysOf(const QVariant &value)
-{
-    QStringList out;
-    for (const QVariant &entry : value.toList()) {
-        const QString day = entry.toString().trimmed().toUpper();
-        if (!day.isEmpty())
-            out.append(day);
-    }
-    return out;
-}
-
-QList<int> numbersOf(const QVariant &value)
-{
-    QList<int> out;
-    for (const QVariant &entry : value.toList())
-        out.append(entry.toInt());
-    return out;
-}
-
 bool hasSeries(const TodoFields &fields)
 {
     return !fields.rrule.isEmpty() || !fields.rdate.isEmpty();
@@ -111,114 +61,6 @@ bool supportedRule(const QString &value)
     return !value.isEmpty() && Recurrence::isEditable(Recurrence::parse(value));
 }
 
-// The editor's plain repeat object as a rule. The anchor fills in what a
-// weekly or monthly choice leaves unsaid: the day the task already falls on.
-Recurrence::Rule ruleFromRepeat(const QVariantMap &repeat, const QDate &anchor)
-{
-    Recurrence::Rule rule;
-    rule.freq = repeat.value(QStringLiteral("freq")).toString().trimmed().toUpper();
-    if (rule.freq.isEmpty())
-        return Recurrence::Rule();
-
-    rule.interval = qMax(1, repeat.value(QStringLiteral("interval"), 1).toInt());
-    rule.count = qMax(0, repeat.value(QStringLiteral("count"), 0).toInt());
-    const QString weekStart = repeat.value(QStringLiteral("weekStart")).toString().trimmed().toUpper();
-    if (!weekStart.isEmpty())
-        rule.weekStart = weekStart;
-    if (rule.count == 0) {
-        const QString until = repeat.value(QStringLiteral("until")).toString();
-        if (!until.isEmpty())
-            rule.until = Ics::dueFromDate(until);
-    }
-
-    if (rule.freq == QLatin1String("WEEKLY")) {
-        rule.byDay = weekdaysOf(repeat.value(QStringLiteral("byDay")));
-        if (rule.byDay.isEmpty() && anchor.isValid())
-            rule.byDay.append(weekdayCode(anchor));
-    } else if (rule.freq == QLatin1String("MONTHLY")) {
-        rule.byMonthDay = numbersOf(repeat.value(QStringLiteral("byMonthDay")));
-        if (rule.byMonthDay.isEmpty() && anchor.isValid())
-            rule.byMonthDay.append(anchor.day());
-    } else if (rule.freq == QLatin1String("YEARLY")) {
-        rule.byMonth = numbersOf(repeat.value(QStringLiteral("byMonth")));
-        rule.byMonthDay = numbersOf(repeat.value(QStringLiteral("byMonthDay")));
-        if (anchor.isValid()) {
-            if (rule.byMonth.isEmpty())
-                rule.byMonth.append(anchor.month());
-            if (rule.byMonthDay.isEmpty())
-                rule.byMonthDay.append(anchor.day());
-        }
-    }
-
-    return Recurrence::isValid(rule) ? rule : Recurrence::Rule();
-}
-
-// The rule with the parts a weekly or monthly choice leaves to its anchor
-// spelled out, so a rule read from a file and the same one built by the editor
-// compare as equal.
-QString canonicalRule(const QString &value, const QDate &anchor)
-{
-    Recurrence::Rule rule = Recurrence::parse(value);
-    if (!Recurrence::isValid(rule))
-        return value;
-
-    if (rule.freq == QLatin1String("WEEKLY") && rule.byDay.isEmpty()
-            && anchor.isValid()) {
-        rule.byDay.append(weekdayCode(anchor));
-    } else if (rule.freq == QLatin1String("MONTHLY") && rule.byMonthDay.isEmpty()
-               && anchor.isValid()) {
-        rule.byMonthDay.append(anchor.day());
-    } else if (rule.freq == QLatin1String("YEARLY") && anchor.isValid()) {
-        if (rule.byMonth.isEmpty())
-            rule.byMonth.append(anchor.month());
-        if (rule.byMonthDay.isEmpty())
-            rule.byMonthDay.append(anchor.day());
-    }
-    return Recurrence::serialise(rule);
-}
-
-QVariantMap repeatOf(const Recurrence::Rule &rule, const QDate &anchor)
-{
-    QVariantMap out;
-    if (!Recurrence::isValid(rule))
-        return out;
-
-    out.insert(QStringLiteral("freq"), rule.freq);
-    out.insert(QStringLiteral("interval"), rule.interval);
-    out.insert(QStringLiteral("count"), rule.count);
-    out.insert(QStringLiteral("weekStart"), rule.weekStart);
-    out.insert(QStringLiteral("until"), Ics::dateFromDue(rule.until));
-    out.insert(QStringLiteral("byDay"), toVariantList(rule.byDay));
-    out.insert(QStringLiteral("byMonthDay"), toVariantList(rule.byMonthDay));
-    out.insert(QStringLiteral("byMonth"), toVariantList(rule.byMonth));
-
-    // The dialog works from the day the rule already names, so the parts a
-    // rule leaves to the anchor are filled in here rather than guessed in QML.
-    if (rule.freq == QLatin1String("WEEKLY") && rule.byDay.isEmpty()
-            && anchor.isValid()) {
-        out.insert(QStringLiteral("byDay"), toVariantList(QStringList() << weekdayCode(anchor)));
-    } else if (rule.freq == QLatin1String("MONTHLY") && rule.byMonthDay.isEmpty()
-               && anchor.isValid()) {
-        out.insert(QStringLiteral("byMonthDay"), toVariantList(QList<int>() << anchor.day()));
-    } else if (rule.freq == QLatin1String("YEARLY") && anchor.isValid()) {
-        if (rule.byMonth.isEmpty())
-            out.insert(QStringLiteral("byMonth"), toVariantList(QList<int>() << anchor.month()));
-        if (rule.byMonthDay.isEmpty())
-            out.insert(QStringLiteral("byMonthDay"), toVariantList(QList<int>() << anchor.day()));
-    }
-    return out;
-}
-
-void ensureIdentity(LocalTask *task, const QString &calendarHref)
-{
-    if (!task->href.isEmpty())
-        return;
-
-    task->uid = Ics::newUid();
-    task->href = hrefIn(calendarHref, task->uid);
-    task->calendarHref = Url::pathWithSlash(calendarHref);
-}
-
 // The same task under another collection: a resource the server has not seen,
 // so it is uploaded rather than updated. The uid stays, which keeps the
 // RELATED-TO links inside a moved subtree pointing at the right parent, and so
@@ -227,7 +69,7 @@ LocalTask relocated(const LocalTask &task, const QString &calendarHref)
 {
     LocalTask next = task;
     next.calendarHref = Url::pathWithSlash(calendarHref);
-    next.href = hrefIn(calendarHref, task.uid);
+    next.href = Url::taskHref(calendarHref, task.uid);
     next.etag = QString();
     next.dirty = true;
     next.deleted = false;
@@ -557,6 +399,16 @@ void Session::setError(const QString &error)
     emit errorMessageChanged();
 }
 
+// A write the device refused: a disk with no room left, or a database gone
+// bad. A change believed kept but never written is one the next sync cannot
+// send either, so it is always said - as a notice, since it belongs to the
+// edit rather than to a sync, and the error line is the sync's own.
+void Session::reportUnwritable()
+{
+    emit notice(tr("The change could not be saved on this device. There may be "
+                   "no room left for the tasks."));
+}
+
 void Session::reloadModels()
 {
     m_calendars->reload();
@@ -612,7 +464,9 @@ void Session::logout()
     m_conflicts.clear();
     m_refused.clear();
     emit conflictsChanged();
-    m_store->clear();
+    if (!m_store->clear())
+        setError(tr("The tasks on this device could not be removed."));
+
     m_config->clearCredentials();
     m_tasks->showAll();
     reloadModels();
@@ -740,11 +594,18 @@ void Session::settleVanished(const QVector<RemoteTask> &seen)
 void Session::restartVanished(const LocalTask &mine)
 {
     if (mine.deleted) {
-        m_store->remove(mine.href);
+        if (!m_store->remove(mine.href))
+            reportUnwritable();
         return;
     }
 
-    m_store->setEtag(mine.href, QString());
+    // The version the refusal named goes only if the device lets go of it: the
+    // task stays owed either way, and what is said here is about the server.
+    if (!m_store->setEtag(mine.href, QString())) {
+        reportUnwritable();
+        return;
+    }
+
     setError(tr("%1 was deleted on the server. The change made here is kept "
                 "and sent again.").arg(mine.summary));
 }
@@ -760,14 +621,16 @@ void Session::noteConflict(const RemoteTask &remote)
     // Both sides arrived at the same task: nothing to choose between, and
     // nothing worth saying about it either.
     if (differencesBetween(Ics::parse(mine.ics), theirs).isEmpty()) {
-        m_store->markClean(remote.href, remote.etag);
+        if (!m_store->markClean(remote.href, remote.etag))
+            reportUnwritable();
         return;
     }
 
     // Deleted here. The delete is the answer the user has already given; it
     // only wants the version the server asks for to go through.
     if (mine.deleted) {
-        m_store->setEtag(remote.href, remote.etag);
+        if (!m_store->setEtag(remote.href, remote.etag))
+            reportUnwritable();
         return;
     }
 
@@ -904,8 +767,14 @@ void Session::resolveKeepMine(const QString &href)
     if (!takeConflict(href, &pair))
         return;
 
-    m_store->setEtag(href, pair.second.etag);
+    // A device that will not take the version leaves the row as it was and the
+    // answer standing: the next refusal asks the same question again.
     emit conflictsChanged();
+    if (!m_store->setEtag(href, pair.second.etag)) {
+        reportUnwritable();
+        return;
+    }
+
     pushDirty();
 }
 
@@ -915,9 +784,15 @@ void Session::resolveKeepTheirs(const QString &href)
     if (!takeConflict(href, &pair))
         return;
 
-    m_store->acceptRemote(pair.first.calendarHref, pair.second);
-    reloadModels();
+    // A row the device would not write stays owed, with the text written here
+    // still on it, so the next run earns the same refusal and asks again.
     emit conflictsChanged();
+    if (!m_store->acceptRemote(pair.first.calendarHref, pair.second)) {
+        reportUnwritable();
+        return;
+    }
+
+    reloadModels();
 }
 
 void Session::pushNext()
@@ -985,10 +860,12 @@ void Session::onUploaded(const QString &href, const QString &etag)
     // A delete made meanwhile counts the same: markClean() would unmark it.
     const bool editedAgain = !now.href.isEmpty()
             && (now.deleted || now.ics != m_inFlight.ics);
-    if (editedAgain)
-        m_store->setEtag(href, etag);
-    else
-        m_store->markClean(href, etag);
+    // A row the device would not settle stays owed, so the next run offers it
+    // once more; it is said rather than left to be found missing later.
+    const bool recorded = editedAgain ? m_store->setEtag(href, etag)
+                                      : m_store->markClean(href, etag);
+    if (!recorded)
+        reportUnwritable();
 
     pushNext();
 }
@@ -996,7 +873,8 @@ void Session::onUploaded(const QString &href, const QString &etag)
 void Session::onRemoved(const QString &href)
 {
     ++m_uploaded;
-    m_store->remove(href);
+    if (!m_store->remove(href))
+        reportUnwritable();
     pushNext();
 }
 
@@ -1016,132 +894,6 @@ void Session::onDavFailed(const QString &error)
     // a run that keeps failing is retried once rather than over and over.
     if (m_pushDeferred)
         pushDirty();
-}
-
-LocalTask Session::editedTask(const QVariantMap &input) const
-{
-    const QString startDate = input.value(QStringLiteral("startDate")).toString();
-    const QString dueDate = input.value(QStringLiteral("dueDate")).toString();
-    // Status drives completion: a task marked done always reads as 100%, and
-    // the percent otherwise names the status when the caller leaves it unset.
-    const int rawPercent = input.value(QStringLiteral("percent")).toInt();
-    const QString status = input.contains(QStringLiteral("status"))
-            ? input.value(QStringLiteral("status")).toString()
-            : Ics::statusFromPercent(rawPercent);
-    const int percent = Ics::isCompleted(status) ? 100 : rawPercent;
-    LocalTask task = m_store->task(input.value(QStringLiteral("href")).toString());
-    ensureIdentity(&task, input.value(QStringLiteral("calendarHref")).toString());
-
-    TodoFields fields = Ics::parse(task.ics);
-    const QString previousRule = fields.rrule;
-    fields.uid = task.uid.isEmpty() ? fields.uid : task.uid;
-    fields.summary = input.value(QStringLiteral("summary")).toString();
-    fields.description = input.value(QStringLiteral("description")).toString();
-    fields.location = input.value(QStringLiteral("location")).toString();
-    fields.url = input.value(QStringLiteral("url")).toString();
-    fields.tags = input.value(QStringLiteral("tags")).toStringList();
-    fields.start = startDate.isEmpty()
-            ? QString()
-            : Ics::dueFromDateTime(startDate,
-                                   input.value(QStringLiteral("startTime")).toString());
-    fields.due = dueDate.isEmpty()
-            ? QString()
-            : Ics::dueFromDateTime(dueDate, input.value(QStringLiteral("dueTime")).toString());
-    // A reminder is relative to the due time, so it needs one.
-    fields.reminder = fields.due.isEmpty()
-            ? -1 : input.value(QStringLiteral("reminder"), -1).toInt();
-    fields.parentUid = input.value(QStringLiteral("parentUid")).toString();
-    fields.priority = input.value(QStringLiteral("priority")).toInt();
-    fields.percent = percent;
-    fields.status = status;
-    fields.completed = Ics::isCompleted(status) ? Ics::nowStamp() : QString();
-
-    // A repeat the editor changed is written to the master. A task that stops
-    // repeating loses the dated occurrences beside the rule as well.
-    QDate anchor = Recurrence::dayOf(fields.start);
-    if (!anchor.isValid())
-        anchor = Recurrence::dayOf(fields.due);
-    if (input.contains(QStringLiteral("repeat"))) {
-        const Recurrence::Rule rule = ruleFromRepeat(
-                    input.value(QStringLiteral("repeat")).toMap(), anchor);
-        fields.rrule = Recurrence::serialise(rule);
-        if (fields.rrule.isEmpty()) {
-            fields.rdate.clear();
-            fields.exdate.clear();
-        }
-    }
-
-    const bool seriesChanged = input.contains(QStringLiteral("repeat"))
-            && canonicalRule(previousRule, anchor) != fields.rrule;
-    // A changed rule is the master's edit; completion() would read the old
-    // rule instead, and put the change away with the occurrence it closed.
-    if (!seriesChanged) {
-        const Ics::Revision series = revisedSeries(task, fields);
-        if (series.valid)
-            return carried(task, series.ics, series.fields);
-    }
-
-    QString ics = task.ics.isEmpty() ? Ics::create(fields)
-                                     : Ics::rewrite(task.ics, fields);
-    // The overrides name occurrences of a series that is gone.
-    if (!previousRule.isEmpty() && fields.rrule.isEmpty())
-        ics = Ics::withoutOverrides(ics);
-    return carried(task, ics, fields);
-}
-
-LocalTask Session::carried(const LocalTask &task, const QString &ics,
-                           const TodoFields &fields) const
-{
-    LocalTask out = task;
-    out.ics = ics;
-    out.summary = fields.summary;
-    out.description = fields.description;
-    out.location = fields.location;
-    out.url = fields.url;
-    out.tags = fields.tags;
-    out.due = fields.due;
-    out.parentUid = fields.parentUid;
-    out.priority = fields.priority;
-    out.percent = fields.percent;
-    out.reminder = fields.reminder;
-    out.status = fields.status;
-    out.completed = fields.completed;
-    out.dirty = true;
-    out.deleted = false;
-    return out;
-}
-
-// One series, one file: marking an occurrence done writes an override for it
-// and moves the master on, and taking that back removes the override again.
-// Any other edit is the master's, as it is for a task that does not repeat.
-Ics::Revision Session::revisedSeries(const LocalTask &task,
-                                     const TodoFields &fields) const
-{
-    if (!Ics::isRecurring(task.ics))
-        return Ics::Revision();
-
-    const TodoFields stored = Ics::parse(task.ics);
-    const bool closed = Ics::isCompleted(stored.status)
-            || Ics::isCancelled(stored.status);
-    if (Ics::isCompleted(fields.status) && !closed)
-        return Ics::completion(fieldsOnMaster(task.ics, fields));
-
-    const bool open = !Ics::isCompleted(fields.status)
-            && !Ics::isCancelled(fields.status);
-    if (open && closed)
-        return Ics::reopening(task.ics);
-
-    return Ics::Revision();
-}
-
-QString Session::fieldsOnMaster(const QString &ics, const TodoFields &fields) const
-{
-    const TodoFields stored = Ics::parse(ics);
-    TodoFields master = fields;
-    master.status = stored.status;
-    master.percent = stored.percent;
-    master.completed = stored.completed;
-    return Ics::rewrite(ics, master);
 }
 
 void Session::pushDirty()
@@ -1170,63 +922,99 @@ void Session::pushDirty()
 // A task carried to another list is written under its new collection and
 // deleted from the old one; the subtree follows, since RELATED-TO resolves by
 // uid only within one collection.
-void Session::moveSubtree(const QString &href, const QString &calendarHref)
+bool Session::moveSubtree(const QString &href, const QString &calendarHref)
 {
     const LocalTask root = m_store->task(href);
     if (root.href.isEmpty())
-        return;
+        return true;
 
     const QVector<LocalTask> following = m_store->descendants(href);
     // Only the root leaves a parent behind; the subtree keeps its own links.
-    m_store->upsertLocal(detached(relocated(root, calendarHref)));
-    for (const LocalTask &task : following)
-        m_store->upsertLocal(relocated(task, calendarHref));
+    QVector<LocalTask> written;
+    written.append(detached(relocated(root, calendarHref)));
+    QVector<LocalTask> retired;
+    retired.append(root);
+    for (const LocalTask &task : following) {
+        written.append(relocated(task, calendarHref));
+        retired.append(task);
+    }
 
-    dropTask(root);
-    for (const LocalTask &task : following)
-        dropTask(task);
+    // Written before the originals are retired, and all in one write: a device
+    // that will not take the whole of it leaves the task in the list it was in
+    // rather than in both or in neither.
+    if (!m_store->carryOver(written, retired))
+        return false;
 
-    emit taskMoved(root.href, hrefIn(calendarHref, root.uid));
+    emit taskMoved(root.href, Url::taskHref(calendarHref, root.uid));
+    return true;
 }
 
-void Session::saveTask(const QVariantMap &fields)
+bool Session::saveTask(const QVariantMap &fields)
 {
     const QString target = fields.value(QStringLiteral("calendarHref")).toString();
     if (target.isEmpty()) {
         setError(tr("Choose a list for the task."));
-        return;
+        return false;
     }
 
-    // editedTask() leaves an existing task in the collection it already sits
-    // in, so the edit lands there first and the move carries it over after.
-    const LocalTask existing = m_store->task(fields.value(QStringLiteral("href")).toString());
-    const bool moving = !existing.href.isEmpty()
-            && Url::pathWithSlash(existing.calendarHref) != Url::pathWithSlash(target);
+    // The task the save is written to. The href names it, unless another
+    // client has carried it to another list since: then the task is the row it
+    // went to, and writing this text back where it was would leave two of them.
+    const QString href = fields.value(QStringLiteral("href")).toString();
+    const LocalTask row = m_store->taskForEdit(
+                href, fields.value(QStringLiteral("uid")).toString());
 
-    m_store->upsertLocal(editedTask(fields));
-    if (moving)
-        moveSubtree(existing.href, target);
+    // compose() leaves the task in the collection it already sits in, so the
+    // edit lands there first and a move carries it over after. A device that
+    // will not keep the text answers here, before anything is offered to the
+    // server: the queue is read out of the store, so there would be nothing to
+    // send, and the dialog's text would be lost with the dialog.
+    if (!m_store->upsertLocal(TaskEdit::compose(
+                                  row, fields.value(QStringLiteral("file")).toString(),
+                                  fields))) {
+        reportUnwritable();
+        reloadModels();
+        return false;
+    }
+
+    // Pages holding the href the dialog was opened on follow the task to the
+    // row the edit was written to, before any move takes it further. A task the
+    // store has lost has no row to follow: it is written back at this href.
+    if (!row.href.isEmpty() && row.href != href)
+        emit taskMoved(href, row.href);
+
+    // A move the device would not take leaves the text kept in the list the
+    // task was in, and the save unfinished: the editor is opened with it again,
+    // so trying again is what carries it over.
+    if (TaskEdit::movesList(href, row, target) && !moveSubtree(row.href, target)) {
+        reportUnwritable();
+        reloadModels();
+        return false;
+    }
 
     reloadModels();
     pushDirty();
+    return true;
 }
 
-void Session::dropTask(const LocalTask &task)
+bool Session::dropTask(const LocalTask &task)
 {
-    // A task the server never saw can go at once; the rest must be deleted
-    // there first, so it is only marked here.
-    if (task.etag.isEmpty())
-        m_store->remove(task.href);
-    else
-        m_store->markDeleted(task.href);
+    return m_store->retire(task);
 }
 
 void Session::deleteTask(const QString &href)
 {
+    // A subtree is let go of one row at a time rather than as one write: what a
+    // device refuses to take is still there and still listed, which is the
+    // honest answer to a delete it did not keep.
     const QVector<LocalTask> children = m_store->descendants(href);
+    bool kept = true;
     for (const LocalTask &child : children)
-        dropTask(child);
-    dropTask(m_store->task(href));
+        kept = dropTask(child) && kept;
+    kept = dropTask(m_store->task(href)) && kept;
+    if (!kept)
+        reportUnwritable();
+
     reloadModels();
     pushDirty();
 }
@@ -1275,7 +1063,11 @@ void Session::completeSeries(const QString &href)
     if (!closed.valid)
         return;
 
-    m_store->upsertLocal(carried(task, closed.ics, closed.fields));
+    if (!m_store->upsertLocal(TaskEdit::carried(task, closed.ics, closed.fields))) {
+        reportUnwritable();
+        return;
+    }
+
     reloadModels();
     pushDirty();
 }
@@ -1332,14 +1124,30 @@ QVariantMap Session::taskFields(const QString &href) const
                   supported ? Ics::recurrenceText(now.fields)
                             : (repeats ? tr("Custom repeat rule") : QString()));
     fields.insert(QStringLiteral("repeat"),
-                  supported ? repeatOf(Recurrence::parse(now.fields.rrule), anchor)
+                  supported ? TaskEdit::repeatObject(Recurrence::parse(now.fields.rrule), anchor)
                             : QVariantMap());
     return fields;
 }
 
 QString Session::repeatText(const QVariantMap &repeat) const
 {
-    return Recurrence::describe(ruleFromRepeat(repeat, QDate()));
+    return Recurrence::describe(TaskEdit::ruleFromRepeat(repeat, QDate()));
+}
+
+// What an editor is handed as it opens, and what it hands back when it saves:
+// the version its text reads at and the file that text was read from. A pull
+// can replace the task while the dialog is held, and a write made from the
+// text on show has to be offered against the version it was made from, and
+// composed over the file it was made on, rather than over what has arrived
+// since.
+QString Session::versionOfTask(const QString &href) const
+{
+    return m_store->task(href).etag;
+}
+
+QString Session::taskFile(const QString &href) const
+{
+    return m_store->task(href).ics;
 }
 
 QVariantMap Session::sharedTextFields(const QString &text) const

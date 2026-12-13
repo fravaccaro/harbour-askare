@@ -1,0 +1,645 @@
+#include <QtTest>
+
+#include <QFile>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QTemporaryDir>
+
+#include "ics.h"
+#include "store.h"
+#include "taskedit.h"
+#include "types.h"
+#include "url.h"
+
+namespace {
+
+const QString Href = QStringLiteral("/calendars/fra/plants/plant.ics");
+const QString CalendarHref = QStringLiteral("/calendars/fra/plants/");
+const QString GardenTaskHref = QStringLiteral("/calendars/fra/garden/plant.ics");
+const QString GardenHref = QStringLiteral("/calendars/fra/garden/");
+const QString ShedHref = QStringLiteral("/calendars/fra/shed/");
+
+QString calendarOf(const QString &todos)
+{
+    return QStringLiteral("BEGIN:VCALENDAR\r\n"
+                          "VERSION:2.0\r\n"
+                          "PRODID:-//Askare//Askare//EN\r\n")
+            + todos + QStringLiteral("END:VCALENDAR\r\n");
+}
+
+// A task that does not repeat, with whatever else the file is given.
+QString plainFile(const QString &summary, const QString &extra)
+{
+    return calendarOf(QStringLiteral("BEGIN:VTODO\r\n"
+                                     "UID:plant\r\n"
+                                     "SUMMARY:") + summary + QStringLiteral("\r\n"
+                                     "DTSTAMP:20261214T090000Z\r\n"
+                                     "DUE;VALUE=DATE:20261220\r\n")
+                       + extra + QStringLiteral("END:VTODO\r\n"));
+}
+
+// The master of a task that repeats every day from the day given.
+QString masterTodo(const QString &start)
+{
+    return QStringLiteral("BEGIN:VTODO\r\n"
+                          "UID:plant\r\n"
+                          "SUMMARY:Water the plants\r\n"
+                          "DTSTAMP:20261214T090000Z\r\n"
+                          "DTSTART;VALUE=DATE:") + start + QStringLiteral("\r\n"
+                          "DUE;VALUE=DATE:") + start + QStringLiteral("\r\n"
+                          "RRULE:FREQ=DAILY\r\n"
+                          "END:VTODO\r\n");
+}
+
+// An occurrence of that series, closed by whoever worked on it elsewhere.
+QString overrideTodo(const QString &day)
+{
+    return QStringLiteral("BEGIN:VTODO\r\n"
+                          "UID:plant\r\n"
+                          "RECURRENCE-ID;VALUE=DATE:") + day + QStringLiteral("\r\n"
+                          "DTSTART;VALUE=DATE:") + day + QStringLiteral("\r\n"
+                          "DUE;VALUE=DATE:") + day + QStringLiteral("\r\n"
+                          "STATUS:COMPLETED\r\n"
+                          "END:VTODO\r\n");
+}
+
+// The row the store keeps for a resource, as a pull would leave it.
+LocalTask storedTask(const QString &etag, const QString &ics)
+{
+    const TodoFields fields = Ics::parse(ics);
+    LocalTask task;
+    task.href = Href;
+    task.calendarHref = CalendarHref;
+    task.uid = fields.uid;
+    task.etag = etag;
+    task.ics = ics;
+    task.summary = fields.summary;
+    task.description = fields.description;
+    task.status = fields.status;
+    task.due = fields.due;
+    task.priority = fields.priority;
+    task.reminder = fields.reminder;
+    return task;
+}
+
+RemoteTask remoteAt(const QString &href, const QString &etag, const QString &ics)
+{
+    RemoteTask task;
+    task.href = href;
+    task.etag = etag;
+    task.ics = ics;
+    return task;
+}
+
+RemoteTask remote(const QString &etag, const QString &ics)
+{
+    return remoteAt(Href, etag, ics);
+}
+
+// The fields an editor hands back: what it read, the version it read and the
+// file it read from, then the text on show.
+QVariantMap editorFields(const QString &summary, const QString &version,
+                         const QString &file)
+{
+    QVariantMap fields;
+    fields.insert(QStringLiteral("href"), Href);
+    fields.insert(QStringLiteral("calendarHref"), CalendarHref);
+    fields.insert(QStringLiteral("version"), version);
+    fields.insert(QStringLiteral("file"), file);
+    fields.insert(QStringLiteral("summary"), summary);
+    fields.insert(QStringLiteral("status"), QStringLiteral("NEEDS-ACTION"));
+    fields.insert(QStringLiteral("percent"), 0);
+    fields.insert(QStringLiteral("priority"), 0);
+    fields.insert(QStringLiteral("reminder"), -1);
+    fields.insert(QStringLiteral("dueDate"), QStringLiteral("2026-12-20"));
+    return fields;
+}
+
+// The device that will not write. The database refuses any row carrying this
+// summary, which is all the store can tell of a disk with no room left or a
+// file gone bad: the write is refused, and nothing about it reaches the disk.
+const QString Refused = QStringLiteral("Refused by the device");
+
+// The store keeps its rows on a connection of its own, named for the app, so
+// the refusal is installed on that one. The triggers are dropped by init(),
+// which is the one place a test starts from a database it can write.
+QSqlDatabase storeDatabase()
+{
+    return QSqlDatabase::database(QStringLiteral("askare"));
+}
+
+bool refuseWrites(bool refused)
+{
+    QSqlQuery query(storeDatabase());
+    if (!refused)
+        return query.exec(QStringLiteral("DROP TRIGGER IF EXISTS refuse_insert"))
+                && query.exec(QStringLiteral("DROP TRIGGER IF EXISTS refuse_update"))
+                && query.exec(QStringLiteral("DROP TRIGGER IF EXISTS refuse_delete"));
+
+    return query.exec(QStringLiteral(
+                "CREATE TRIGGER IF NOT EXISTS refuse_insert BEFORE INSERT ON tasks"
+                " WHEN NEW.summary = 'Refused by the device'"
+                " BEGIN SELECT RAISE(ABORT, 'refused'); END"))
+            && query.exec(QStringLiteral(
+                "CREATE TRIGGER IF NOT EXISTS refuse_update BEFORE UPDATE ON tasks"
+                " WHEN NEW.etag = 'refused'"
+                " BEGIN SELECT RAISE(ABORT, 'refused'); END"))
+            && query.exec(QStringLiteral(
+                "CREATE TRIGGER IF NOT EXISTS refuse_delete BEFORE DELETE ON tasks"
+                " BEGIN SELECT RAISE(ABORT, 'refused'); END"));
+}
+
+}
+
+class TestTaskEdit : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void initTestCase();
+    void init();
+    void composesOnTheFileTheTextWasReadFrom();
+    void composesOnTheRowWithoutAFile();
+    void completesTheOccurrenceTheDialogShowed();
+    void asksAboutAChangeMadeWhileTheDialogWasHeld();
+    void writesOverWhatItNeverReadWithoutTheVersion();
+    void takesTheVersionTheRowCarries();
+    void writesBackWhereItWasWhenTheTaskIsGone();
+    void writesBackIntoTheListTheSaveNames();
+    void namesANewTaskOfItsOwn();
+    void theVanishedTaskIsOwedAtItsOwnAddress();
+    void anEditFollowsTheTaskToTheListItMovedTo();
+    void movesListOnlyWhenTheDialogNamesAnother();
+    void aRefusedEditIsNotKept();
+    void aRefusedSettleKeepsTheEditOwed();
+    void aRefusedPullLeavesTheCacheAsItWas();
+    void aRefusedMoveLeavesTheTaskWhereItWas();
+    void aRefusedVersionIsNotAdopted();
+    void aRefusedSignOutKeepsTheTasks();
+
+private:
+    Store m_store;
+};
+
+void TestTaskEdit::initTestCase()
+{
+    QVERIFY(m_store.open());
+}
+
+void TestTaskEdit::init()
+{
+    // The refusals a test installs are dropped before the cache is emptied:
+    // the next test starts from a database that will write again.
+    QVERIFY(refuseWrites(false));
+    QVERIFY(m_store.clear());
+}
+
+// The dialog read the file as it stood, and a pull has replaced it since. The
+// save is made over the file that was read: the editor's text, and nothing of
+// the version that arrived after - no property Askare does not model, and no
+// occurrence another client closed. The version it offers is the one it read,
+// so the write is refused rather than landing over a change nobody saw.
+void TestTaskEdit::composesOnTheFileTheTextWasReadFrom()
+{
+    const QString opened = plainFile(QStringLiteral("Water the plants"),
+                                     QStringLiteral("SEQUENCE:1\r\n"));
+    const QString pulled = plainFile(QStringLiteral("Water the plants, back door"),
+                                     QStringLiteral("SEQUENCE:2\r\n"));
+
+    const LocalTask composed = TaskEdit::compose(
+                storedTask(QStringLiteral("v2"), pulled), opened,
+                editorFields(QStringLiteral("Water the plants"), QStringLiteral("v1"),
+                             opened));
+
+    QCOMPARE(composed.summary, QStringLiteral("Water the plants"));
+    QCOMPARE(composed.etag, QStringLiteral("v1"));
+    QVERIFY(composed.dirty);
+    QVERIFY(composed.ics.contains(QStringLiteral("SEQUENCE:1")));
+    QVERIFY(!composed.ics.contains(QStringLiteral("SEQUENCE:2")));
+}
+
+// A tick from a list, a mark done, any writer that works from the row as it
+// stands: no file and no version to give, so the row's own file is composed
+// over and the version it carries is the one the write offers.
+void TestTaskEdit::composesOnTheRowWithoutAFile()
+{
+    const QString pulled = plainFile(QStringLiteral("Water the plants, back door"),
+                                     QStringLiteral("SEQUENCE:2\r\n"));
+
+    const LocalTask composed = TaskEdit::compose(
+                storedTask(QStringLiteral("v2"), pulled), QString(),
+                editorFields(QStringLiteral("Water the plants"), QString(), QString()));
+
+    QCOMPARE(composed.etag, QStringLiteral("v2"));
+    QVERIFY(composed.ics.contains(QStringLiteral("SEQUENCE:2")));
+}
+
+// The dialog was held across a pull that closed the occurrence after the one
+// it shows and moved the series past it. The completion it makes is the one it
+// saw: the day on show is closed, and the master moves to the day after it -
+// the day another client closed is not carried into the file, which is what
+// composing over the pulled resource would have done.
+void TestTaskEdit::completesTheOccurrenceTheDialogShowed()
+{
+    const QString opened = calendarOf(masterTodo(QStringLiteral("20261201")));
+    const QString pulled = calendarOf(masterTodo(QStringLiteral("20261203"))
+                                      + overrideTodo(QStringLiteral("20261202")));
+    QCOMPARE(Ics::standing(pulled).occurrence.due, QStringLiteral("20261203"));
+
+    QVariantMap fields = editorFields(QStringLiteral("Water the plants"),
+                                      QStringLiteral("v1"), opened);
+    fields.insert(QStringLiteral("status"), QStringLiteral("COMPLETED"));
+    fields.insert(QStringLiteral("percent"), 100);
+    fields.insert(QStringLiteral("startDate"), QStringLiteral("2026-12-01"));
+    fields.insert(QStringLiteral("dueDate"), QStringLiteral("2026-12-01"));
+
+    const LocalTask composed = TaskEdit::compose(
+                storedTask(QStringLiteral("v2"), pulled), opened, fields);
+
+    QVERIFY(composed.ics.contains(QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261201")));
+    QVERIFY(!composed.ics.contains(QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261202")));
+    QVERIFY(composed.ics.contains(QStringLiteral("DTSTART;VALUE=DATE:20261202")));
+    QCOMPARE(composed.etag, QStringLiteral("v1"));
+}
+
+// The composition is what the store keeps until the answer arrives, and the
+// pull that follows reads the version the server holds: the pair to choose
+// from is the text on show and the version that arrived, not an overwrite.
+void TestTaskEdit::asksAboutAChangeMadeWhileTheDialogWasHeld()
+{
+    const QString opened = plainFile(QStringLiteral("Water the plants"), QString());
+    const QString pulled = plainFile(QStringLiteral("Water the plants, back door"),
+                                     QString());
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v2"), pulled)}).isEmpty());
+
+    m_store.upsertLocal(TaskEdit::compose(
+                            m_store.task(Href), opened,
+                            editorFields(QStringLiteral("Water the plants"),
+                                         QStringLiteral("v1"), opened)));
+
+    const QVector<LocalTask> owed = m_store.dirtyTasks();
+    QCOMPARE(owed.size(), 1);
+    QCOMPARE(owed.first().etag, QStringLiteral("v1"));
+
+    const QVector<RemoteTask> clashes =
+            m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v2"), pulled)});
+    QCOMPARE(clashes.size(), 1);
+    QCOMPARE(clashes.first().etag, QStringLiteral("v2"));
+    QCOMPARE(m_store.task(Href).summary, QStringLiteral("Water the plants"));
+}
+
+// The other side of the same coin, and the reason the version and the file
+// have to travel with the text: a save that works from the row takes the v2
+// the pull left, is refused by nothing, and lands over the change.
+void TestTaskEdit::writesOverWhatItNeverReadWithoutTheVersion()
+{
+    const QString pulled = plainFile(QStringLiteral("Water the plants, back door"),
+                                     QString());
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v2"), pulled)}).isEmpty());
+
+    m_store.upsertLocal(TaskEdit::compose(
+                            m_store.task(Href), QString(),
+                            editorFields(QStringLiteral("Water the plants"), QString(),
+                                         QString())));
+
+    QCOMPARE(m_store.task(Href).etag, QStringLiteral("v2"));
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v2"), pulled)}).isEmpty());
+}
+
+void TestTaskEdit::takesTheVersionTheRowCarries()
+{
+    LocalTask row;
+    row.href = Href;
+    row.etag = QStringLiteral("v2");
+
+    QCOMPARE(TaskEdit::versionToWrite(row, QString()), QStringLiteral("v2"));
+    QCOMPARE(TaskEdit::versionToWrite(row, QStringLiteral("v2")), QStringLiteral("v2"));
+    QCOMPARE(TaskEdit::versionToWrite(row, QStringLiteral("v1")), QStringLiteral("v1"));
+}
+
+// A task deleted on the server while the dialog held it is not a task of its
+// own: the text came from one, and the write puts it back where it was, under
+// the uid the file names, so the subtasks that name it still follow. It is a
+// create - there is no resource left to offer a version against - and the
+// server answers whether the address is still free.
+void TestTaskEdit::writesBackWhereItWasWhenTheTaskIsGone()
+{
+    const QString opened = plainFile(QStringLiteral("Water the plants"), QString());
+
+    const LocalTask composed = TaskEdit::compose(
+                LocalTask(), opened,
+                editorFields(QStringLiteral("Water the plants"), QStringLiteral("v1"),
+                             opened));
+
+    QVERIFY(composed.etag.isEmpty());
+    QCOMPARE(composed.uid, QStringLiteral("plant"));
+    QCOMPARE(composed.href, Href);
+    QCOMPARE(composed.calendarHref, CalendarHref);
+    QVERIFY(composed.dirty);
+    QVERIFY(composed.ics.contains(QStringLiteral("UID:plant")));
+}
+
+// The list was changed under the dialog as well: the task comes back in the
+// list the save names, under the same uid rather than under a new one.
+void TestTaskEdit::writesBackIntoTheListTheSaveNames()
+{
+    const QString opened = plainFile(QStringLiteral("Water the plants"), QString());
+    QVariantMap fields = editorFields(QStringLiteral("Water the plants"),
+                                      QStringLiteral("v1"), opened);
+    fields.insert(QStringLiteral("calendarHref"),
+                  QStringLiteral("/calendars/fra/garden/"));
+
+    const LocalTask composed = TaskEdit::compose(LocalTask(), opened, fields);
+
+    QCOMPARE(composed.uid, QStringLiteral("plant"));
+    QCOMPARE(composed.href, QStringLiteral("/calendars/fra/garden/plant.ics"));
+    QCOMPARE(composed.calendarHref, QStringLiteral("/calendars/fra/garden/"));
+    QVERIFY(composed.etag.isEmpty());
+}
+
+// A task typed by hand names no file and no href to come back to, so it is
+// given an identity of its own, under the list the save names.
+void TestTaskEdit::namesANewTaskOfItsOwn()
+{
+    QVariantMap fields = editorFields(QStringLiteral("Water the plants"), QString(),
+                                      QString());
+    fields.insert(QStringLiteral("href"), QString());
+
+    const LocalTask composed = TaskEdit::compose(LocalTask(), QString(), fields);
+
+    QVERIFY(!composed.uid.isEmpty());
+    QCOMPARE(composed.href, Url::taskHref(CalendarHref, composed.uid));
+    QVERIFY(composed.etag.isEmpty());
+    QVERIFY(composed.dirty);
+    QVERIFY(composed.ics.contains(QStringLiteral("UID:") + composed.uid));
+}
+
+// The same walk through the store: the row the dialog opened on, a pull that
+// finds the task gone, and the save that follows. The row comes back under its
+// own href, which is the key it is read by, carrying the uid its subtasks name
+// and no version at all - what goes out is the create.
+void TestTaskEdit::theVanishedTaskIsOwedAtItsOwnAddress()
+{
+    const QString file = plainFile(QStringLiteral("Water the plants"), QString());
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v1"), file)}).isEmpty());
+    const QString version = m_store.task(Href).etag;
+
+    // The pull that brings the deletion removes the row: it is clean.
+    QVERIFY(m_store.mergeRemote(CalendarHref, {}).isEmpty());
+    QVERIFY(m_store.task(Href).href.isEmpty());
+
+    m_store.upsertLocal(TaskEdit::compose(
+                            m_store.task(Href), file,
+                            editorFields(QStringLiteral("Water the plants"), version,
+                                         file)));
+
+    const LocalTask row = m_store.task(Href);
+    QCOMPARE(row.uid, QStringLiteral("plant"));
+    QCOMPARE(row.calendarHref, CalendarHref);
+    QVERIFY(row.etag.isEmpty());
+    QVERIFY(row.dirty);
+    QCOMPARE(m_store.dirtyTasks().size(), 1);
+}
+
+// Another client carried the task to another list, so the href the dialog was
+// opened on names nothing. It is not a task of its own: the row it went to is
+// the task, found by the uid the edit carries, and the edit is written there.
+// A text put back at the old href would be a second copy in the old list.
+void TestTaskEdit::anEditFollowsTheTaskToTheListItMovedTo()
+{
+    const QString file = plainFile(QStringLiteral("Water the plants"), QString());
+    QVERIFY(m_store.mergeRemote(GardenHref,
+                                {remoteAt(GardenTaskHref, QStringLiteral("v2"), file)})
+            .isEmpty());
+
+    const LocalTask row = m_store.taskForEdit(Href, QStringLiteral("plant"));
+    QCOMPARE(row.href, GardenTaskHref);
+    QCOMPARE(row.etag, QStringLiteral("v2"));
+
+    const LocalTask composed = TaskEdit::compose(
+                row, file,
+                editorFields(QStringLiteral("Water the plants"), QStringLiteral("v1"), file));
+
+    // Where the task now lives, offered against the version the text was read
+    // at rather than the one the moved resource carries, so the server refuses
+    // it and the pull asks which of the two to keep.
+    QCOMPARE(composed.href, GardenTaskHref);
+    QCOMPARE(composed.calendarHref, GardenHref);
+    QCOMPARE(composed.uid, QStringLiteral("plant"));
+    QCOMPARE(composed.etag, QStringLiteral("v1"));
+
+    m_store.upsertLocal(composed);
+    QVERIFY(m_store.task(Href).href.isEmpty());
+    QCOMPARE(m_store.dirtyTasks().size(), 1);
+
+    const QVector<RemoteTask> clashes =
+            m_store.mergeRemote(GardenHref,
+                                {remoteAt(GardenTaskHref, QStringLiteral("v2"), file)});
+    QCOMPARE(clashes.size(), 1);
+    QCOMPARE(m_store.task(GardenTaskHref).summary, QStringLiteral("Water the plants"));
+}
+
+// The dialog's list is the one it was opened in, which is no move by itself: a
+// task another client has carried elsewhere stays there. Only a list the dialog
+// names, and the task is not already in, carries it.
+void TestTaskEdit::movesListOnlyWhenTheDialogNamesAnother()
+{
+    const LocalTask here = storedTask(QStringLiteral("v1"), QString());
+    QVERIFY(!TaskEdit::movesList(Href, here, CalendarHref));
+    QVERIFY(TaskEdit::movesList(Href, here, ShedHref));
+
+    LocalTask elsewhere = storedTask(QStringLiteral("v2"), QString());
+    elsewhere.href = GardenTaskHref;
+    elsewhere.calendarHref = GardenHref;
+    // Opened in the plants list and left there: the task stays where it went.
+    QVERIFY(!TaskEdit::movesList(Href, elsewhere, CalendarHref));
+    // Named the list it has already been carried to: nothing to carry.
+    QVERIFY(!TaskEdit::movesList(Href, elsewhere, GardenHref));
+    // Named a third list: the task goes on from where it is.
+    QVERIFY(TaskEdit::movesList(Href, elsewhere, ShedHref));
+
+    // A task typed by hand, and one the store has lost, are written where the
+    // save names rather than being carried anywhere.
+    QVERIFY(!TaskEdit::movesList(QString(), LocalTask(), GardenHref));
+    QVERIFY(!TaskEdit::movesList(Href, LocalTask(), GardenHref));
+}
+
+// A device that will not keep the edit answers, so the caller knows the text is
+// not on it: the dialog has already been accepted, and the only way to keep
+// what was typed is for the caller to take it back.
+void TestTaskEdit::aRefusedEditIsNotKept()
+{
+    const QString file = plainFile(QStringLiteral("Water the plants"), QString());
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v1"), file)}).isEmpty());
+
+    QVERIFY(refuseWrites(true));
+
+    const LocalTask composed = TaskEdit::compose(
+                m_store.task(Href), file,
+                editorFields(Refused, QStringLiteral("v1"), file));
+    QVERIFY(!m_store.upsertLocal(composed));
+
+    // What is on the device is the task as it was: the text, the version, and
+    // nothing owed to the server.
+    QCOMPARE(m_store.task(Href).summary, QStringLiteral("Water the plants"));
+    QCOMPARE(m_store.task(Href).etag, QStringLiteral("v1"));
+    QVERIFY(m_store.dirtyTasks().isEmpty());
+}
+
+// The settle of a task the server has taken is one write: the version and the
+// text land together, or neither does. A device that took the version and not
+// the text would settle an edit nobody has seen, and the next pull would write
+// the server's over it without a word.
+void TestTaskEdit::aRefusedSettleKeepsTheEditOwed()
+{
+    const QString file = plainFile(QStringLiteral("Water the plants"), QString());
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v1"), file)}).isEmpty());
+
+    LocalTask mine = m_store.task(Href);
+    mine.summary = QStringLiteral("Water the plants, back door");
+    mine.etag = QStringLiteral("v1");
+    mine.dirty = true;
+    QVERIFY(m_store.upsertLocal(mine));
+
+    QVERIFY(refuseWrites(true));
+
+    const RemoteTask theirs = remote(QStringLiteral("v2"),
+                                     plainFile(Refused, QString()));
+    QVERIFY(!m_store.acceptRemote(CalendarHref, theirs));
+
+    const LocalTask after = m_store.task(Href);
+    QVERIFY(after.dirty);
+    QCOMPARE(after.etag, QStringLiteral("v1"));
+    QCOMPARE(after.summary, QStringLiteral("Water the plants, back door"));
+}
+
+// A pull is one write as well: what the device refused nothing of is kept, and
+// the cache is the one it was before the refresh rather than half of a pull
+// short of it.
+void TestTaskEdit::aRefusedPullLeavesTheCacheAsItWas()
+{
+    const QString file = plainFile(QStringLiteral("Water the plants"), QString());
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v1"), file)}).isEmpty());
+
+    QVERIFY(refuseWrites(true));
+
+    const QVector<RemoteTask> clashes = m_store.mergeRemote(CalendarHref,
+            {remote(QStringLiteral("v2"),
+                    plainFile(QStringLiteral("Water the plants, back door"), QString())),
+             remoteAt(QStringLiteral("/calendars/fra/plants/other.ics"),
+                      QStringLiteral("v1"), plainFile(Refused, QString()))});
+
+    QVERIFY(clashes.isEmpty());
+    QCOMPARE(m_store.task(Href).etag, QStringLiteral("v1"));
+    QCOMPARE(m_store.task(Href).summary, QStringLiteral("Water the plants"));
+}
+
+// A move is one write too: the subtree is written where it is going and the
+// originals retired together, so a device that refuses part of it leaves the
+// task in the list it was in rather than in both or in neither.
+void TestTaskEdit::aRefusedMoveLeavesTheTaskWhereItWas()
+{
+    LocalTask task;
+    task.href = Href;
+    task.calendarHref = CalendarHref;
+    task.uid = QStringLiteral("plant");
+    task.etag = QStringLiteral("v1");
+    task.ics = plainFile(QStringLiteral("Water the plants"), QString());
+    task.summary = QStringLiteral("Water the plants");
+    QVERIFY(m_store.upsertLocal(task));
+
+    // A subtask the device will not write, so the move lands part of the way
+    // through: the task is already at its new href when the refusal comes.
+    LocalTask child;
+    child.href = QStringLiteral("/calendars/fra/plants/seed.ics");
+    child.calendarHref = CalendarHref;
+    child.uid = QStringLiteral("seed");
+    child.etag = QStringLiteral("v1");
+    child.parentUid = task.uid;
+    child.ics = plainFile(Refused, QString());
+    child.summary = Refused;
+    QVERIFY(m_store.upsertLocal(child));
+
+    QVector<LocalTask> written;
+    QVector<LocalTask> retired;
+    for (const LocalTask &origin : m_store.descendants(Href)) {
+        LocalTask next = origin;
+        next.href = GardenHref + origin.uid + QStringLiteral(".ics");
+        next.calendarHref = GardenHref;
+        next.etag.clear();
+        written.append(next);
+        retired.append(origin);
+    }
+    LocalTask moved = task;
+    moved.href = GardenTaskHref;
+    moved.calendarHref = GardenHref;
+    moved.etag.clear();
+    written.append(moved);
+    retired.append(task);
+    QCOMPARE(written.size(), 2);
+
+    QVERIFY(refuseWrites(true));
+    QVERIFY(!m_store.carryOver(written, retired));
+
+    // Both are still where they were, and nothing was written into the list
+    // they were being carried to.
+    QCOMPARE(m_store.task(Href).href, Href);
+    QVERIFY(!m_store.task(Href).deleted);
+    QCOMPARE(m_store.task(QStringLiteral("/calendars/fra/plants/seed.ics")).href,
+             QStringLiteral("/calendars/fra/plants/seed.ics"));
+    QVERIFY(m_store.task(GardenTaskHref).href.isEmpty());
+    QVERIFY(m_store.task(GardenHref + QStringLiteral("seed.ics")).href.isEmpty());
+}
+
+// A version adopted by an update answers as well: a device that refuses it
+// leaves the row with the one it had, so the write that follows is offered
+// against the same version as before.
+void TestTaskEdit::aRefusedVersionIsNotAdopted()
+{
+    const QString file = plainFile(QStringLiteral("Water the plants"), QString());
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v1"), file)}).isEmpty());
+
+    QVERIFY(refuseWrites(true));
+    QVERIFY(!m_store.setEtag(Href, QStringLiteral("refused")));
+    QCOMPARE(m_store.task(Href).etag, QStringLiteral("v1"));
+}
+
+// Signing out empties the copy on the device, and a device that will not empty
+// it says so rather than leaving the last account's tasks behind a sign-in
+// page that promises they are gone.
+void TestTaskEdit::aRefusedSignOutKeepsTheTasks()
+{
+    const QString file = plainFile(QStringLiteral("Water the plants"), QString());
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v1"), file)}).isEmpty());
+
+    QVERIFY(refuseWrites(true));
+    QVERIFY(!m_store.clear());
+    QCOMPARE(m_store.task(Href).summary, QStringLiteral("Water the plants"));
+}
+
+int main(int argc, char *argv[])
+{
+    // The store keeps its database under the application's data directory, so
+    // this run is given one of its own rather than the device's.
+    QTemporaryDir data;
+    qputenv("XDG_DATA_HOME", QFile::encodeName(data.path()));
+
+    QCoreApplication app(argc, argv);
+    app.setOrganizationName(QStringLiteral("org.frapps"));
+    app.setApplicationName(QStringLiteral("askare-tests"));
+
+    TestTaskEdit test;
+    return QTest::qExec(&test, argc, argv);
+}
+
+#include "tst_taskedit.moc"

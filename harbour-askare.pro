@@ -37,6 +37,7 @@ SOURCES += \
     src/askare/sharedtext.cpp \
     src/askare/smartlistmodel.cpp \
     src/askare/store.cpp \
+    src/askare/taskedit.cpp \
     src/askare/taskmodel.cpp \
     src/askare/url.cpp
 
@@ -57,6 +58,7 @@ HEADERS += \
     src/askare/sharedtext.h \
     src/askare/smartlistmodel.h \
     src/askare/store.h \
+    src/askare/taskedit.h \
     src/askare/taskmodel.h \
     src/askare/types.h \
     src/askare/url.h

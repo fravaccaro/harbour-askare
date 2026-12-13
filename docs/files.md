@@ -30,9 +30,23 @@ A sync reads the server's version before it uploads anything, so a task changed 
 
 A task changed to the same effect on both sides is settled without asking. The questions are not written down anywhere: Askare closed before they are answered meets the same tasks again on the next sync.
 
+A task you have open in the editor is no different: the version is the one it had when you opened it, and the edit is made over the task as you opened it, so a sync that brings a newer task while the dialog is up neither lends your older text the newer version nor folds the newer version into it. Accepting the dialog then asks the same question as any other refusal, with the two versions you would expect to choose between, rather than writing over what the server has since been given.
+
+### A task moved on the server
+
+Moving a task to another list is a delete and a create on the server, so a task moved from the web page or from another device looks at first like one that was deleted. It is not: Askare knows it by its uid, so a task you had open in the editor is written into the task where it now lives, in its new list, rather than put back into the old one as a second copy. A move that also changed the task is the ordinary question - both versions to choose from - and the list you did not touch stays untouched.
+
 ### A task deleted on the server
 
-A task can be deleted elsewhere - on the web page, or on another device - while a change to it is still waiting here. The server refuses the upload for naming a version it no longer has, and the sync that follows is what finds the task gone rather than merely changed. The change was yours and nobody has seen it, so the task is written back as it stood here, keeping the subtasks that name it, and Askare says so: *… was deleted on the server. The change made here is kept and sent again.* If the deletion was the point and the task is not wanted back, deleting it again is all it takes. A task that was already waiting to be deleted here asks for nothing: the server has done what the delete wanted.
+A task can be deleted elsewhere - on the web page, or on another device - while a change to it is still waiting here. The server refuses the upload for naming a version it no longer has, and the sync that follows is what finds the task gone rather than merely changed. The change was yours and nobody has seen it, so the task is written back as it stood here, keeping the subtasks that name it, and Askare says so: *… was deleted on the server. The change made here is kept and sent again.* A task held open in the editor comes back the same way, in the list you saved it into, rather than arriving as a second task of its own. If the deletion was the point and the task is not wanted back, deleting it again is all it takes. A task that was already waiting to be deleted here asks for nothing: the server has done what the delete wanted.
+
+## When the phone cannot keep a task
+
+The tasks live in a file on the phone, and a phone with no room left - or a file that cannot be written any more - is the one thing that can stand between an edit and being kept. Askare says so rather than pretending: *The change could not be saved on this device. There may be no room left for the tasks.*
+
+A tick, a completed repeat or a delete that could not be kept stays as it was, and nothing is offered to the server that the phone did not keep. A task the editor could not keep is not lost with the dialog either: the editor opens again with the text still in it, so **Save** can be tried once there is room. Nothing already written is touched by the write that failed, and the task keeps the version it had - a task the server has taken is settled in one write, so a version that landed without its text cannot leave an edit nobody has seen.
+
+A refresh that cannot be written is left for the next one and says nothing: the copy on the phone is the one it was before, and a full device would otherwise raise a message on every refresh. Signing out is the one case that is said plainly, because the copy is meant to be gone: *The tasks on this device could not be removed.*
 
 ## Where the data lives
 

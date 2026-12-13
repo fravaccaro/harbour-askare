@@ -3,6 +3,7 @@
 
 #include <QString>
 #include <QStringList>
+#include <QVariantList>
 
 struct CalendarInfo
 {
@@ -108,5 +109,15 @@ struct TodoFields
     {
     }
 };
+
+// A list of strings as QML reads it: a QStringList carried through a plain
+// object boxes as one element, where a QVariantList arrives as an array.
+inline QVariantList toVariantList(const QStringList &values)
+{
+    QVariantList out;
+    for (const QString &value : values)
+        out.append(value);
+    return out;
+}
 
 #endif
