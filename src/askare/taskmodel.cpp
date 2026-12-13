@@ -229,6 +229,7 @@ int activeFilterCount(const QVariantMap &f)
         !f.value(QStringLiteral("tags")).toList().isEmpty(),
         f.value(QStringLiteral("completion")).toInt() > 0,
         !dueWithinKey(f).isEmpty(),
+        !f.value(QStringLiteral("startWithin")).toString().isEmpty(),
         !f.value(QStringLiteral("startDate")).toString().isEmpty(),
         !f.value(QStringLiteral("dueDate")).toString().isEmpty(),
         reminderWanted(f),
@@ -309,13 +310,28 @@ bool dueWithinPasses(const LocalTask &task, const QVariantMap &f)
     return due.isValid() && dayInSpan(due, QDate::currentDate(), within);
 }
 
+QString startDayOf(const LocalTask &task)
+{
+    return Ics::dateFromDue(Ics::parse(task.ics).start);
+}
+
+bool startWithinPasses(const LocalTask &task, const QVariantMap &f)
+{
+    const QString within = f.value(QStringLiteral("startWithin")).toString();
+    if (within.isEmpty())
+        return true;
+
+    const QDate start = QDate::fromString(startDayOf(task), QStringLiteral("yyyy-MM-dd"));
+    return start.isValid() && dayInSpan(start, QDate::currentDate(), within);
+}
+
 bool startPasses(const LocalTask &task, const QVariantMap &f)
 {
     const QString chosen = f.value(QStringLiteral("startDate")).toString();
     if (chosen.isEmpty())
         return true;
-    const QString day = Ics::dateFromDue(Ics::parse(task.ics).start);
-    return dayMatches(day, chosen, f.value(QStringLiteral("startMode")).toString());
+    return dayMatches(startDayOf(task), chosen,
+                      f.value(QStringLiteral("startMode")).toString());
 }
 
 bool duePasses(const LocalTask &task, const QVariantMap &f)
@@ -355,8 +371,8 @@ bool passesFilters(const LocalTask &task, const QVariantMap &f)
 {
     return statusPasses(task, f) && listPasses(task, f) && priorityPasses(task, f)
             && tagsPass(task, f) && completionPasses(task, f) && dueWithinPasses(task, f)
-            && startPasses(task, f) && duePasses(task, f) && reminderPasses(task, f)
-            && recurrencePasses(task, f);
+            && startWithinPasses(task, f) && startPasses(task, f) && duePasses(task, f)
+            && reminderPasses(task, f) && recurrencePasses(task, f);
 }
 
 QVector<LocalTask> filteredBy(const QVector<LocalTask> &tasks, const QVariantMap &f)
