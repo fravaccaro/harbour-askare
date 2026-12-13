@@ -90,6 +90,13 @@ Page {
                 onClicked: Askare.sync()
             }
 
+            MenuItem {
+                text: qsTr("Add smart list")
+                onClicked:         pageStack.push(Qt.resolvedUrl("SearchPage.qml"), {
+            "filtersOpen": true
+        });
+            }
+
         }
 
         VerticalScrollDecorator {

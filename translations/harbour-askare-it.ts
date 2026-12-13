@@ -310,6 +310,10 @@
         <source>Smart lists</source>
         <translation>Elenchi intelligenti</translation>
     </message>
+    <message>
+        <source>Add smart list</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>LoginFlow</name>
