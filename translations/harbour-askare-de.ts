@@ -436,7 +436,7 @@
     </message>
     <message>
         <source>Please refer to &lt;a href=&quot;%1&quot;&gt;%1&lt;/a&gt;</source>
-        <translation>Siehe &lt;a href="%1"&gt;%1&lt;/a&gt;</translation>
+        <translation>Siehe &lt;a href=&quot;%1&quot;&gt;%1&lt;/a&gt;</translation>
     </message>
     <message>
         <source>Download license texts</source>

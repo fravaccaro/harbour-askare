@@ -67,7 +67,8 @@ INSTALLS += appicon
 
 TRANSLATIONS += \
     translations/harbour-askare-en.ts \
-    translations/harbour-askare-it.ts
+    translations/harbour-askare-it.ts \
+    translations/harbour-askare-de.ts
 
 DISTFILES += \
     harbour-askare.desktop \
