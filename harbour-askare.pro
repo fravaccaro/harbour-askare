@@ -84,6 +84,7 @@ DISTFILES += \
     qml/icons/icon-m-tag.svg \
     qml/components/AskareNotification.qml \
     qml/components/AskareSupportDialog.qml \
+    qml/components/CompleteSeriesDialog.qml \
     qml/components/ConflictField.qml \
     qml/components/MultiSelectBox.qml \
     qml/components/MultiSelectChips.qml \
@@ -101,6 +102,7 @@ DISTFILES += \
     qml/pages/LoginPage.qml \
     qml/pages/PriorityTag.qml \
     qml/pages/ReminderOptions.qml \
+    qml/pages/RepeatDialog.qml \
     qml/pages/SearchFilters.qml \
     qml/pages/SearchPage.qml \
     qml/pages/SettingsPage.qml \

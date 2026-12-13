@@ -608,6 +608,31 @@ bool isValid(const Rule &rule)
     return true;
 }
 
+// The editor offers a frequency, an interval, an end, plain weekdays for a
+// weekly rule, and the day and month the task already falls on. Anything else
+// would be lost when it wrote the rule back.
+bool isEditable(const Rule &rule)
+{
+    if (!isValid(rule) || !rule.bySetPos.isEmpty())
+        return false;
+    // The editor offers one end, not both at once.
+    if (rule.count > 0 && !rule.until.isEmpty())
+        return false;
+    for (const QString &entry : rule.byDay) {
+        if (hasPrefix(entry))
+            return false;
+    }
+    if (rule.freq != QLatin1String("WEEKLY") && !rule.byDay.isEmpty())
+        return false;
+    if (rule.freq != QLatin1String("MONTHLY") && rule.freq != QLatin1String("YEARLY")
+            && !rule.byMonthDay.isEmpty()) {
+        return false;
+    }
+    if (rule.freq != QLatin1String("YEARLY") && !rule.byMonth.isEmpty())
+        return false;
+    return true;
+}
+
 QString serialise(const Rule &rule)
 {
     if (!isValid(rule))

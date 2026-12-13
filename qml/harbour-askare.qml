@@ -203,6 +203,25 @@ ApplicationWindow {
         pageStack.push(Qt.resolvedUrl("pages/TaskEditPage.qml"), fields);
     }
 
+    // Closing a whole series is not the quick toggle, so it asks first. Both
+    // the task page and a row's menu come through here.
+    function completeSeries(href) {
+        var fields = Askare.taskFields(href);
+        if (!fields.href) {
+            app.showToast(qsTr("That task is no longer here."));
+            return ;
+        }
+        if (pageStack.busy)
+            return ;
+
+        var dialog = pageStack.push(Qt.resolvedUrl("components/CompleteSeriesDialog.qml"), {
+            "summary": fields.summary
+        });
+        dialog.accepted.connect(function() {
+            Askare.completeSeries(href);
+        });
+    }
+
     function reminderBody(dueText, parentSummary) {
         var due = dueText === "" ? qsTr("Task reminder") : qsTr("Due %1").arg(dueText);
         return parentSummary === "" ? due : parentSummary + " - " + due;

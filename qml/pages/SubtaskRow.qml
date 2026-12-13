@@ -10,12 +10,14 @@
 
     A \l done row is struck through. A \l cancelled one is struck through and
     muted, and drops the toggle from both the row and the menu, since it is not
-    work waiting to be finished.
+    work waiting to be finished. A \l recurring row carries a repeat mark beside
+    its due hint.
 
     \qml
     SubtaskRow {
         summary: "Buy milk"
         dueText: "20 Nov 09:30"
+        recurring: true
         done: false
         cancelled: false
         subtreeCount: Askare.subtreeSize(href)
@@ -34,6 +36,7 @@ ListItem {
 
     property string summary
     property string dueText
+    property bool recurring: false
     property bool done: false
     // A cancelled subtask reads as struck through and muted, and carries no
     // done toggle: it is not work waiting to be finished.
@@ -86,13 +89,31 @@ ListItem {
             text: root.summary
         }
 
-        Label {
+        Row {
             width: parent.width
-            visible: root.dueText !== ""
-            truncationMode: TruncationMode.Fade
-            color: Theme.secondaryColor
-            font.pixelSize: Theme.fontSizeExtraSmall
-            text: root.dueText
+            visible: root.dueText !== "" || root.recurring
+            spacing: Theme.paddingSmall
+
+            Label {
+                width: parent.width - (recurrenceMark.visible ? recurrenceMark.width + parent.spacing : 0)
+                visible: root.dueText !== ""
+                maximumLineCount: 1
+                truncationMode: TruncationMode.Fade
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeExtraSmall
+                text: root.dueText
+            }
+
+            Icon {
+                id: recurrenceMark
+
+                visible: root.recurring
+                source: "image://theme/icon-m-refresh"
+                color: Theme.secondaryColor
+                sourceSize.width: Theme.fontSizeExtraSmall
+                sourceSize.height: Theme.fontSizeExtraSmall
+            }
+
         }
 
     }

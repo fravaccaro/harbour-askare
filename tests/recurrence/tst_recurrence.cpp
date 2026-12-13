@@ -40,6 +40,7 @@ private slots:
     void picksTheLastWorkday();
     void picksTheSecondTuesday();
     void repeatsYearly();
+    void knowsWhatTheEditorCanCarry();
     void endsTheSeries();
     void findsTheDayAfter();
     void describeReadsAsWords();
@@ -186,6 +187,24 @@ void TestRecurrence::repeatsYearly()
              QStringList() << QStringLiteral("2026-03-15")
                            << QStringLiteral("2027-03-15")
                            << QStringLiteral("2028-03-15"));
+}
+
+void TestRecurrence::knowsWhatTheEditorCanCarry()
+{
+    QVERIFY(Recurrence::isEditable(Recurrence::parse(
+                QStringLiteral("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=4"))));
+    QVERIFY(Recurrence::isEditable(Recurrence::parse(
+                QStringLiteral("FREQ=MONTHLY;BYMONTHDAY=14"))));
+    QVERIFY(Recurrence::isEditable(Recurrence::parse(
+                QStringLiteral("FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=14"))));
+    // The dialog has no place for these, so they stay read-only rather than
+    // losing a part when the task is saved.
+    QVERIFY(!Recurrence::isEditable(Recurrence::parse(
+                QStringLiteral("FREQ=MONTHLY;BYDAY=2TU"))));
+    QVERIFY(!Recurrence::isEditable(Recurrence::parse(
+                QStringLiteral("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1"))));
+    QVERIFY(!Recurrence::isEditable(Recurrence::parse(
+                QStringLiteral("FREQ=WEEKLY;BYMONTHDAY=14"))));
 }
 
 void TestRecurrence::endsTheSeries()

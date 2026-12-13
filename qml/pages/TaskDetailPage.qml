@@ -19,7 +19,12 @@ Page {
     property int percent: 0
     property int reminder: -1
     property bool recurring: false
+    property bool hasRecurrence: false
+    property bool recurrenceSupported: false
+    property bool seriesClosed: false
+    property bool seriesOpen: false
     property string recurrence
+    property var repeat: ({})
     property string status: "NEEDS-ACTION"
     property string location
     property string url
@@ -78,6 +83,19 @@ Page {
 
     function toggleDone() {
         Askare.toggleDone(page.href);
+    }
+
+    // A repeating task is finished one occurrence at a time, so the action
+    // names that rather than the series.
+    function doneLabel() {
+        if (page.isDone)
+            return page.seriesClosed ? qsTr("Reopen series") : (page.recurring ? qsTr("Reopen last occurrence") : qsTr("Mark to-do"));
+
+        return page.recurring ? qsTr("Complete this occurrence") : qsTr("Mark done");
+    }
+
+    function completeSeries() {
+        app.completeSeries(page.href);
     }
 
     function remove() {
@@ -145,8 +163,14 @@ Page {
             }
 
             MenuItem {
-                text: page.isDone ? qsTr("Mark to-do") : qsTr("Mark done")
+                text: page.doneLabel()
                 onClicked: page.toggleDone()
+            }
+
+            MenuItem {
+                visible: page.seriesOpen && !page.isDone && page.status !== "CANCELLED"
+                text: qsTr("Complete all occurrences")
+                onClicked: page.completeSeries()
             }
 
         }
@@ -221,7 +245,7 @@ Page {
 
             SectionHeader {
                 visible: page.startDate !== "" || page.dueDate !== "" || page.reminder >= 0
-                         || page.recurrence !== ""
+                         || page.hasRecurrence
                 text: qsTr("Schedule")
             }
 
@@ -241,9 +265,22 @@ Page {
 
             IconMenuItem {
                 description: qsTr("Repeats")
-                visible: page.recurrence !== ""
+                visible: page.hasRecurrence
                 text: page.recurrence
                 icon.source: "image://theme/icon-m-refresh"
+            }
+
+            // A repeating task is finished one occurrence at a time, so the
+            // page says what the switch does rather than leaving it to look
+            // like the whole series would close.
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                visible: page.hasRecurrence
+                wrapMode: Text.WordWrap
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeExtraSmall
+                text: page.recurrenceSupported ? qsTr("Done completes this occurrence and moves the task on.") : qsTr("Askare cannot edit this rule. Change it in Nextcloud.")
             }
 
             IconMenuItem {
@@ -339,6 +376,7 @@ Page {
                     width: page.width
                     summary: modelData.summary
                     dueText: page.moment(modelData.dueDate, modelData.dueTime)
+                    recurring: modelData.hasRecurrence
                     done: modelData.done
                     cancelled: modelData.cancelled
                     subtreeCount: Askare.subtreeSize(modelData.href)

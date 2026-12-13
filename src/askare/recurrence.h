@@ -37,6 +37,10 @@ struct Rule
 Rule parse(const QString &value);
 QString serialise(const Rule &rule);
 bool isValid(const Rule &rule);
+// Whether the repeat editor can carry the whole rule. A valid rule can still
+// be more specific than the dialog: an ordinal weekday, a set position, or a
+// day or month on a frequency that has no place for it.
+bool isEditable(const Rule &rule);
 
 // The days the rule names, with \a anchor (the task's DTSTART) as the first
 // one, through \a last. At most \a limit days are built.

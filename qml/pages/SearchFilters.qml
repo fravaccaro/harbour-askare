@@ -26,6 +26,7 @@ SilicaFlickable {
     readonly property var dateModes: ["on", "before", "after"]
     readonly property var completionModes: ["atLeast", "atMost"]
     readonly property var reminderModes: ["any", "yes", "no"]
+    readonly property var recurrenceModes: ["", "yes", "no"]
     // The empty first span is Any, which leaves the filter off. The labels run
     // beside the spans, so the menu and what it writes stay in step.
     readonly property var dueWithinModes: ["", "today", "week", "month"]
@@ -118,6 +119,7 @@ SilicaFlickable {
             "startMode": form.startMode,
             "dueDate": form.dueDate,
             "dueMode": form.dueMode,
+            "recurrence": form.recurrenceModes[recurrenceBox.currentIndex],
             "reminder": form.reminderModes[reminderBox.currentIndex]
         };
     }
@@ -135,6 +137,7 @@ SilicaFlickable {
         form.startMode = "on";
         form.dueDate = "";
         form.dueMode = "on";
+        recurrenceBox.currentIndex = 0;
         reminderBox.currentIndex = 0;
         form.resetting = false;
         Tasks.filters = {
@@ -160,6 +163,10 @@ SilicaFlickable {
         form.completionMode = filters.completionMode === "atMost" ? "atMost" : "atLeast";
         dueWithinBox.currentIndex = form.dueWithinModes.indexOf(form.dueWithinOf(filters));
         form.fillDates(filters);
+        recurrenceBox.currentIndex = form.recurrenceModes.indexOf(filters.recurrence);
+        if (recurrenceBox.currentIndex < 0)
+            recurrenceBox.currentIndex = 0;
+
         var reminder = form.reminderModes.indexOf(filters.reminder);
         reminderBox.currentIndex = reminder >= 0 ? reminder : 0;
     }
@@ -488,6 +495,36 @@ SilicaFlickable {
                 form.dueDate = "";
                 form.apply();
             }
+        }
+
+        IconComboBox {
+            id: recurrenceBox
+
+            width: parent.width
+            label: qsTr("Repeats")
+            icon.source: "image://theme/icon-m-refresh"
+            currentIndex: 0
+            onCurrentIndexChanged: {
+                if (!form.resetting)
+                    form.apply();
+
+            }
+
+            menu: ContextMenu {
+                MenuItem {
+                    text: qsTr("Any")
+                }
+
+                MenuItem {
+                    text: qsTr("Yes")
+                }
+
+                MenuItem {
+                    text: qsTr("No")
+                }
+
+            }
+
         }
 
         IconComboBox {

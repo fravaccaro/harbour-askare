@@ -18,6 +18,14 @@ Dialog {
     property int percent: 0
     property int reminder: -1
     property string status: "NEEDS-ACTION"
+    property bool recurring: false
+    property bool hasRecurrence: false
+    property bool recurrenceSupported: false
+    property bool seriesClosed: false
+    property bool seriesOpen: false
+    property string recurrence
+    property var repeat: ({})
+    property string repeatValue: qsTr("Never")
     property string location
     property string url
     property var tags: []
@@ -28,6 +36,9 @@ Dialog {
     // A subtask still being created stays under its parent; only an existing
     // one can be carried off and turned into a task of its own.
     readonly property bool newSubtask: page.isSubtask && page.href === ""
+    // A rule Askare cannot walk is shown, not silently replaced by an empty
+    // repeat when the task is saved.
+    readonly property bool customRecurrence: page.hasRecurrence && !page.recurrenceSupported
 
     function pad(value) {
         return value < 10 ? "0" + value : "" + value;
@@ -97,11 +108,35 @@ Dialog {
         page.dueDate = "";
         page.dueTime = "";
         page.reminder = -1;
+        if (page.startDate === "")
+            page.repeat = {};
+
+        page.refreshRepeatValue();
     }
 
     function clearStart() {
         page.startDate = "";
         page.startTime = "";
+        if (page.dueDate === "")
+            page.repeat = {};
+
+        page.refreshRepeatValue();
+    }
+
+    function refreshRepeatValue() {
+        var text = Askare.repeatText(page.repeat);
+        page.repeatValue = text === "" ? qsTr("Never") : text;
+    }
+
+    function openRepeat() {
+        var dialog = pageStack.push(Qt.resolvedUrl("RepeatDialog.qml"), {
+            "repeat": page.repeat,
+            "anchorDate": page.startDate !== "" ? page.startDate : page.dueDate
+        });
+        dialog.accepted.connect(function() {
+            page.repeat = dialog.result();
+            page.refreshRepeatValue();
+        });
     }
 
     // Work cannot be due before it may begin. Both parts compare as text in
@@ -176,7 +211,7 @@ Dialog {
         page.location = locationField.text;
         page.url = urlField.text;
         page.tags = tagEditor.tags;
-        Askare.saveTask({
+        var fields = {
             "href": page.href,
             "calendarHref": page.chosenCalendar(),
             "parentUid": page.parentUid,
@@ -193,13 +228,20 @@ Dialog {
             "percent": page.percent,
             "status": page.status,
             "reminder": page.reminder
-        });
+        };
+        // A custom rule is not the editor's to rewrite, so it is left out and
+        // the stored rule survives the save.
+        if (!page.customRecurrence)
+            fields.repeat = page.repeat;
+
+        Askare.saveTask(fields);
     }
 
     // The window looks for this page by name, so a request to add a task from
     // the cover raises it instead of opening a second copy of it.
     objectName: "taskEditPage"
     allowedOrientations: Orientation.All
+    Component.onCompleted: page.refreshRepeatValue()
     canAccept: page.chosenCalendar() !== "" && summaryField.text.length > 0 && !page.startAfterDue() && !page.missingTime()
     onAccepted: page.save()
 
@@ -499,6 +541,48 @@ Dialog {
                 visible: page.dueDate !== ""
                 text: qsTr("Clear due date")
                 onClicked: page.clearDue()
+            }
+
+            ValueButton {
+                width: parent.width
+                enabled: (page.startDate !== "" || page.dueDate !== "") && !page.customRecurrence
+                label: qsTr("Repeat")
+                value: page.customRecurrence ? qsTr("Custom repeat rule") : page.repeatValue
+                labelMargin: leftMargin + Theme.iconSizeMedium + Theme.paddingMedium
+                minimumContentHeight: Theme.itemSizeMedium + Theme.paddingSmall
+                onClicked: page.openRepeat()
+
+                Icon {
+                    source: "image://theme/icon-m-refresh"
+
+                    anchors {
+                        left: parent.left
+                        leftMargin: Theme.horizontalPageMargin
+                        verticalCenter: parent.verticalCenter
+                    }
+
+                }
+
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                visible: page.customRecurrence
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeExtraSmall
+                text: qsTr("Askare cannot edit this rule. Change it in Nextcloud.")
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                visible: !page.customRecurrence && page.startDate === "" && page.dueDate === ""
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeExtraSmall
+                text: qsTr("Set a start or due date first.")
             }
 
             IconComboBox {

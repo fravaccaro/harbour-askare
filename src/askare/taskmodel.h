@@ -47,6 +47,8 @@ public:
         GroupRole,
         RecurringRole,
         RecurrenceRole,
+        RecurrenceSupportedRole,
+        SeriesOpenRole,
         ChildCountRole,
         ChildDoneCountRole
     };
@@ -125,11 +127,15 @@ private:
     struct RecurrenceRow
     {
         bool repeating;
+        bool supported;
+        bool seriesOpen;
         QString text;
         Ics::Occurrence occurrence;
 
         RecurrenceRow()
             : repeating(false)
+            , supported(false)
+            , seriesOpen(false)
         {
         }
     };

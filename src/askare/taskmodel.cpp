@@ -2,10 +2,12 @@
 
 #include <algorithm>
 
+#include <QCoreApplication>
 #include <QDate>
 #include <QLocale>
 
 #include "ics.h"
+#include "recurrence.h"
 #include "store.h"
 #include "url.h"
 
@@ -229,7 +231,8 @@ int activeFilterCount(const QVariantMap &f)
         !dueWithinKey(f).isEmpty(),
         !f.value(QStringLiteral("startDate")).toString().isEmpty(),
         !f.value(QStringLiteral("dueDate")).toString().isEmpty(),
-        reminderWanted(f)
+        reminderWanted(f),
+        !f.value(QStringLiteral("recurrence")).toString().isEmpty()
     };
     return std::count(set, set + (sizeof(set) / sizeof(set[0])), true);
 }
@@ -334,12 +337,26 @@ bool reminderPasses(const LocalTask &task, const QVariantMap &f)
     return true;
 }
 
+// Any rule makes a task repeat, even one the engine cannot walk: a filter is
+// about what the file holds, not about what Askare can edit.
+bool recurrencePasses(const LocalTask &task, const QVariantMap &f)
+{
+    const QString want = f.value(QStringLiteral("recurrence")).toString();
+    if (want != QLatin1String("yes") && want != QLatin1String("no"))
+        return true;
+
+    const TodoFields fields = Ics::parse(task.ics);
+    const bool repeats = !fields.rrule.isEmpty() || !fields.rdate.isEmpty();
+    return want == QLatin1String("yes") ? repeats : !repeats;
+}
+
 // A task is kept only when every filter that is set accepts it.
 bool passesFilters(const LocalTask &task, const QVariantMap &f)
 {
     return statusPasses(task, f) && listPasses(task, f) && priorityPasses(task, f)
             && tagsPass(task, f) && completionPasses(task, f) && dueWithinPasses(task, f)
-            && startPasses(task, f) && duePasses(task, f) && reminderPasses(task, f);
+            && startPasses(task, f) && duePasses(task, f) && reminderPasses(task, f)
+            && recurrencePasses(task, f);
 }
 
 QVector<LocalTask> filteredBy(const QVector<LocalTask> &tasks, const QVariantMap &f)
@@ -607,6 +624,8 @@ QHash<int, QByteArray> TaskModel::roleNames() const
     roles.insert(GroupRole, "group");
     roles.insert(RecurringRole, "recurring");
     roles.insert(RecurrenceRole, "recurrence");
+    roles.insert(RecurrenceSupportedRole, "recurrenceSupported");
+    roles.insert(SeriesOpenRole, "seriesOpen");
     roles.insert(ChildCountRole, "childCount");
     roles.insert(ChildDoneCountRole, "childDoneCount");
     return roles;
@@ -656,6 +675,10 @@ QVariant TaskModel::data(const QModelIndex &index, int role) const
         return row.repeating;
     case RecurrenceRole:
         return row.text;
+    case RecurrenceSupportedRole:
+        return row.supported;
+    case SeriesOpenRole:
+        return row.seriesOpen;
     case ChildCountRole:
         return tallyOf(task.uid).first;
     case ChildDoneCountRole:
@@ -762,9 +785,19 @@ TaskModel::RecurrenceRow TaskModel::recurrenceOf(const LocalTask &task) const
     RecurrenceRow row;
     if (!task.ics.isEmpty()) {
         const Ics::Standing now = Ics::standing(task.ics);
-        row.repeating = now.repeating;
-        row.text = Ics::recurrenceText(now.fields);
+        row.repeating = !now.fields.rrule.isEmpty() || !now.fields.rdate.isEmpty();
+        QDate anchor = Recurrence::dayOf(now.fields.start);
+        if (!anchor.isValid())
+            anchor = Recurrence::dayOf(now.fields.due);
+        row.supported = !now.fields.rrule.isEmpty() && anchor.isValid()
+                && Recurrence::isEditable(Recurrence::parse(now.fields.rrule));
+        row.text = row.supported
+                ? Ics::recurrenceText(now.fields)
+                : (row.repeating
+                   ? QCoreApplication::translate("TaskModel", "Custom repeat rule")
+                   : QString());
         row.occurrence = now.occurrence;
+        row.seriesOpen = now.occurrence.valid;
     }
     m_recurrences.insert(task.href, row);
     return row;

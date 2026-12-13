@@ -20,6 +20,8 @@ TaskRow {
     summary: model.summary
     dueDate: model.dueDate
     dueTime: model.dueTime
+    recurring: model.recurring
+    seriesOpen: model.seriesOpen
     done: model.done
     cancelled: model.group === "cancelled"
     showListColor: Tasks.filter !== "calendar"
@@ -32,5 +34,6 @@ TaskRow {
     onClicked: app.pushTask(model.href)
     onToggled: Askare.toggleDone(model.href)
     onEditRequested: app.editTask(model.href)
+    onCompleteSeriesRequested: app.completeSeries(model.href)
     onDeleteConfirmed: Askare.deleteTask(model.href)
 }

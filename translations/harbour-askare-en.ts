@@ -107,6 +107,21 @@
     </message>
 </context>
 <context>
+    <name>CompleteSeriesDialog</name>
+    <message>
+        <source>Complete all</source>
+        <translation>Complete all</translation>
+    </message>
+    <message>
+        <source>Complete all occurrences?</source>
+        <translation>Complete all occurrences?</translation>
+    </message>
+    <message>
+        <source>The task will stop repeating from this occurrence. Occurrences already completed stay in the task history.</source>
+        <translation>The task will stop repeating from this occurrence. Occurrences already completed stay in the task history.</translation>
+    </message>
+</context>
+<context>
     <name>ConflictField</name>
     <message>
         <source>None</source>
@@ -721,6 +736,109 @@
     </message>
 </context>
 <context>
+    <name>RepeatDialog</name>
+    <message>
+        <source>Never</source>
+        <translation>Never</translation>
+    </message>
+    <message>
+        <source>Daily</source>
+        <translation>Daily</translation>
+    </message>
+    <message>
+        <source>Weekly</source>
+        <translation>Weekly</translation>
+    </message>
+    <message>
+        <source>Monthly</source>
+        <translation>Monthly</translation>
+    </message>
+    <message>
+        <source>Yearly</source>
+        <translation>Yearly</translation>
+    </message>
+    <message>
+        <source>On date</source>
+        <translation>On date</translation>
+    </message>
+    <message>
+        <source>After a number of times</source>
+        <translation>After a number of times</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n days</source>
+        <translation>
+            <numerusform>%n day</numerusform>
+            <numerusform>%n days</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n weeks</source>
+        <translation>
+            <numerusform>%n week</numerusform>
+            <numerusform>%n weeks</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n months</source>
+        <translation>
+            <numerusform>%n month</numerusform>
+            <numerusform>%n months</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n years</source>
+        <translation>
+            <numerusform>%n year</numerusform>
+            <numerusform>%n years</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Repeat</translation>
+    </message>
+    <message>
+        <source>Frequency</source>
+        <translation>Frequency</translation>
+    </message>
+    <message>
+        <source>Repeat every</source>
+        <translation>Repeat every</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>On</translation>
+    </message>
+    <message>
+        <source>Ends</source>
+        <translation>Ends</translation>
+    </message>
+    <message>
+        <source>Until</source>
+        <translation>Until</translation>
+    </message>
+    <message>
+        <source>Choose a date</source>
+        <translation>Choose a date</translation>
+    </message>
+    <message>
+        <source>Occurrences</source>
+        <translation>Occurrences</translation>
+    </message>
+    <message>
+        <source>On day %1 of the month</source>
+        <translation>On day %1 of the month</translation>
+    </message>
+    <message>
+        <source>On day %1 of %2</source>
+        <translation>On day %1 of %2</translation>
+    </message>
+</context>
+<context>
     <name>SearchFilters</name>
     <message>
         <source>Filters</source>
@@ -833,6 +951,10 @@
     <message>
         <source>This month</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeats</source>
+        <translation>Repeats</translation>
     </message>
 </context>
 <context>
@@ -955,6 +1077,10 @@
         <source>Repeats</source>
         <translation>Repeats</translation>
     </message>
+    <message>
+        <source>Custom repeat rule</source>
+        <translation>Custom repeat rule</translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>
@@ -1046,7 +1172,7 @@
     <name>SmartListDialog</name>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Save</translation>
+        <translation>Save</translation>
     </message>
     <message>
         <source>New smart list</source>
@@ -1259,6 +1385,30 @@
         <source>Repeats</source>
         <translation>Repeats</translation>
     </message>
+    <message>
+        <source>Reopen last occurrence</source>
+        <translation>Reopen last occurrence</translation>
+    </message>
+    <message>
+        <source>Complete this occurrence</source>
+        <translation>Complete this occurrence</translation>
+    </message>
+    <message>
+        <source>Done completes this occurrence and moves the task on.</source>
+        <translation>Done completes this occurrence and moves the task on.</translation>
+    </message>
+    <message>
+        <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
+        <translation>Askare cannot edit this rule. Change it in Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Reopen series</source>
+        <translation>Reopen series</translation>
+    </message>
+    <message>
+        <source>Complete all occurrences</source>
+        <translation>Complete all occurrences</translation>
+    </message>
 </context>
 <context>
     <name>TaskEditPage</name>
@@ -1382,6 +1532,26 @@
         <source>Please set a time for the start and due dates.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Never</source>
+        <translation>Never</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Repeat</translation>
+    </message>
+    <message>
+        <source>Custom repeat rule</source>
+        <translation>Custom repeat rule</translation>
+    </message>
+    <message>
+        <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
+        <translation>Askare cannot edit this rule. Change it in Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Set a start or due date first.</source>
+        <translation>Set a start or due date first.</translation>
+    </message>
 </context>
 <context>
     <name>TaskListHeader</name>
@@ -1419,6 +1589,10 @@
         <source>Important</source>
         <translation>Important</translation>
     </message>
+    <message>
+        <source>Custom repeat rule</source>
+        <translation>Custom repeat rule</translation>
+    </message>
 </context>
 <context>
     <name>TaskRow</name>
@@ -1444,6 +1618,10 @@
     <message>
         <source>Delete</source>
         <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Complete all occurrences</source>
+        <translation>Complete all occurrences</translation>
     </message>
 </context>
 <context>

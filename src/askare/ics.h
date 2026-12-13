@@ -57,6 +57,9 @@ QStringList splitCategories(const QString &value);
 QString joinCategories(const QStringList &tags);
 TodoFields parse(const QString &ics);
 QString rewrite(const QString &ics, const TodoFields &fields);
+// The resource with the master alone: every occurrence an override marked is
+// taken out, for a task that no longer repeats.
+QString withoutOverrides(const QString &ics);
 QString create(const TodoFields &fields);
 QString normalize(const QString &ics);
 QString nowStamp();
@@ -81,6 +84,12 @@ QString recurrenceText(const TodoFields &fields);
 // The resource after that occurrence is marked done, and after that is undone.
 // A revision is invalid when there is nothing to mark or undo.
 Revision completion(const QString &ics);
+// The series closed at its current occurrence, without writing an override for
+// it: the master is completed and keeps the rule, so reopening can resume.
+Revision seriesCompletion(const QString &ics);
+// Whether a closed series was closed as a whole rather than at its last
+// occurrence: the master is completed and no closed override names its day.
+bool seriesClosed(const QString &ics);
 Revision reopening(const QString &ics);
 
 bool isCurrent(const QString &status, const QString &due);

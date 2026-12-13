@@ -53,9 +53,9 @@ Wherever it appears, a cancelled task reads as struck through and muted. That is
 
 ## The task list
 
-Tasks are grouped under **To do**, **Completed** and, where they are shown, **Cancelled**. Within a group, dated tasks come first in order of their date and undated ones trail. A row shows the title, the due date and time if the task has one, and how many of its subtasks are done. In the views that mix lists, a coloured bar on the left says which list a task belongs to.
+Tasks are grouped under **To do**, **Completed** and, where they are shown, **Cancelled**. Within a group, dated tasks come first in order of their date and undated ones trail. A row shows the title, the due date and time if the task has one, a repeat mark if it repeats, and how many of its subtasks are done. In the views that mix lists, a coloured bar on the left says which list a task belongs to.
 
-Tap the switch on a row to mark a task done or open again. Tap the rest of the row to open the task. Press and hold for **Mark done** and **Delete**; deleting a task with subtasks says how many tasks will go.
+Tap the switch on a row to mark a task done or open again. Tap the rest of the row to open the task. Press and hold for **Edit**, **Complete all occurrences** on a repeating task, and **Delete**; deleting a task with subtasks says how many tasks will go. **Complete all occurrences** asks first, then stops the series at the occurrence it has reached; see [Viewing and editing](editing).
 
 The pulley menu offers **Refresh**, **Search** and **New task**. A new task started here lands in the list currently shown, or can be moved to another one in the editor.
 
@@ -72,6 +72,7 @@ The pulley menu offers **Refresh**, **Search** and **New task**. A new task star
 - **Completion** sets a percentage, then **At least** or **At most** keeps tasks at or above, or at or below, that mark.
 - **Due within** keeps tasks whose due day falls in the span you pick - **Today**, **This week** or **This month** - finished and cancelled ones included. The week and the month are calendar ones and hold whole, so a day already past this week counts as much as one still to come, and a task with no due day falls in no span at all. **Any** leaves the filter off.
 - **Start date** and **Due date** are set apart from each other, each matching on, before or after the day you pick.
+- **Repeats** keeps tasks that do, or do not, repeat. The rule is read from the task itself, so a repeating task made in Nextcloud is found here as well.
 - **Reminder set** keeps tasks that do, or do not, carry a reminder.
 
 **Clear filters** empties the panel. Leaving the search page clears the filters along with the text; a search worth keeping is saved as a [smart list](#smart-lists) first.

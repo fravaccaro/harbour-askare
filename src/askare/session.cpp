@@ -66,6 +66,149 @@ QString ruleText(const QString &value)
     return Recurrence::isValid(rule) ? Recurrence::serialise(rule) : value;
 }
 
+QVariantList toVariantList(const QList<int> &values)
+{
+    QVariantList out;
+    for (int value : values)
+        out.append(value);
+    return out;
+}
+
+QString weekdayCode(const QDate &day)
+{
+    static const char *const codes[] = {"MO", "TU", "WE", "TH", "FR", "SA", "SU"};
+    if (!day.isValid() || day.dayOfWeek() < 1 || day.dayOfWeek() > 7)
+        return QString();
+    return QString::fromLatin1(codes[day.dayOfWeek() - 1]);
+}
+
+QStringList weekdaysOf(const QVariant &value)
+{
+    QStringList out;
+    for (const QVariant &entry : value.toList()) {
+        const QString day = entry.toString().trimmed().toUpper();
+        if (!day.isEmpty())
+            out.append(day);
+    }
+    return out;
+}
+
+QList<int> numbersOf(const QVariant &value)
+{
+    QList<int> out;
+    for (const QVariant &entry : value.toList())
+        out.append(entry.toInt());
+    return out;
+}
+
+bool hasSeries(const TodoFields &fields)
+{
+    return !fields.rrule.isEmpty() || !fields.rdate.isEmpty();
+}
+
+bool supportedRule(const QString &value)
+{
+    return !value.isEmpty() && Recurrence::isEditable(Recurrence::parse(value));
+}
+
+// The editor's plain repeat object as a rule. The anchor fills in what a
+// weekly or monthly choice leaves unsaid: the day the task already falls on.
+Recurrence::Rule ruleFromRepeat(const QVariantMap &repeat, const QDate &anchor)
+{
+    Recurrence::Rule rule;
+    rule.freq = repeat.value(QStringLiteral("freq")).toString().trimmed().toUpper();
+    if (rule.freq.isEmpty())
+        return Recurrence::Rule();
+
+    rule.interval = qMax(1, repeat.value(QStringLiteral("interval"), 1).toInt());
+    rule.count = qMax(0, repeat.value(QStringLiteral("count"), 0).toInt());
+    const QString weekStart = repeat.value(QStringLiteral("weekStart")).toString().trimmed().toUpper();
+    if (!weekStart.isEmpty())
+        rule.weekStart = weekStart;
+    if (rule.count == 0) {
+        const QString until = repeat.value(QStringLiteral("until")).toString();
+        if (!until.isEmpty())
+            rule.until = Ics::dueFromDate(until);
+    }
+
+    if (rule.freq == QLatin1String("WEEKLY")) {
+        rule.byDay = weekdaysOf(repeat.value(QStringLiteral("byDay")));
+        if (rule.byDay.isEmpty() && anchor.isValid())
+            rule.byDay.append(weekdayCode(anchor));
+    } else if (rule.freq == QLatin1String("MONTHLY")) {
+        rule.byMonthDay = numbersOf(repeat.value(QStringLiteral("byMonthDay")));
+        if (rule.byMonthDay.isEmpty() && anchor.isValid())
+            rule.byMonthDay.append(anchor.day());
+    } else if (rule.freq == QLatin1String("YEARLY")) {
+        rule.byMonth = numbersOf(repeat.value(QStringLiteral("byMonth")));
+        rule.byMonthDay = numbersOf(repeat.value(QStringLiteral("byMonthDay")));
+        if (anchor.isValid()) {
+            if (rule.byMonth.isEmpty())
+                rule.byMonth.append(anchor.month());
+            if (rule.byMonthDay.isEmpty())
+                rule.byMonthDay.append(anchor.day());
+        }
+    }
+
+    return Recurrence::isValid(rule) ? rule : Recurrence::Rule();
+}
+
+// The rule with the parts a weekly or monthly choice leaves to its anchor
+// spelled out, so a rule read from a file and the same one built by the editor
+// compare as equal.
+QString canonicalRule(const QString &value, const QDate &anchor)
+{
+    Recurrence::Rule rule = Recurrence::parse(value);
+    if (!Recurrence::isValid(rule))
+        return value;
+
+    if (rule.freq == QLatin1String("WEEKLY") && rule.byDay.isEmpty()
+            && anchor.isValid()) {
+        rule.byDay.append(weekdayCode(anchor));
+    } else if (rule.freq == QLatin1String("MONTHLY") && rule.byMonthDay.isEmpty()
+               && anchor.isValid()) {
+        rule.byMonthDay.append(anchor.day());
+    } else if (rule.freq == QLatin1String("YEARLY") && anchor.isValid()) {
+        if (rule.byMonth.isEmpty())
+            rule.byMonth.append(anchor.month());
+        if (rule.byMonthDay.isEmpty())
+            rule.byMonthDay.append(anchor.day());
+    }
+    return Recurrence::serialise(rule);
+}
+
+QVariantMap repeatOf(const Recurrence::Rule &rule, const QDate &anchor)
+{
+    QVariantMap out;
+    if (!Recurrence::isValid(rule))
+        return out;
+
+    out.insert(QStringLiteral("freq"), rule.freq);
+    out.insert(QStringLiteral("interval"), rule.interval);
+    out.insert(QStringLiteral("count"), rule.count);
+    out.insert(QStringLiteral("weekStart"), rule.weekStart);
+    out.insert(QStringLiteral("until"), Ics::dateFromDue(rule.until));
+    out.insert(QStringLiteral("byDay"), toVariantList(rule.byDay));
+    out.insert(QStringLiteral("byMonthDay"), toVariantList(rule.byMonthDay));
+    out.insert(QStringLiteral("byMonth"), toVariantList(rule.byMonth));
+
+    // The dialog works from the day the rule already names, so the parts a
+    // rule leaves to the anchor are filled in here rather than guessed in QML.
+    if (rule.freq == QLatin1String("WEEKLY") && rule.byDay.isEmpty()
+            && anchor.isValid()) {
+        out.insert(QStringLiteral("byDay"), toVariantList(QStringList() << weekdayCode(anchor)));
+    } else if (rule.freq == QLatin1String("MONTHLY") && rule.byMonthDay.isEmpty()
+               && anchor.isValid()) {
+        out.insert(QStringLiteral("byMonthDay"), toVariantList(QList<int>() << anchor.day()));
+    } else if (rule.freq == QLatin1String("YEARLY") && anchor.isValid()) {
+        if (rule.byMonth.isEmpty())
+            out.insert(QStringLiteral("byMonth"), toVariantList(QList<int>() << anchor.month()));
+        if (rule.byMonthDay.isEmpty())
+            out.insert(QStringLiteral("byMonthDay"), toVariantList(QList<int>() << anchor.day()));
+    }
+    return out;
+}
+
 void ensureIdentity(LocalTask *task, const QString &calendarHref)
 {
     if (!task->href.isEmpty())
@@ -860,6 +1003,7 @@ LocalTask Session::editedTask(const QVariantMap &input) const
     ensureIdentity(&task, input.value(QStringLiteral("calendarHref")).toString());
 
     TodoFields fields = Ics::parse(task.ics);
+    const QString previousRule = fields.rrule;
     fields.uid = task.uid.isEmpty() ? fields.uid : task.uid;
     fields.summary = input.value(QStringLiteral("summary")).toString();
     fields.description = input.value(QStringLiteral("description")).toString();
@@ -882,14 +1026,37 @@ LocalTask Session::editedTask(const QVariantMap &input) const
     fields.status = status;
     fields.completed = Ics::isCompleted(status) ? Ics::nowStamp() : QString();
 
-    const Ics::Revision series = revisedSeries(task, fields);
-    if (series.valid)
-        return carried(task, series.ics, series.fields);
+    // A repeat the editor changed is written to the master. A task that stops
+    // repeating loses the dated occurrences beside the rule as well.
+    QDate anchor = Recurrence::dayOf(fields.start);
+    if (!anchor.isValid())
+        anchor = Recurrence::dayOf(fields.due);
+    if (input.contains(QStringLiteral("repeat"))) {
+        const Recurrence::Rule rule = ruleFromRepeat(
+                    input.value(QStringLiteral("repeat")).toMap(), anchor);
+        fields.rrule = Recurrence::serialise(rule);
+        if (fields.rrule.isEmpty()) {
+            fields.rdate.clear();
+            fields.exdate.clear();
+        }
+    }
 
-    return carried(task,
-                   task.ics.isEmpty() ? Ics::create(fields)
-                                      : Ics::rewrite(task.ics, fields),
-                   fields);
+    const bool seriesChanged = input.contains(QStringLiteral("repeat"))
+            && canonicalRule(previousRule, anchor) != fields.rrule;
+    // A changed rule is the master's edit; completion() would read the old
+    // rule instead, and put the change away with the occurrence it closed.
+    if (!seriesChanged) {
+        const Ics::Revision series = revisedSeries(task, fields);
+        if (series.valid)
+            return carried(task, series.ics, series.fields);
+    }
+
+    QString ics = task.ics.isEmpty() ? Ics::create(fields)
+                                     : Ics::rewrite(task.ics, fields);
+    // The overrides name occurrences of a series that is gone.
+    if (!previousRule.isEmpty() && fields.rrule.isEmpty())
+        ics = Ics::withoutOverrides(ics);
+    return carried(task, ics, fields);
 }
 
 LocalTask Session::carried(const LocalTask &task, const QString &ics,
@@ -1068,6 +1235,21 @@ void Session::markDone(const QString &href)
     applyPercent(href, 100);
 }
 
+void Session::completeSeries(const QString &href)
+{
+    const LocalTask task = m_store->task(href);
+    if (task.href.isEmpty())
+        return;
+
+    const Ics::Revision closed = Ics::seriesCompletion(task.ics);
+    if (!closed.valid)
+        return;
+
+    m_store->upsertLocal(carried(task, closed.ics, closed.fields));
+    reloadModels();
+    pushDirty();
+}
+
 QString Session::renderNotes(const QString &markdown) const
 {
     return Markdown::toHtml(markdown);
@@ -1106,9 +1288,28 @@ QVariantMap Session::taskFields(const QString &href) const
     fields.insert(QStringLiteral("percent"),
                   Ics::percentFromStatus(task.status, now.fields.percent));
     fields.insert(QStringLiteral("reminder"), task.reminder);
+    const bool repeats = hasSeries(now.fields);
+    QDate anchor = Recurrence::dayOf(now.fields.start);
+    if (!anchor.isValid())
+        anchor = Recurrence::dayOf(now.fields.due);
+    const bool supported = supportedRule(now.fields.rrule) && anchor.isValid();
     fields.insert(QStringLiteral("recurring"), now.repeating);
-    fields.insert(QStringLiteral("recurrence"), Ics::recurrenceText(now.fields));
+    fields.insert(QStringLiteral("hasRecurrence"), repeats);
+    fields.insert(QStringLiteral("recurrenceSupported"), supported);
+    fields.insert(QStringLiteral("seriesClosed"), Ics::seriesClosed(task.ics));
+    fields.insert(QStringLiteral("seriesOpen"), now.occurrence.valid);
+    fields.insert(QStringLiteral("recurrence"),
+                  supported ? Ics::recurrenceText(now.fields)
+                            : (repeats ? tr("Custom repeat rule") : QString()));
+    fields.insert(QStringLiteral("repeat"),
+                  supported ? repeatOf(Recurrence::parse(now.fields.rrule), anchor)
+                            : QVariantMap());
     return fields;
+}
+
+QString Session::repeatText(const QVariantMap &repeat) const
+{
+    return Recurrence::describe(ruleFromRepeat(repeat, QDate()));
 }
 
 QVariantMap Session::sharedTextFields(const QString &text) const

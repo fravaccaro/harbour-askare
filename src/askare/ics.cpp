@@ -512,10 +512,11 @@ QString shorterRule(const QString &value)
     return Recurrence::serialise(rule);
 }
 
-int latestClosedOverride(const QStringList &lines, const QVector<Span> &spans,
-                         QDate *day)
+int closedOverrideOnDay(const QStringList &lines, const QVector<Span> &spans,
+                        const QDate &day)
 {
-    int latest = -1;
+    if (!day.isValid())
+        return -1;
     for (int i = 0; i < spans.size(); ++i) {
         if (!hasOverride(lines, spans.at(i)))
             continue;
@@ -525,14 +526,10 @@ int latestClosedOverride(const QStringList &lines, const QVector<Span> &spans,
             continue;
         const QDate candidate = Recurrence::dayOf(
                     blockValue(block, QStringLiteral("RECURRENCE-ID")));
-        if (!candidate.isValid())
-            continue;
-        if (latest < 0 || candidate > *day) {
-            latest = i;
-            *day = candidate;
-        }
+        if (candidate == day)
+            return i;
     }
-    return latest;
+    return -1;
 }
 
 }
@@ -781,6 +778,31 @@ QString rewrite(const QString &ics, const TodoFields &fields)
 }
 
 
+// A series that stops repeating keeps the master, not the records of its
+// occurrences: those name days the file no longer holds.
+QString withoutOverrides(const QString &ics)
+{
+    const QStringList lines = unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
+    const QVector<Span> spans = todoSpans(lines);
+    const int master = masterSpan(lines, spans);
+    if (master < 0)
+        return fold(lines.join(QLatin1Char('\n')));
+
+    QStringList out;
+    int copied = 0;
+    for (int i = 0; i < spans.size(); ++i) {
+        if (i == master)
+            continue;
+        const Span span = spans.at(i);
+        for (int line = copied; line < span.begin; ++line)
+            out.append(lines.at(line));
+        copied = span.end + 1;
+    }
+    for (int line = copied; line < lines.size(); ++line)
+        out.append(lines.at(line));
+    return fold(out.join(QLatin1Char('\n')));
+}
+
 QString normalize(const QString &ics)
 {
     const QStringList lines = unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
@@ -1013,8 +1035,52 @@ Revision completion(const QString &ics)
     return out;
 }
 
+// The series stops at the occurrence it has reached. The master is closed at
+// that occurrence, and the rule stays so reopening can resume it; no override
+// is written, since there is no later occurrence to move on to.
+Revision seriesCompletion(const QString &ics)
+{
+    Revision out;
+    const TodoFields fields = parse(ics);
+    if (isCompleted(fields.status) || isCancelled(fields.status))
+        return out;
+
+    const Occurrence open = firstOpenOccurrence(fields, ics);
+    if (!open.valid)
+        return out;
+
+    TodoFields master = fields;
+    if (!open.start.isEmpty())
+        master.start = open.start;
+    master.due = open.due;
+    master.status = QStringLiteral("COMPLETED");
+    master.percent = 100;
+    master.completed = nowStamp();
+
+    out.ics = rewrite(ics, master);
+    out.fields = master;
+    out.valid = true;
+    return out;
+}
+
+// A closed series whose own day carries no completed override was closed as a
+// whole. One closed at its last occurrence has that occurrence's override.
+bool seriesClosed(const QString &ics)
+{
+    const TodoFields fields = parse(ics);
+    if (!isCompleted(fields.status) && !isCancelled(fields.status))
+        return false;
+    if (fields.rrule.isEmpty() && fields.rdate.isEmpty())
+        return false;
+
+    const QStringList lines = unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
+    const QVector<Span> spans = todoSpans(lines);
+    return closedOverrideOnDay(lines, spans, anchorDayOf(fields)) < 0;
+}
+
 // The last completed occurrence is taken back: its override leaves the file and
-// the master stands at its dates again.
+// the master stands at its dates again. A series closed as a whole has no such
+// override, so its master is simply opened again.
 Revision reopening(const QString &ics)
 {
     Revision out;
@@ -1024,30 +1090,28 @@ Revision reopening(const QString &ics)
 
     const QStringList lines = unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
     const QVector<Span> spans = todoSpans(lines);
-    QDate latestDay;
-    const int latest = latestClosedOverride(lines, spans, &latestDay);
-    if (latest < 0)
-        return out;
-
-    const QStringList block = blockOf(lines, spans.at(latest));
-    const QString start = blockValue(block, QStringLiteral("DTSTART"));
-    const QString due = blockValue(block, QStringLiteral("DUE"));
+    const int current = closedOverrideOnDay(lines, spans, anchorDayOf(fields));
 
     TodoFields master = fields;
-    if (!start.isEmpty())
-        master.start = start;
-    if (!due.isEmpty())
-        master.due = due;
-    master.status = QStringLiteral("NEEDS-ACTION");
-    master.percent = 0;
-    master.completed.clear();
-
     QStringList kept;
     for (int i = 0; i < lines.size(); ++i) {
-        if (i >= spans.at(latest).begin && i <= spans.at(latest).end)
+        if (current >= 0 && i >= spans.at(current).begin && i <= spans.at(current).end)
             continue;
         kept.append(lines.at(i));
     }
+
+    if (current >= 0) {
+        const QStringList block = blockOf(lines, spans.at(current));
+        const QString start = blockValue(block, QStringLiteral("DTSTART"));
+        const QString due = blockValue(block, QStringLiteral("DUE"));
+        if (!start.isEmpty())
+            master.start = start;
+        if (!due.isEmpty())
+            master.due = due;
+    }
+    master.status = QStringLiteral("NEEDS-ACTION");
+    master.percent = 0;
+    master.completed.clear();
 
     out.ics = rewrite(fold(kept.join(QLatin1Char('\n'))), master);
     out.fields = master;

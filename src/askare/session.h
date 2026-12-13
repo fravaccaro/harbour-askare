@@ -92,8 +92,14 @@ public:
     Q_INVOKABLE void toggleDone(const QString &href);
     // Completes a task without flipping it open again.
     Q_INVOKABLE void markDone(const QString &href);
+    // Stops a repeating task at the occurrence it has reached, leaving the
+    // occurrences already completed in the file.
+    Q_INVOKABLE void completeSeries(const QString &href);
     Q_INVOKABLE QString renderNotes(const QString &markdown) const;
     Q_INVOKABLE QVariantMap taskFields(const QString &href) const;
+    // The plain repeat object the editor and its dialog use, as words. An empty
+    // object, or one naming no frequency, is a task that does not repeat.
+    Q_INVOKABLE QString repeatText(const QVariantMap &repeat) const;
     // The task another app's share makes, keyed as taskFields() is, so the
     // editor is opened with it the way an existing task is. Neither writes
     // anything: the task is the editor's to save, as one typed by hand is. An

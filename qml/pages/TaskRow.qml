@@ -2,19 +2,21 @@
     \qmltype TaskRow
     \brief One task in a list: its list colour, done toggle, title and due line.
 
-    Press and hold offers Edit, the done toggle, and Delete, the last behind a
-    remorse timer. \c subtreeSize is called only when Delete is chosen, so a
-    long list does not count descendants for every row. The row carries no
-    backend reference.
+    Press and hold offers Edit, Complete all occurrences on a repeating row,
+    and Delete, the last behind a remorse timer. \c subtreeSize is called only
+    when Delete is chosen, so a long list does not count descendants for every
+    row. The row carries no backend reference.
 
     A \l done row is struck through. A \l cancelled one is struck through and
-    muted, and drops the toggle from both the row and the menu.
+    muted, and drops the toggle from both the row and the menu. A \l recurring
+    row carries a small repeat mark beside its due line.
 
     \qml
     TaskRow {
         summary: "Buy milk"
         dueDate: "2026-11-08"
         dueTime: "09:30"
+        recurring: true
         done: false
         showListColor: true
         listColor: "#e08a1e"
@@ -23,6 +25,7 @@
         subtreeSize: function() { return 1 }
         onToggled: Askare.toggleDone(href)
         onClicked: app.pushTask(href)
+        onCompleteSeriesRequested: app.completeSeries(href)
     }
     \endqml
 */
@@ -35,6 +38,8 @@ ListItem {
     property string summary
     property string dueDate
     property string dueTime
+    property bool recurring: false
+    property bool seriesOpen: false
     property bool done: false
     property bool cancelled: false
     property bool showListColor: false
@@ -48,6 +53,7 @@ ListItem {
 
     signal toggled()
     signal editRequested()
+    signal completeSeriesRequested()
     signal deleteConfirmed()
 
     function dueLine() {
@@ -127,13 +133,31 @@ ListItem {
             text: root.summary
         }
 
-        Label {
+        Row {
             width: parent.width
-            visible: root.dueLine() !== ""
-            truncationMode: TruncationMode.Fade
-            color: Theme.secondaryColor
-            font.pixelSize: Theme.fontSizeExtraSmall
-            text: root.dueLine()
+            visible: root.dueLine() !== "" || root.recurring
+            spacing: Theme.paddingSmall
+
+            Label {
+                width: parent.width - (recurrenceMark.visible ? recurrenceMark.width + parent.spacing : 0)
+                visible: root.dueLine() !== ""
+                maximumLineCount: 1
+                truncationMode: TruncationMode.Fade
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeExtraSmall
+                text: root.dueLine()
+            }
+
+            Icon {
+                id: recurrenceMark
+
+                visible: root.recurring
+                source: "image://theme/icon-m-refresh"
+                color: Theme.secondaryColor
+                sourceSize.width: Theme.fontSizeExtraSmall
+                sourceSize.height: Theme.fontSizeExtraSmall
+            }
+
         }
 
         Label {
@@ -151,6 +175,12 @@ ListItem {
         MenuItem {
             text: qsTr("Edit")
             onClicked: root.editRequested()
+        }
+
+        MenuItem {
+            visible: root.seriesOpen
+            text: qsTr("Complete all occurrences")
+            onClicked: root.completeSeriesRequested()
         }
 
         MenuItem {
