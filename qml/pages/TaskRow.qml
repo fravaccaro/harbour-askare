@@ -11,7 +11,9 @@
     muted, and drops the toggle from both the row and the menu. A \l recurring
     row carries a small repeat mark beside its due line, and a \l hasReminder
     row an alarm mark after it. Completing one occurrence of a series flashes
-    the switch, since the row stays open at the next occurrence.
+    the switch, since the row stays open at the next occurrence. A \l
+    parentSummary names the task a subtask sits under, for the flat search and
+    smart-list results.
 
     \qml
     TaskRow {
@@ -41,6 +43,7 @@ ListItem {
     property string summary
     property string dueDate
     property string dueTime
+    property string parentSummary
     property bool recurring: false
     property bool seriesOpen: false
     property bool hasReminder: false
@@ -71,6 +74,17 @@ ListItem {
             return root.dueDate;
 
         return root.dueDate + " " + root.dueTime;
+    }
+
+    // A subtask in a flat result names the task it belongs to, so it does not
+    // read as a top-level row.
+    function contextLine() {
+        var due = root.dueLine();
+        if (root.parentSummary === "")
+            return due;
+
+        var parent = qsTr("under %1").arg(root.parentSummary);
+        return due === "" ? parent : due + " · " + parent;
     }
 
     function confirmDelete() {
@@ -167,19 +181,19 @@ ListItem {
             readonly property real markWidth: (recurrenceSlot.visible ? recurrenceSlot.width + spacing : 0) + (reminderSlot.visible ? reminderSlot.width + spacing : 0)
 
             width: parent.width
-            visible: root.dueLine() !== "" || root.recurring || root.hasReminder
+            visible: root.contextLine() !== "" || root.recurring || root.hasReminder
             spacing: Theme.paddingSmall
 
             Label {
                 id: dueLabel
 
                 width: Math.min(implicitWidth, parent.width - dueRow.markWidth)
-                visible: root.dueLine() !== ""
+                visible: root.contextLine() !== ""
                 maximumLineCount: 1
                 truncationMode: TruncationMode.Fade
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
-                text: root.dueLine()
+                text: root.contextLine()
             }
 
             Item {

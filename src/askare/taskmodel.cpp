@@ -246,7 +246,8 @@ int activeFilterCount(const QVariantMap &f)
         !f.value(QStringLiteral("dueDate")).toString().isEmpty(),
         reminderWanted(f),
         !f.value(QStringLiteral("recurrence")).toString().isEmpty(),
-        !f.value(QStringLiteral("sort")).toString().isEmpty()
+        !f.value(QStringLiteral("sort")).toString().isEmpty(),
+        !f.value(QStringLiteral("subtasks")).toString().isEmpty()
     };
     return std::count(set, set + (sizeof(set) / sizeof(set[0])), true);
 }
@@ -370,6 +371,18 @@ bool reminderPasses(const LocalTask &task, const QVariantMap &f)
     return true;
 }
 
+// A subtask is a row with a parent; the top-level view keeps the rows the
+// lists themselves show.
+bool subtaskPasses(const LocalTask &task, const QVariantMap &f)
+{
+    const QString want = f.value(QStringLiteral("subtasks")).toString();
+    if (want == QLatin1String("top"))
+        return task.parentUid.isEmpty();
+    if (want == QLatin1String("only"))
+        return !task.parentUid.isEmpty();
+    return true;
+}
+
 // Any rule makes a task repeat, even one the engine cannot walk: a filter is
 // about what the file holds, not about what Askare can edit.
 bool recurrencePasses(const LocalTask &task, const QVariantMap &f)
@@ -389,7 +402,8 @@ bool passesFilters(const LocalTask &task, const QVariantMap &f)
     return statusPasses(task, f) && listPasses(task, f) && priorityPasses(task, f)
             && tagsPass(task, f) && completionPasses(task, f) && dueWithinPasses(task, f)
             && startWithinPasses(task, f) && startPasses(task, f) && duePasses(task, f)
-            && reminderPasses(task, f) && recurrencePasses(task, f);
+            && reminderPasses(task, f) && recurrencePasses(task, f)
+            && subtaskPasses(task, f);
 }
 
 QVector<LocalTask> filteredBy(const QVector<LocalTask> &tasks, const QVariantMap &f)
@@ -489,6 +503,16 @@ QHash<QString, QPair<int, int> > talliesOf(const QVector<LocalTask> &tasks)
         if (Ics::isCompleted(task.status))
             ++tally.second;
     }
+    return out;
+}
+
+// The title of every task by uid, so a subtask row can name the parent it sits
+// under without another query.
+QHash<QString, QString> summariesOf(const QVector<LocalTask> &tasks)
+{
+    QHash<QString, QString> out;
+    for (const LocalTask &task : tasks)
+        out.insert(task.uid, task.summary);
     return out;
 }
 
@@ -747,6 +771,7 @@ QHash<int, QByteArray> TaskModel::roleNames() const
     roles.insert(SeriesOpenRole, "seriesOpen");
     roles.insert(ChildCountRole, "childCount");
     roles.insert(ChildDoneCountRole, "childDoneCount");
+    roles.insert(ParentSummaryRole, "parentSummary");
     return roles;
 }
 
@@ -802,6 +827,8 @@ QVariant TaskModel::data(const QModelIndex &index, int role) const
         return tallyOf(task.uid).first;
     case ChildDoneCountRole:
         return tallyOf(task.uid).second;
+    case ParentSummaryRole:
+        return m_summaries.value(task.parentUid);
     default:
         return QVariant();
     }
@@ -929,7 +956,9 @@ void TaskModel::reload()
     const QVector<LocalTask> next = computeItems();
     // Read before the rows change, so a dataChanged below reflects the fresh
     // tallies and colours.
-    m_tallies = talliesOf(m_store->tasks());
+    const QVector<LocalTask> all = m_store->tasks();
+    m_tallies = talliesOf(all);
+    m_summaries = summariesOf(all);
     m_colors = colorsOf(m_store->calendars());
     m_recurrences.clear();
     syncItems(next);

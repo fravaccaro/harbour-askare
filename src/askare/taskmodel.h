@@ -50,7 +50,8 @@ public:
         RecurrenceSupportedRole,
         SeriesOpenRole,
         ChildCountRole,
-        ChildDoneCountRole
+        ChildDoneCountRole,
+        ParentSummaryRole
     };
 
     explicit TaskModel(Store *store, QObject *parent = nullptr);
@@ -188,6 +189,7 @@ private:
     QString m_defaultSortOrder;
     QVector<LocalTask> m_items;
     QHash<QString, ChildTally> m_tallies;
+    QHash<QString, QString> m_summaries;
     QHash<QString, QString> m_colors;
     mutable QHash<QString, RecurrenceRow> m_recurrences;
 };

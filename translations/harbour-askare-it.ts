@@ -991,6 +991,18 @@
         <source>Direction</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Top-level only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subtasks only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subtasks</source>
+        <translation type="unfinished">Sottoattività</translation>
+    </message>
 </context>
 <context>
     <name>SearchPage</name>
@@ -1044,6 +1056,10 @@
             <numerusform>Filtro (%n)</numerusform>
             <numerusform>Filtri (%n)</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Edit smart list</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1698,6 +1714,10 @@
         <source>Completing repeating task</source>
         <translation>Completamento attività ricorrente</translation>
     </message>
+    <message>
+        <source>under %1</source>
+        <translation>in %1</translation>
+    </message>
 </context>
 <context>
     <name>TasksPage</name>
@@ -1735,7 +1755,7 @@
     </message>
     <message>
         <source>Edit smart list</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifica elenco intelligente</translation>
     </message>
 </context>
 <context>

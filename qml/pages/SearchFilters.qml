@@ -31,6 +31,8 @@ SilicaFlickable {
     readonly property var sortLabels: [qsTr("Default (global)"), qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
     readonly property var orderModes: ["asc", "desc"]
     readonly property var orderLabels: [qsTr("Ascending"), qsTr("Descending")]
+    readonly property var subtaskModes: ["", "top", "only"]
+    readonly property var subtaskLabels: [qsTr("Any"), qsTr("Top-level only"), qsTr("Subtasks only")]
     // The empty first span is Any, which leaves the filter off. The labels run
     // beside the spans, so the menu and what it writes stay in step.
     readonly property var withinModes: ["", "today", "week", "month"]
@@ -114,6 +116,7 @@ SilicaFlickable {
         Tasks.filters = {
             "status": statusBox.selected,
             "lists": listBox.selected,
+            "subtasks": form.subtaskModes[subtaskBox.currentIndex],
             "priority": priorityBox.selected,
             "tags": tagChips.selected,
             "completion": completionSlider.value,
@@ -135,6 +138,7 @@ SilicaFlickable {
         form.resetting = true;
         statusBox.clear();
         listBox.clear();
+        subtaskBox.currentIndex = 0;
         priorityBox.clear();
         tagChips.clear();
         completionSlider.value = 0;
@@ -167,6 +171,8 @@ SilicaFlickable {
     function fill(filters) {
         statusBox.selected = filters.status || [];
         listBox.selected = filters.lists || [];
+        var subtasks = form.subtaskModes.indexOf(filters.subtasks || "");
+        subtaskBox.currentIndex = subtasks >= 0 ? subtasks : 0;
         priorityBox.selected = filters.priority || [];
         tagChips.selected = filters.tags || [];
         completionSlider.value = filters.completion || 0;
@@ -242,6 +248,35 @@ SilicaFlickable {
                     form.apply();
 
             }
+        }
+
+        IconComboBox {
+            id: subtaskBox
+
+            width: parent.width
+            label: qsTr("Subtasks")
+            icon.source: "image://theme/icon-m-events"
+            currentIndex: 0
+            onCurrentIndexChanged: {
+                if (!form.resetting)
+                    form.apply();
+
+            }
+
+            menu: ContextMenu {
+                Repeater {
+                    model: form.subtaskLabels
+
+                    MenuItem {
+                        text: modelData
+                        horizontalAlignment: Text.AlignLeft
+                        leftPadding: Theme.iconSizeMedium + Theme.paddingMedium
+                    }
+
+                }
+
+            }
+
         }
 
         MultiSelectBox {

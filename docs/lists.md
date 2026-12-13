@@ -27,7 +27,7 @@ A search worth returning to can be kept by name. Once there is something to keep
 
 Saved searches stand in a **Smart lists** section of their own on the Lists page, between the views above and the task lists of the server, each with the number of tasks it keeps. Choosing one shows what the search showed: every list, at every depth, finished and cancelled tasks included, narrowed by the words and the filters it holds. The section only appears once something has been saved.
 
-Press and hold a smart list for **Edit** and **Delete**, the delete waiting behind a remorse timer. **Edit** opens the search the set was saved from: its words are in the field, its filters are on, and the filter panel is already out, so what it holds can be read rather than guessed at. Narrow it, widen it, or clear it down to something else the way a fresh search is set up; **Update smart list** in the pulley menu then writes the change over the set it opened on, under the name it already has, and leaves the page. The name is not edited from there. The same editor is reachable from **Edit smart list** in the task list's pulley menu while that set is the view on show.
+Press and hold a smart list for **Edit** and **Delete**, the delete waiting behind a remorse timer. **Edit** opens the search the set was saved from: its words are in the field, its filters are on, and the filter panel is already out, so what it holds can be read rather than guessed at. The page is headed **Edit smart list**. Narrow it, widen it, or clear it down to something else the way a fresh search is set up; **Update smart list** in the pulley menu then writes the change over the set it opened on, under the name it already has, and leaves the page. The name is not edited from there. The same editor is reachable from **Edit smart list** in the task list's pulley menu while that set is the view on show.
 
 Deleting the one on show leaves the task list on All. Smart lists are kept on the device rather than on the server, so they are yours alone and they outlive a sign-out.
 
@@ -63,13 +63,14 @@ The pulley menu offers **Refresh**, **Search** and **New task**. A new task star
 
 ## Searching
 
-**Search** in the pulley menu opens its own page, with the field ready to type in and every task already listed, whichever view it was opened over. Typing looks through every task in every list, including subtasks and tasks that are finished or cancelled, matched without regard to case against the title, the notes, the location and the tags. A matching subtask shows on its own. The view you came from plays no part. When nothing matches, the page says so. Going back clears the search, and the list is as it was. A task opened from a result keeps the search underneath, so coming back to it finds the same matches.
+**Search** in the pulley menu opens its own page, with the field ready to type in and every task already listed, whichever view it was opened over. Typing looks through every task in every list, including subtasks and tasks that are finished or cancelled, matched without regard to case against the title, the notes, the location and the tags. A matching subtask shows on its own, with the parent it belongs to named under it. The view you came from plays no part. When nothing matches, the page says so. Going back clears the search, and the list is as it was. A task opened from a result keeps the search underneath, so coming back to it finds the same matches.
 
 ### Filters
 
 **Filters** under the search field slides out a panel of filters. The line turns highlighted and counts them, **Filters (2)**, once any filter is on. Each one is optional, and the results narrow as soon as a filter is set, even with the field empty. Where a filter offers several choices, a task matches any one of them; across filters, every filter that is set must match.
 
 - **Status**, **List** and **Priority** each open a list of toggles, so more than one choice can be on at once.
+- **Subtasks** keeps every row, only top-level tasks, or only subtasks. It is saved with the smart list, so a saved view can read like a list or like a flat search.
 - **Tags** lays the tags already in use out as chips, the ones the task editor offers. A tap puts a tag in the filter and another takes it out, and several can be on at once.
 - **Completion** sets a percentage, then **At least** or **At most** keeps tasks at or above, or at or below, that mark.
 - **Start within** and **Due within** keep tasks whose start or due day falls in the span you pick - **Today**, **This week** or **This month** - finished and cancelled ones included. The week and the month are calendar ones and hold whole, so a day already past this week counts as much as one still to come, and a task with no such day falls in no span at all. **Any** leaves that filter off.

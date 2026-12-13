@@ -989,6 +989,18 @@
         <source>Direction</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Top-level only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subtasks only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subtasks</source>
+        <translation type="unfinished">Unteraufgaben</translation>
+    </message>
 </context>
 <context>
     <name>SearchPage</name>
@@ -1042,6 +1054,10 @@
             <numerusform>Filter (%n)</numerusform>
             <numerusform>Filter (%n)</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Edit smart list</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1694,6 +1710,10 @@
     </message>
     <message>
         <source>Completing repeating task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>under %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
