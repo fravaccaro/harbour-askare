@@ -42,10 +42,9 @@ Dialog {
     property string until: ""
     property string summaryText: ""
     property string intervalText: ""
-    property string anchorText: ""
     readonly property var frequencies: [{
         "value": "",
-        "text": qsTr("Never")
+        "text": qsTr("None")
     }, {
         "value": "DAILY",
         "text": qsTr("Daily")
@@ -61,7 +60,7 @@ Dialog {
     }]
     readonly property var endModes: [{
         "value": "never",
-        "text": qsTr("Never")
+        "text": qsTr("None")
     }, {
         "value": "until",
         "text": qsTr("On date")
@@ -175,19 +174,6 @@ Dialog {
     function updateSummary() {
         dialog.summaryText = dialog.frequency === "" ? "" : Askare.repeatText(dialog.result());
         dialog.intervalText = dialog.frequency === "" ? "" : dialog.unitText();
-        dialog.anchorText = dialog.anchorLabel();
-    }
-
-    function anchorLabel() {
-        if (dialog.frequency === "MONTHLY")
-            return qsTr("On day %1 of the month").arg(dialog.byMonthDay[0] || dialog.anchorDay());
-
-        if (dialog.frequency === "YEARLY") {
-            var month = dialog.byMonth[0] || dialog.anchorMonth();
-            var day = dialog.byMonthDay[0] || dialog.anchorDay();
-            return qsTr("On day %1 of %2").arg(day).arg(Qt.locale().monthName(month, Locale.LongFormat));
-        }
-        return "";
     }
 
     function applyFrequency(value) {
@@ -356,16 +342,6 @@ Dialog {
                     text: dialog.intervalText
                 }
 
-            }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: dialog.frequency === "MONTHLY" || dialog.frequency === "YEARLY"
-                wrapMode: Text.WordWrap
-                color: Theme.secondaryColor
-                font.pixelSize: Theme.fontSizeExtraSmall
-                text: dialog.anchorText
             }
 
             IconField {

@@ -440,9 +440,19 @@ QString weeklyText(const Rule &rule)
 QString monthDayText(const QList<int> &values)
 {
     QStringList names;
-    for (int value : values)
-        names.append(ordinal(value));
-    return QCoreApplication::translate("Recurrence", "on the %1").arg(joined(names));
+    for (int value : values) {
+        if (value == -1) {
+            names.append(QCoreApplication::translate("Recurrence", "the last day"));
+        } else if (value == -2) {
+            names.append(QCoreApplication::translate("Recurrence", "the second to last day"));
+        } else if (value < 0) {
+            names.append(QCoreApplication::translate("Recurrence", "the %1 day from the end")
+                         .arg(ordinal(-value)));
+        } else {
+            names.append(QCoreApplication::translate("Recurrence", "day %1").arg(value));
+        }
+    }
+    return QCoreApplication::translate("Recurrence", "on %1").arg(joined(names));
 }
 
 QString byDayText(const Rule &rule)
@@ -487,7 +497,7 @@ QString yearlyText(const Rule &rule)
         return day;
     if (day.isEmpty())
         return months;
-    return QCoreApplication::translate("Recurrence", "%1 %2").arg(months, day);
+    return QCoreApplication::translate("Recurrence", "%1 %2").arg(day, months);
 }
 
 QString daysText(const Rule &rule)

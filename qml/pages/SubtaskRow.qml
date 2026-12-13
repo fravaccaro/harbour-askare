@@ -62,14 +62,14 @@ ListItem {
         root.toggled();
     }
 
+    contentHeight: Theme.itemSizeSmall
+
     Timer {
         id: completionFlashTimer
 
         interval: 900
         onTriggered: root.completionFlash = false
     }
-
-    contentHeight: Theme.itemSizeSmall
 
     TextSwitch {
         id: doneSwitch

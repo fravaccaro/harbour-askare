@@ -691,6 +691,22 @@
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
+    <message>
+        <source>the last day</source>
+        <translation>the last day</translation>
+    </message>
+    <message>
+        <source>the second to last day</source>
+        <translation>the second to last day</translation>
+    </message>
+    <message>
+        <source>the %1 day from the end</source>
+        <translation>the %1 day from the end</translation>
+    </message>
+    <message>
+        <source>day %1</source>
+        <translation>day %1</translation>
+    </message>
 </context>
 <context>
     <name>ReminderOptions</name>
@@ -726,10 +742,6 @@
 </context>
 <context>
     <name>RepeatDialog</name>
-    <message>
-        <source>Never</source>
-        <translation>Never</translation>
-    </message>
     <message>
         <source>Daily</source>
         <translation>Daily</translation>
@@ -819,12 +831,12 @@
         <translation>Occurrences</translation>
     </message>
     <message>
-        <source>On day %1 of the month</source>
-        <translation>On day %1 of the month</translation>
+        <source>Number of times</source>
+        <translation>Number of times</translation>
     </message>
     <message>
-        <source>On day %1 of %2</source>
-        <translation>On day %1 of %2</translation>
+        <source>None</source>
+        <translation type="unfinished">None</translation>
     </message>
 </context>
 <context>
@@ -1379,14 +1391,6 @@
         <translation>Repeats</translation>
     </message>
     <message>
-        <source>Reopen last occurrence</source>
-        <translation>Reopen last occurrence</translation>
-    </message>
-    <message>
-        <source>Complete this occurrence</source>
-        <translation>Complete this occurrence</translation>
-    </message>
-    <message>
         <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
         <translation>Askare cannot edit this rule. Change it in Nextcloud.</translation>
     </message>
@@ -1401,6 +1405,14 @@
     <message>
         <source>Completing repeating task</source>
         <translation>Completing repeating task</translation>
+    </message>
+    <message>
+        <source>Reopen last repeat</source>
+        <translation>Reopen last repeat</translation>
+    </message>
+    <message>
+        <source>Complete this repeat</source>
+        <translation>Complete this repeat</translation>
     </message>
 </context>
 <context>
@@ -1526,10 +1538,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Never</source>
-        <translation>Never</translation>
-    </message>
-    <message>
         <source>Repeat</source>
         <translation>Repeat</translation>
     </message>
@@ -1544,10 +1552,6 @@
     <message>
         <source>Set a start or due date first.</source>
         <translation>Set a start or due date first.</translation>
-    </message>
-    <message>
-        <source>Choosing a repeat sets the start to now.</source>
-        <translation>Choosing a repeat sets the start to now.</translation>
     </message>
 </context>
 <context>

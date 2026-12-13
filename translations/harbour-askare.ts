@@ -691,6 +691,22 @@
         <source>%1, %2</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>the last day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the second to last day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the %1 day from the end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>day %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ReminderOptions</name>
@@ -726,10 +742,6 @@
 </context>
 <context>
     <name>RepeatDialog</name>
-    <message>
-        <source>Never</source>
-        <translation type="unfinished"></translation>
-    </message>
     <message>
         <source>Daily</source>
         <translation type="unfinished"></translation>
@@ -819,11 +831,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>On day %1 of the month</source>
+        <source>Number of times</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>On day %1 of %2</source>
+        <source>None</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1379,14 +1391,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Reopen last occurrence</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Complete this occurrence</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1400,6 +1404,14 @@
     </message>
     <message>
         <source>Completing repeating task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reopen last repeat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Complete this repeat</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1526,10 +1538,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Never</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Repeat</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1543,10 +1551,6 @@
     </message>
     <message>
         <source>Set a start or due date first.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Choosing a repeat sets the start to now.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

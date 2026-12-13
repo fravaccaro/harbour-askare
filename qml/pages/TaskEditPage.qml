@@ -26,7 +26,7 @@ Dialog {
     property string recurrence
     property var repeat: ({
     })
-    property string repeatValue: qsTr("Never")
+    property string repeatValue: qsTr("None")
     property string location
     property string url
     property var tags: []
@@ -138,7 +138,7 @@ Dialog {
 
     function refreshRepeatValue() {
         var text = Askare.repeatText(page.repeat);
-        page.repeatValue = text === "" ? qsTr("Never") : text;
+        page.repeatValue = text === "" ? qsTr("None") : text;
     }
 
     function openRepeat() {
@@ -606,7 +606,6 @@ Dialog {
                 font.pixelSize: Theme.fontSizeExtraSmall
                 text: qsTr("Set a start or due date first.")
             }
-
 
             IconComboBox {
                 // Guards the task's reminder while the menu is still building.

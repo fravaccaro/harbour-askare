@@ -588,110 +588,126 @@
     </message>
     <message>
         <source>first</source>
-        <translation type="unfinished"></translation>
+        <translation>primo</translation>
     </message>
     <message>
         <source>second</source>
-        <translation type="unfinished"></translation>
+        <translation>secondo</translation>
     </message>
     <message>
         <source>third</source>
-        <translation type="unfinished"></translation>
+        <translation>terzo</translation>
     </message>
     <message>
         <source>fourth</source>
-        <translation type="unfinished"></translation>
+        <translation>quarto</translation>
     </message>
     <message>
         <source>fifth</source>
-        <translation type="unfinished"></translation>
+        <translation>quinto</translation>
     </message>
     <message>
         <source>last</source>
-        <translation type="unfinished"></translation>
+        <translation>ultimo</translation>
     </message>
     <message>
         <source>second to last</source>
-        <translation type="unfinished"></translation>
+        <translation>penultimo</translation>
     </message>
     <message>
         <source>%1 from the end</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 dalla fine</translation>
     </message>
     <message>
         <source>Every day</source>
-        <translation type="unfinished"></translation>
+        <translation>Ogni giorno</translation>
     </message>
     <message>
         <source>Every week</source>
-        <translation type="unfinished"></translation>
+        <translation>Ogni settimana</translation>
     </message>
     <message>
         <source>Every month</source>
-        <translation type="unfinished"></translation>
+        <translation>Ogni mese</translation>
     </message>
     <message>
         <source>Every year</source>
-        <translation type="unfinished"></translation>
+        <translation>Ogni anno</translation>
     </message>
     <message numerus="yes">
         <source>Every %n days</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ogni giorno</numerusform>
+            <numerusform>Ogni %n giorni</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Every %n weeks</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ogni settimana</numerusform>
+            <numerusform>Ogni %n settimane</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Every %n months</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ogni mese</numerusform>
+            <numerusform>Ogni %n mesi</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Every %n years</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ogni anno</numerusform>
+            <numerusform>Ogni %n anni</numerusform>
         </translation>
     </message>
     <message>
         <source>on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>il %1</translation>
     </message>
     <message>
         <source>on the %1</source>
-        <translation type="unfinished"></translation>
+        <translation>il %1</translation>
     </message>
     <message>
         <source>%1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <source>in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>in %1</translation>
     </message>
     <message numerus="yes">
         <source>%n times</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>una volta</numerusform>
+            <numerusform>%n volte</numerusform>
         </translation>
     </message>
     <message>
         <source>until %1</source>
-        <translation type="unfinished"></translation>
+        <translation>fino %1</translation>
     </message>
     <message>
         <source>%1, %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, %2</translation>
+    </message>
+    <message>
+        <source>the last day</source>
+        <translation>ultimo giorno</translation>
+    </message>
+    <message>
+        <source>the second to last day</source>
+        <translation>penultimo giorno</translation>
+    </message>
+    <message>
+        <source>the %1 day from the end</source>
+        <translation>giorno %1 dalla fine</translation>
+    </message>
+    <message>
+        <source>day %1</source>
+        <translation>giorno %1</translation>
     </message>
 </context>
 <context>
@@ -729,24 +745,20 @@
 <context>
     <name>RepeatDialog</name>
     <message>
-        <source>Never</source>
-        <translation>Mai</translation>
-    </message>
-    <message>
         <source>Daily</source>
-        <translation>Giornalmente</translation>
+        <translation>Giornaliera</translation>
     </message>
     <message>
         <source>Weekly</source>
-        <translation>Settimanalmente</translation>
+        <translation>Settimanale</translation>
     </message>
     <message>
         <source>Monthly</source>
-        <translation>Mensilmente</translation>
+        <translation>Mensile</translation>
     </message>
     <message>
         <source>Yearly</source>
-        <translation>Annualmente</translation>
+        <translation>Annuale</translation>
     </message>
     <message>
         <source>On date</source>
@@ -754,7 +766,7 @@
     </message>
     <message>
         <source>After a set number of times</source>
-        <translation type="unfinished">Dopo un numero di volte</translation>
+        <translation>Dopo un numero di volte</translation>
     </message>
     <message numerus="yes">
         <source>%n days</source>
@@ -818,15 +830,15 @@
     </message>
     <message>
         <source>Occurrences</source>
-        <translation type="unfinished"></translation>
+        <translation>Ripetizioni</translation>
     </message>
     <message>
-        <source>On day %1 of the month</source>
-        <translation>Il giorno %1 del mese</translation>
+        <source>Number of times</source>
+        <translation>Numero di volte</translation>
     </message>
     <message>
-        <source>On day %1 of %2</source>
-        <translation>Il giorno %1 di %2</translation>
+        <source>None</source>
+        <translation>Nessuna</translation>
     </message>
 </context>
 <context>
@@ -1381,14 +1393,6 @@
         <translation>Si ripete</translation>
     </message>
     <message>
-        <source>Reopen last occurrence</source>
-        <translation>Riapri ultima ripetizione</translation>
-    </message>
-    <message>
-        <source>Complete this occurrence</source>
-        <translation>Completa questa ripetizione</translation>
-    </message>
-    <message>
         <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
         <translation>Askare non può modificare questa regola. Cambiala in Nextcloud.</translation>
     </message>
@@ -1403,6 +1407,14 @@
     <message>
         <source>Completing repeating task</source>
         <translation>Completamento attività ricorrente</translation>
+    </message>
+    <message>
+        <source>Reopen last repeat</source>
+        <translation>Riapri ultima ripetizione</translation>
+    </message>
+    <message>
+        <source>Complete this repeat</source>
+        <translation>Completa questa ripetizione</translation>
     </message>
 </context>
 <context>
@@ -1528,10 +1540,6 @@
         <translation>Imposta un&apos;ora per la data di inizio e di scadenza.</translation>
     </message>
     <message>
-        <source>Never</source>
-        <translation>Mai</translation>
-    </message>
-    <message>
         <source>Repeat</source>
         <translation>Ripeti</translation>
     </message>
@@ -1546,10 +1554,6 @@
     <message>
         <source>Set a start or due date first.</source>
         <translation>Imposta prima una data di inizio o scadenza.</translation>
-    </message>
-    <message>
-        <source>Choosing a repeat sets the start to now.</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

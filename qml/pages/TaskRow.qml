@@ -95,14 +95,14 @@ ListItem {
         root.toggled();
     }
 
+    contentHeight: Theme.itemSizeMedium
+
     Timer {
         id: completionFlashTimer
 
         interval: 900
         onTriggered: root.completionFlash = false
     }
-
-    contentHeight: Theme.itemSizeMedium
 
     Rectangle {
         id: listColorMark
