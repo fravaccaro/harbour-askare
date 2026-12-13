@@ -668,7 +668,8 @@ Dialog {
                 EnterKey.onClicked: urlField.focus = true
 
                 leftItem: Icon {
-                    source: "image://theme/icon-m-location"
+                    source: Qt.resolvedUrl("../icons/icon-m-location.svg")
+                    color: Theme.primaryColor
                 }
 
             }
@@ -685,7 +686,8 @@ Dialog {
                 EnterKey.onClicked: notesField.focus = true
 
                 leftItem: Icon {
-                    source: "image://theme/icon-m-website"
+                    source: Qt.resolvedUrl("../icons/icon-m-website.svg")
+                    color: Theme.primaryColor
                 }
 
             }
@@ -699,7 +701,8 @@ Dialog {
                 placeholderText: qsTr("Write a note...")
 
                 leftItem: Icon {
-                    source: "image://theme/icon-m-note"
+                    source: Qt.resolvedUrl("../icons/icon-m-note.svg")
+                    color: Theme.primaryColor
                 }
 
             }

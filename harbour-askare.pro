@@ -81,12 +81,15 @@ DISTFILES += \
     translations/desktop/it.po \
     icons/harbour-askare.svg \
     qml/harbour-askare.qml \
+    qml/icons/icon-m-category.svg \
     qml/icons/icon-m-completion.svg \
     qml/icons/icon-m-due-date.svg \
     qml/icons/icon-m-due-time.svg \
     qml/icons/icon-m-due-within.svg \
     qml/icons/icon-m-list.svg \
+    qml/icons/icon-m-location.svg \
     qml/icons/icon-m-name.svg \
+    qml/icons/icon-m-note.svg \
     qml/icons/icon-m-priority-high.svg \
     qml/icons/icon-m-priority-low.svg \
     qml/icons/icon-m-priority-medium.svg \
@@ -111,6 +114,7 @@ DISTFILES += \
     qml/icons/icon-m-subtasks.svg \
     qml/icons/icon-m-tag.svg \
     qml/icons/icon-m-tags.svg \
+    qml/icons/icon-m-website.svg \
     qml/components/AskareNotification.qml \
     qml/components/AskareSupportDialog.qml \
     qml/components/ConflictField.qml \

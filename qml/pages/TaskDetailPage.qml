@@ -306,7 +306,8 @@ Page {
                 description: qsTr("Location")
                 visible: page.location !== ""
                 text: page.location
-                icon.source: "image://theme/icon-m-location"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-location.svg")
+                icon.color: Theme.primaryColor
             }
 
             // A MenuItem only emits clicked inside a menu, so the row is a
@@ -326,7 +327,8 @@ Page {
                     highlighted: urlRow.highlighted
                     description: qsTr("Website")
                     text: page.url
-                    icon.source: "image://theme/icon-m-website"
+                    icon.source: Qt.resolvedUrl("../icons/icon-m-website.svg")
+                    icon.color: Theme.primaryColor
                 }
 
             }
@@ -337,7 +339,8 @@ Page {
                 width: parent.width
                 visible: page.description !== ""
                 description: qsTr("Notes")
-                icon.source: "image://theme/icon-m-note"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-note.svg")
+                icon.color: Theme.primaryColor
                 // A note sits at its natural height so the caption follows the
                 // text, not a padded band. When that height is shorter than the
                 // icon, the row is padded so the icon centres on the text

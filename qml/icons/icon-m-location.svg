@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A medium field icon on the 112 canvas for location/position: a wireframe
+     map pin with an inner ring and a ground target arc beneath its tip, both at
+     60% opacity. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <path d="M56 80 C56 80 78 56 78 40 A22 22 0 1 0 34 40 C34 56 56 80 56 80 Z"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="56" cy="40" r="8" fill="none" stroke="#ffffff" stroke-width="4" stroke-opacity="0.6"/>
+  <path d="M40 76 A26 8 0 1 0 72 76"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+</svg>
