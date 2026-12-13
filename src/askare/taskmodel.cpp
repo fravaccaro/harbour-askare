@@ -11,21 +11,21 @@
 
 namespace {
 
-QVector<LocalTask> currentOf(const QVector<LocalTask> &tasks)
+QVector<LocalTask> currentOf(const QVector<LocalTask> &tasks, const QDate &today)
 {
     QVector<LocalTask> out;
     for (const LocalTask &task : tasks) {
-        if (Ics::isCurrent(task.status, task.due))
+        if (Ics::isCurrent(task, today))
             out.append(task);
     }
     return out;
 }
 
-QVector<LocalTask> todayOf(const QVector<LocalTask> &tasks)
+QVector<LocalTask> todayOf(const QVector<LocalTask> &tasks, const QDate &today)
 {
     QVector<LocalTask> out;
     for (const LocalTask &task : tasks) {
-        if (Ics::isToday(task))
+        if (Ics::isToday(task, today))
             out.append(task);
     }
     return out;
@@ -605,6 +605,8 @@ QHash<int, QByteArray> TaskModel::roleNames() const
     roles.insert(CompletedRole, "completed");
     roles.insert(DoneRole, "done");
     roles.insert(GroupRole, "group");
+    roles.insert(RecurringRole, "recurring");
+    roles.insert(RecurrenceRole, "recurrence");
     roles.insert(ChildCountRole, "childCount");
     roles.insert(ChildDoneCountRole, "childDoneCount");
     return roles;
@@ -616,6 +618,7 @@ QVariant TaskModel::data(const QModelIndex &index, int role) const
         return QVariant();
 
     const LocalTask &task = m_items.at(index.row());
+    const RecurrenceRow row = recurrenceOf(task);
     switch (role) {
     case HrefRole:
         return task.href;
@@ -632,11 +635,11 @@ QVariant TaskModel::data(const QModelIndex &index, int role) const
     case StatusRole:
         return task.status;
     case DueRole:
-        return task.due;
+        return row.occurrence.valid ? row.occurrence.due : task.due;
     case DueDateRole:
-        return Ics::dateFromDue(task.due);
+        return Ics::dateFromDue(row.occurrence.valid ? row.occurrence.due : task.due);
     case DueTimeRole:
-        return Ics::timeFromDue(task.due);
+        return Ics::timeFromDue(row.occurrence.valid ? row.occurrence.due : task.due);
     case ReminderRole:
         return task.reminder;
     case PriorityRole:
@@ -649,6 +652,10 @@ QVariant TaskModel::data(const QModelIndex &index, int role) const
         return Ics::isCompleted(task.status);
     case GroupRole:
         return groupOf(task.status);
+    case RecurringRole:
+        return row.repeating;
+    case RecurrenceRole:
+        return row.text;
     case ChildCountRole:
         return tallyOf(task.uid).first;
     case ChildDoneCountRole:
@@ -677,10 +684,11 @@ QVector<LocalTask> TaskModel::withSettings(const QVector<LocalTask> &tasks) cons
 // must not hide behind its parent.
 QVector<LocalTask> TaskModel::filtered() const
 {
+    const QDate today = QDate::currentDate();
     if (m_filter == QLatin1String("current"))
-        return currentOf(m_store->tasks());
+        return currentOf(m_store->tasks(), today);
     if (m_filter == QLatin1String("today"))
-        return todayOf(m_store->tasks());
+        return todayOf(m_store->tasks(), today);
     if (m_filter == QLatin1String("important"))
         return importantOf(m_store->tasks());
     if (m_filter == QLatin1String("completed"))
@@ -740,7 +748,26 @@ void TaskModel::reload()
     // tallies and colours.
     m_tallies = talliesOf(m_store->tasks());
     m_colors = colorsOf(m_store->calendars());
+    m_recurrences.clear();
     syncItems(next);
+}
+
+TaskModel::RecurrenceRow TaskModel::recurrenceOf(const LocalTask &task) const
+{
+    const QHash<QString, RecurrenceRow>::const_iterator cached
+            = m_recurrences.constFind(task.href);
+    if (cached != m_recurrences.constEnd())
+        return cached.value();
+
+    RecurrenceRow row;
+    if (!task.ics.isEmpty()) {
+        const Ics::Standing now = Ics::standing(task.ics);
+        row.repeating = now.repeating;
+        row.text = Ics::recurrenceText(now.fields);
+        row.occurrence = now.occurrence;
+    }
+    m_recurrences.insert(task.href, row);
+    return row;
 }
 
 // The existing row carrying this href at or after \a from, or -1. Hrefs are

@@ -9,6 +9,41 @@
 
 namespace Ics {
 
+// One occurrence of a repeating task. A task that does not repeat has none.
+struct Occurrence
+{
+    QString start;
+    QString due;
+    bool valid;
+
+    Occurrence();
+};
+
+// A repeating task after one of its occurrences was marked done, or after that
+// was undone: the whole resource, and the master as it reads now.
+struct Revision
+{
+    QString ics;
+    TodoFields fields;
+    bool valid;
+
+    Revision();
+};
+
+// A task's master fields, and the occurrence it now stands at (invalid when it
+// does not repeat or its series has ended).
+struct Standing
+{
+    TodoFields fields;
+    Occurrence occurrence;
+    bool repeating;
+
+    Standing()
+        : repeating(false)
+    {
+    }
+};
+
 QString unfold(const QString &text);
 QString fold(const QString &text);
 QString unescape(const QString &value);
@@ -31,11 +66,26 @@ QString dueFromDateTime(const QString &isoDate, const QString &time);
 QString dateFromDue(const QString &due);
 QString timeFromDue(const QString &due);
 QDateTime dueDateTime(const QString &due);
+// The calendar day a stamp names, in the device's own time zone.
+QDate localDay(const QString &stamp);
 QDateTime reminderAt(const QString &due, int minutesBefore);
 bool isCompleted(const QString &status);
 bool isCancelled(const QString &status);
+
+// Whether a task repeats in a way Askare can walk. A rule outside the subset
+// Recurrence reads leaves the task showing the dates the file holds.
+bool isRecurring(const QString &ics);
+Standing standing(const QString &ics);
+// The series as words: "Every week on Monday, 10 times".
+QString recurrenceText(const TodoFields &fields);
+// The resource after that occurrence is marked done, and after that is undone.
+// A revision is invalid when there is nothing to mark or undo.
+Revision completion(const QString &ics);
+Revision reopening(const QString &ics);
+
 bool isCurrent(const QString &status, const QString &due);
-bool isToday(const LocalTask &task);
+bool isCurrent(const LocalTask &task, const QDate &today);
+bool isToday(const LocalTask &task, const QDate &today);
 bool isImportant(const QString &status, int priority);
 QString statusFromPercent(int percent);
 int percentFromStatus(const QString &status, int percent);

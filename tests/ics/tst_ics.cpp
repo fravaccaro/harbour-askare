@@ -1,0 +1,281 @@
+#include <QtTest>
+
+#include "ics.h"
+#include "recurrence.h"
+
+namespace {
+
+QString calendarOf(const QString &todo)
+{
+    return QStringLiteral("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n")
+            + QStringLiteral("PRODID:-//Askare//Askare//EN\r\n")
+            + todo + QStringLiteral("END:VCALENDAR\r\n");
+}
+
+QString dailyTodo(const QString &stamp, const QString &rule)
+{
+    return QStringLiteral("BEGIN:VTODO\r\nUID:plant\r\nSUMMARY:Water the plants\r\n")
+            + QStringLiteral("DTSTAMP:20261201T090000Z\r\n")
+            + QStringLiteral("DTSTART;VALUE=DATE:") + stamp + QStringLiteral("\r\n")
+            + QStringLiteral("DUE;VALUE=DATE:") + stamp + QStringLiteral("\r\n")
+            + QStringLiteral("RRULE:") + rule + QStringLiteral("\r\n")
+            + QStringLiteral("END:VTODO\r\n");
+}
+
+QString dailyTask(const QString &stamp, const QString &rule)
+{
+    return calendarOf(dailyTodo(stamp, rule));
+}
+
+// The lines of a resource, unfolded, so a test can name one exactly.
+QStringList linesOf(const QString &ics)
+{
+    return Ics::unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
+}
+
+int countOf(const QString &ics, const QString &line)
+{
+    int found = 0;
+    for (const QString &candidate : linesOf(ics)) {
+        if (candidate == line)
+            ++found;
+    }
+    return found;
+}
+
+bool holds(const QString &ics, const QString &line)
+{
+    return countOf(ics, line) > 0;
+}
+
+// The row the store would keep for a resource.
+LocalTask storedTask(const QString &ics)
+{
+    const TodoFields fields = Ics::parse(ics);
+    LocalTask task;
+    task.href = QStringLiteral("/cal/plant.ics");
+    task.calendarHref = QStringLiteral("/cal/");
+    task.uid = fields.uid;
+    task.ics = ics;
+    task.summary = fields.summary;
+    task.status = fields.status;
+    task.due = fields.due;
+    return task;
+}
+
+} // namespace
+
+class TestIcs : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void readsARule();
+    void readsTheDatesBesideIt();
+    void marksATaskRecurring();
+    void leavesAnUnreadRuleAlone();
+    void keepsOverridesAsWritten();
+    void takesTheOccurrenceTheSeriesReached();
+    void skipsTheDaysClosed();
+    void advancesTheMaster();
+    void countsDownTheRule();
+    void closesTheLastOccurrence();
+    void takesTheLastOccurrenceBack();
+    void todayFollowsTheOccurrence();
+    void currentFollowsTheOccurrence();
+    void readsADayFromAStamp();
+};
+
+void TestIcs::readsARule()
+{
+    const TodoFields fields = Ics::parse(dailyTask(QStringLiteral("20261210"),
+                                                   QStringLiteral("FREQ=DAILY;COUNT=4")));
+    QCOMPARE(fields.rrule, QStringLiteral("FREQ=DAILY;COUNT=4"));
+    QCOMPARE(fields.start, QStringLiteral("20261210"));
+    QCOMPARE(fields.due, QStringLiteral("20261210"));
+}
+
+void TestIcs::readsTheDatesBesideIt()
+{
+    const QString ics = calendarOf(
+                QStringLiteral("BEGIN:VTODO\r\nUID:plant\r\nSUMMARY:Water\r\n")
+                + QStringLiteral("DTSTART;VALUE=DATE:20261210\r\n")
+                + QStringLiteral("DUE;VALUE=DATE:20261210\r\n")
+                + QStringLiteral("RRULE:FREQ=WEEKLY\r\n")
+                + QStringLiteral("RDATE;VALUE=DATE:20261220\r\n")
+                + QStringLiteral("EXDATE;VALUE=DATE:20261217\r\n")
+                + QStringLiteral("END:VTODO\r\n"));
+
+    const TodoFields fields = Ics::parse(ics);
+    QCOMPARE(Recurrence::dayOf(fields.rdate), QDate(2026, 12, 20));
+    QCOMPARE(Recurrence::dayOf(fields.exdate), QDate(2026, 12, 17));
+}
+
+void TestIcs::marksATaskRecurring()
+{
+    QVERIFY(Ics::isRecurring(dailyTask(QStringLiteral("20261210"),
+                                       QStringLiteral("FREQ=DAILY"))));
+    QVERIFY(!Ics::isRecurring(calendarOf(
+                  QStringLiteral("BEGIN:VTODO\r\nUID:plant\r\nSUMMARY:Water\r\n")
+                  + QStringLiteral("DUE;VALUE=DATE:20261210\r\n")
+                  + QStringLiteral("END:VTODO\r\n"))));
+}
+
+void TestIcs::leavesAnUnreadRuleAlone()
+{
+    // BYWEEKNO is outside what Recurrence walks, so the dates the file holds
+    // are the ones the task shows.
+    const QString ics = dailyTask(QStringLiteral("20261210"),
+                                  QStringLiteral("FREQ=YEARLY;BYWEEKNO=2"));
+    QVERIFY(!Ics::isRecurring(ics));
+    QVERIFY(!Ics::standing(ics).occurrence.valid);
+}
+
+void TestIcs::keepsOverridesAsWritten()
+{
+    const QString closed = Ics::completion(
+                dailyTask(QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"))).ics;
+    const QStringList before = linesOf(closed);
+
+    TodoFields fields = Ics::parse(closed);
+    fields.summary = QStringLiteral("Water the ferns");
+    const QString rewritten = Ics::rewrite(closed, fields);
+    const QStringList after = linesOf(rewritten);
+
+    QVERIFY(holds(rewritten, QStringLiteral("SUMMARY:Water the ferns")));
+    QCOMPARE(countOf(rewritten, QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261210")), 1);
+    // The master gained its rename, the override kept every line it arrived
+    // with: another client's record of that occurrence is not rewritten.
+    QCOMPARE(after.size(), before.size());
+    QCOMPARE(after.last(), QStringLiteral("END:VCALENDAR"));
+}
+
+void TestIcs::takesTheOccurrenceTheSeriesReached()
+{
+    // The master stands at the first day; a completed override closes it, so
+    // the day still open is the one after.
+    const QString ics = calendarOf(
+                dailyTodo(QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"))
+                + QStringLiteral("BEGIN:VTODO\r\nUID:plant\r\n")
+                + QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261210\r\n")
+                + QStringLiteral("DTSTART;VALUE=DATE:20261210\r\n")
+                + QStringLiteral("DUE;VALUE=DATE:20261210\r\n")
+                + QStringLiteral("STATUS:COMPLETED\r\n")
+                + QStringLiteral("END:VTODO\r\n"));
+
+    const Ics::Occurrence open = Ics::standing(ics).occurrence;
+    QVERIFY(open.valid);
+    QCOMPARE(open.due, QStringLiteral("20261211"));
+}
+
+void TestIcs::skipsTheDaysClosed()
+{
+    // The first day is taken out of the series and the second one cancelled, so
+    // the first day still open is the third.
+    const QString ics = calendarOf(
+                dailyTodo(QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"))
+                        .replace(QStringLiteral("RRULE:FREQ=DAILY\r\n"),
+                                 QStringLiteral("RRULE:FREQ=DAILY\r\n"
+                                                "EXDATE;VALUE=DATE:20261210\r\n"))
+                + QStringLiteral("BEGIN:VTODO\r\nUID:plant\r\n")
+                + QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261211\r\n")
+                + QStringLiteral("DTSTART;VALUE=DATE:20261211\r\n")
+                + QStringLiteral("DUE;VALUE=DATE:20261211\r\n")
+                + QStringLiteral("STATUS:CANCELLED\r\n")
+                + QStringLiteral("END:VTODO\r\n"));
+
+    const Ics::Occurrence open = Ics::standing(ics).occurrence;
+    QVERIFY(open.valid);
+    QCOMPARE(open.due, QStringLiteral("20261212"));
+}
+
+void TestIcs::advancesTheMaster()
+{
+    const Ics::Revision done = Ics::completion(
+                dailyTask(QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY")));
+
+    QVERIFY(done.valid);
+    QVERIFY(holds(done.ics, QStringLiteral("DTSTART;VALUE=DATE:20261211")));
+    QVERIFY(holds(done.ics, QStringLiteral("DUE;VALUE=DATE:20261211")));
+    QVERIFY(holds(done.ics, QStringLiteral("RRULE:FREQ=DAILY")));
+    // The day just done is kept as an override of its own.
+    QVERIFY(holds(done.ics, QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261210")));
+    QVERIFY(holds(done.ics, QStringLiteral("STATUS:COMPLETED")));
+    QVERIFY(holds(done.ics, QStringLiteral("PERCENT-COMPLETE:100")));
+    // The series carries on open at the day it moved to.
+    QCOMPARE(done.fields.status, QStringLiteral("NEEDS-ACTION"));
+    QCOMPARE(Ics::standing(done.ics).occurrence.due, QStringLiteral("20261211"));
+}
+
+void TestIcs::countsDownTheRule()
+{
+    const Ics::Revision done = Ics::completion(
+                dailyTask(QStringLiteral("20261210"),
+                          QStringLiteral("FREQ=DAILY;COUNT=3")));
+    QVERIFY(done.valid);
+    QVERIFY(holds(done.ics, QStringLiteral("RRULE:FREQ=DAILY;COUNT=2")));
+}
+
+void TestIcs::closesTheLastOccurrence()
+{
+    const Ics::Revision done = Ics::completion(
+                dailyTask(QStringLiteral("20261210"),
+                          QStringLiteral("FREQ=DAILY;COUNT=1")));
+
+    QVERIFY(done.valid);
+    QCOMPARE(done.fields.status, QStringLiteral("COMPLETED"));
+    QVERIFY(holds(done.ics, QStringLiteral("STATUS:COMPLETED")));
+    QVERIFY(holds(done.ics, QStringLiteral("RRULE:FREQ=DAILY;COUNT=1")));
+    QVERIFY(!Ics::standing(done.ics).occurrence.valid);
+    QVERIFY(!Ics::isRecurring(QString()));
+}
+
+void TestIcs::takesTheLastOccurrenceBack()
+{
+    const Ics::Revision done = Ics::completion(
+                dailyTask(QStringLiteral("20261210"),
+                          QStringLiteral("FREQ=DAILY;COUNT=1")));
+    const Ics::Revision back = Ics::reopening(done.ics);
+
+    QVERIFY(back.valid);
+    QCOMPARE(back.fields.status, QStringLiteral("NEEDS-ACTION"));
+    QCOMPARE(back.fields.due, QStringLiteral("20261210"));
+    QVERIFY(!holds(back.ics, QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261210")));
+    QCOMPARE(Ics::standing(back.ics).occurrence.due, QStringLiteral("20261210"));
+}
+
+void TestIcs::todayFollowsTheOccurrence()
+{
+    const QString ics = Ics::completion(
+                dailyTask(QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"))).ics;
+    const LocalTask task = storedTask(ics);
+
+    QVERIFY(Ics::isToday(task, QDate(2026, 12, 11)));
+    QVERIFY(!Ics::isToday(task, QDate(2026, 12, 12)));
+    // The day just completed is closed, so it is no longer today's work.
+    QVERIFY(!Ics::isToday(task, QDate(2026, 12, 10)));
+}
+
+void TestIcs::currentFollowsTheOccurrence()
+{
+    const LocalTask task = storedTask(
+                dailyTask(QStringLiteral("20261220"), QStringLiteral("FREQ=DAILY")));
+
+    QVERIFY(!Ics::isCurrent(task, QDate(2026, 12, 10)));
+    QVERIFY(!Ics::isToday(task, QDate(2026, 12, 10)));
+    QVERIFY(Ics::isCurrent(task, QDate(2026, 12, 20)));
+    QVERIFY(Ics::isToday(task, QDate(2026, 12, 20)));
+    // Later occurrences are still ahead, so the task stays out of Today.
+    QVERIFY(!Ics::isToday(task, QDate(2026, 12, 21)));
+}
+
+void TestIcs::readsADayFromAStamp()
+{
+    QCOMPARE(Recurrence::dayOf(QStringLiteral("20261210")), QDate(2026, 12, 10));
+    QCOMPARE(Ics::localDay(QStringLiteral("20261210")), QDate(2026, 12, 10));
+    QVERIFY(!Recurrence::dayOf(QString()).isValid());
+}
+
+QTEST_APPLESS_MAIN(TestIcs)
+
+#include "tst_ics.moc"

@@ -18,6 +18,8 @@ Page {
     property int priority: 0
     property int percent: 0
     property int reminder: -1
+    property bool recurring: false
+    property string recurrence
     property string status: "NEEDS-ACTION"
     property string location
     property string url
@@ -219,6 +221,7 @@ Page {
 
             SectionHeader {
                 visible: page.startDate !== "" || page.dueDate !== "" || page.reminder >= 0
+                         || page.recurrence !== ""
                 text: qsTr("Schedule")
             }
 
@@ -234,6 +237,13 @@ Page {
                 visible: page.dueDate !== ""
                 text: page.moment(page.dueDate, page.dueTime)
                 icon.source: "image://theme/icon-m-date"
+            }
+
+            IconMenuItem {
+                description: qsTr("Repeats")
+                visible: page.recurrence !== ""
+                text: page.recurrence
+                icon.source: "image://theme/icon-m-refresh"
             }
 
             IconMenuItem {

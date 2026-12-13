@@ -404,9 +404,10 @@ int Store::currentCount() const
         return 0;
 
     int count = 0;
+    const QDate today = QDate::currentDate();
     const QVector<LocalTask> items = tasks();
     for (const LocalTask &task : items) {
-        if (Ics::isCurrent(task.status, task.due))
+        if (Ics::isCurrent(task, today))
             ++count;
     }
     return count;
@@ -418,9 +419,10 @@ int Store::todayCount() const
         return 0;
 
     int count = 0;
+    const QDate today = QDate::currentDate();
     const QVector<LocalTask> items = tasks();
     for (const LocalTask &task : items) {
-        if (Ics::isToday(task))
+        if (Ics::isToday(task, today))
             ++count;
     }
     return count;

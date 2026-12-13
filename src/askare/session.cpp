@@ -1,8 +1,12 @@
 #include "session.h"
 
+#include <QDateTime>
+#include <QTime>
+
 #include "calendarmodel.h"
 #include "ics.h"
 #include "markdown.h"
+#include "recurrence.h"
 #include "sharedtext.h"
 #include "smartlistmodel.h"
 #include "taskmodel.h"
@@ -52,6 +56,14 @@ QString momentText(const QString &due)
 
     const QString time = Ics::timeFromDue(due);
     return time.isEmpty() ? date : date + QLatin1Char(' ') + time;
+}
+
+// A rule as the two sides hold it: the same schedule written another way, with
+// INTERVAL=1 spelled out or the parts in another order, is no difference at all.
+QString ruleText(const QString &value)
+{
+    const Recurrence::Rule rule = Recurrence::parse(value);
+    return Recurrence::isValid(rule) ? Recurrence::serialise(rule) : value;
 }
 
 void ensureIdentity(LocalTask *task, const QString &calendarHref)
@@ -111,6 +123,8 @@ Session::Session(Config *config, Store *store, CalendarModel *calendars,
 {
     m_syncTimer.setSingleShot(false);
     connect(&m_syncTimer, &QTimer::timeout, this, &Session::sync);
+    m_dayTimer.setSingleShot(true);
+    connect(&m_dayTimer, &QTimer::timeout, this, &Session::onDayTurned);
     connect(&m_login, &LoginFlow::loginUrlReady, this, &Session::onLoginUrl);
     connect(&m_login, &LoginFlow::finished, this, &Session::onLoggedIn);
     connect(&m_login, &LoginFlow::failed, this, &Session::onLoginFailed);
@@ -149,6 +163,7 @@ Session::Session(Config *config, Store *store, CalendarModel *calendars,
     if (m_config->isReady() && m_config->isConfigured())
         applyCredentials();
     applySyncTimer();
+    applyDayTimer();
     syncIfStartupWanted();
 }
 
@@ -257,6 +272,22 @@ void Session::applySyncTimer()
 
     m_syncTimer.setInterval(minutes * 60 * 1000);
     m_syncTimer.start();
+}
+
+// Today is a date rather than a sync, so the views turn over by themselves at
+// midnight: an app left open shows the new day without waiting for a run. The
+// timer is armed again each time, since a day is not always 24 hours long.
+void Session::applyDayTimer()
+{
+    const QDateTime now = QDateTime::currentDateTime();
+    const QDateTime midnight(now.date().addDays(1), QTime(0, 0));
+    m_dayTimer.start(now.msecsTo(midnight) + 1000);
+}
+
+void Session::onDayTurned()
+{
+    reloadModels();
+    applyDayTimer();
 }
 
 void Session::syncIfStartupWanted()
@@ -654,6 +685,8 @@ QVariantList Session::differencesBetween(const TodoFields &mine,
                      momentText(mine.start), momentText(theirs.start));
     appendDifference(&rows, QStringLiteral("due"), tr("Due"),
                      momentText(mine.due), momentText(theirs.due));
+    appendDifference(&rows, QStringLiteral("rrule"), tr("Repeats"),
+                     ruleText(mine.rrule), ruleText(theirs.rrule));
     appendDifference(&rows, QStringLiteral("reminder"), tr("Reminder"),
                      mine.reminder, theirs.reminder);
     appendDifference(&rows, QStringLiteral("tags"), tr("Tags"),
@@ -849,22 +882,69 @@ LocalTask Session::editedTask(const QVariantMap &input) const
     fields.status = status;
     fields.completed = Ics::isCompleted(status) ? Ics::nowStamp() : QString();
 
-    task.ics = task.ics.isEmpty() ? Ics::create(fields) : Ics::rewrite(task.ics, fields);
-    task.summary = fields.summary;
-    task.description = fields.description;
-    task.location = fields.location;
-    task.url = fields.url;
-    task.tags = fields.tags;
-    task.due = fields.due;
-    task.parentUid = fields.parentUid;
-    task.priority = fields.priority;
-    task.percent = percent;
-    task.reminder = fields.reminder;
-    task.status = fields.status;
-    task.completed = fields.completed;
-    task.dirty = true;
-    task.deleted = false;
-    return task;
+    const Ics::Revision series = revisedSeries(task, fields);
+    if (series.valid)
+        return carried(task, series.ics, series.fields);
+
+    return carried(task,
+                   task.ics.isEmpty() ? Ics::create(fields)
+                                      : Ics::rewrite(task.ics, fields),
+                   fields);
+}
+
+LocalTask Session::carried(const LocalTask &task, const QString &ics,
+                           const TodoFields &fields) const
+{
+    LocalTask out = task;
+    out.ics = ics;
+    out.summary = fields.summary;
+    out.description = fields.description;
+    out.location = fields.location;
+    out.url = fields.url;
+    out.tags = fields.tags;
+    out.due = fields.due;
+    out.parentUid = fields.parentUid;
+    out.priority = fields.priority;
+    out.percent = fields.percent;
+    out.reminder = fields.reminder;
+    out.status = fields.status;
+    out.completed = fields.completed;
+    out.dirty = true;
+    out.deleted = false;
+    return out;
+}
+
+// One series, one file: marking an occurrence done writes an override for it
+// and moves the master on, and taking that back removes the override again.
+// Any other edit is the master's, as it is for a task that does not repeat.
+Ics::Revision Session::revisedSeries(const LocalTask &task,
+                                     const TodoFields &fields) const
+{
+    if (!Ics::isRecurring(task.ics))
+        return Ics::Revision();
+
+    const TodoFields stored = Ics::parse(task.ics);
+    const bool closed = Ics::isCompleted(stored.status)
+            || Ics::isCancelled(stored.status);
+    if (Ics::isCompleted(fields.status) && !closed)
+        return Ics::completion(fieldsOnMaster(task.ics, fields));
+
+    const bool open = !Ics::isCompleted(fields.status)
+            && !Ics::isCancelled(fields.status);
+    if (open && closed)
+        return Ics::reopening(task.ics);
+
+    return Ics::Revision();
+}
+
+QString Session::fieldsOnMaster(const QString &ics, const TodoFields &fields) const
+{
+    const TodoFields stored = Ics::parse(ics);
+    TodoFields master = fields;
+    master.status = stored.status;
+    master.percent = stored.percent;
+    master.completed = stored.completed;
+    return Ics::rewrite(ics, master);
 }
 
 void Session::pushDirty()
@@ -1001,8 +1081,11 @@ QVariantMap Session::taskFields(const QString &href) const
     if (task.href.isEmpty())
         return QVariantMap();
 
-    // The start date is only kept in the ICS, so it is read from there.
-    const TodoFields parsed = Ics::parse(task.ics);
+    // The start date is only kept in the ICS, and a repeating task is shown at
+    // the occurrence the series has reached, so both are read from there.
+    const Ics::Standing now = Ics::standing(task.ics);
+    const QString start = now.occurrence.valid ? now.occurrence.start : now.fields.start;
+    const QString due = now.occurrence.valid ? now.occurrence.due : task.due;
 
     QVariantMap fields;
     fields.insert(QStringLiteral("href"), task.href);
@@ -1015,14 +1098,16 @@ QVariantMap Session::taskFields(const QString &href) const
     fields.insert(QStringLiteral("url"), task.url);
     fields.insert(QStringLiteral("tags"), toVariantList(task.tags));
     fields.insert(QStringLiteral("status"), task.status);
-    fields.insert(QStringLiteral("startDate"), Ics::dateFromDue(parsed.start));
-    fields.insert(QStringLiteral("startTime"), Ics::timeFromDue(parsed.start));
-    fields.insert(QStringLiteral("dueDate"), Ics::dateFromDue(task.due));
-    fields.insert(QStringLiteral("dueTime"), Ics::timeFromDue(task.due));
+    fields.insert(QStringLiteral("startDate"), Ics::dateFromDue(start));
+    fields.insert(QStringLiteral("startTime"), Ics::timeFromDue(start));
+    fields.insert(QStringLiteral("dueDate"), Ics::dateFromDue(due));
+    fields.insert(QStringLiteral("dueTime"), Ics::timeFromDue(due));
     fields.insert(QStringLiteral("priority"), task.priority);
     fields.insert(QStringLiteral("percent"),
-                  Ics::percentFromStatus(task.status, parsed.percent));
+                  Ics::percentFromStatus(task.status, now.fields.percent));
     fields.insert(QStringLiteral("reminder"), task.reminder);
+    fields.insert(QStringLiteral("recurring"), now.repeating);
+    fields.insert(QStringLiteral("recurrence"), Ics::recurrenceText(now.fields));
     return fields;
 }
 

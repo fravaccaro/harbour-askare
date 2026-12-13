@@ -19,6 +19,8 @@ Above the task lists of the server sit views that read across all of them:
 * **Important** - tasks with high priority
 * **Completed** - everything no longer open: finished tasks, and cancelled ones in a section of their own
 
+A repeating task counts at the occurrence it has reached rather than at the date the series began, so it appears in Current and Today on the day that occurrence falls due; see [Viewing and editing](editing).
+
 ## Smart lists
 
 A search worth returning to can be kept by name. Once there is something to keep - words in the field, a filter, or both - **Save as smart list** in the search page's pulley menu asks for a name, offering the words searched for as one, and files the search under it. What is saved is the whole search: the words and the filters that were on, together.

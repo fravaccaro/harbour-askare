@@ -31,6 +31,12 @@ The editor takes:
 
 A task may not start after it is due; the editor says so and refuses to save until one of the two dates moves. A date must carry a time of day, so the editor refuses to save a date left without one, as a task first made all-day on the Nextcloud side arrives. **Clear start date** and **Clear due date** remove a date again, and clearing the due date clears the reminder with it.
 
+## Repeating tasks
+
+A task that repeats says so on its page, under **Repeats**, with the rule read back as words: *Every 2 weeks on Monday, 10 times*. Askare reads the repetition and works with it, but does not yet write a new one - the rule is made in the Nextcloud web interface or in whatever else wrote the task.
+
+Marking a repeating task done finishes the occurrence it stands at and moves the task on to the next: the dates step forward, and the occurrence just done is kept in the file as one of its own, so it is still there in Nextcloud. Tapping the switch on the task again puts that last occurrence back. The task list shows the occurrence the series has reached, so the row carries the date it is next due rather than the day the series began. Once the last occurrence of a series is done - its **until** day has passed or its **count** is used up - the task closes like any finished one.
+
 ## Sharing into Askare
 
 Text and links from other apps become tasks. Select a passage, or use the share button on a page in the browser, and pick **Askare**, listed as **New task**. The editor opens on a new task in the list you were last looking at, with what arrived already filled in: a link goes into **URL** under the name the sender was showing it under, and shared text becomes the **Name**, with the whole passage in the **Notes** when it runs past a single line.

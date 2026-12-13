@@ -89,6 +89,13 @@ struct TodoFields
     QString completed;
     QString start;
     QString due;
+    // A repeating task: the rule that names the next occurrences, and the
+    // dated ones the file adds or takes away.
+    QString rrule;
+    QString rdate;
+    QString exdate;
+    // Set on the component that overrides one occurrence of a series.
+    QString recurrenceId;
     QString parentUid;
     int priority;
     int percent;

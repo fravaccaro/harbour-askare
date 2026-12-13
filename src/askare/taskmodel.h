@@ -8,6 +8,7 @@
 #include <QVariantMap>
 #include <QVector>
 
+#include "ics.h"
 #include "types.h"
 
 class Store;
@@ -44,6 +45,8 @@ public:
         CompletedRole,
         DoneRole,
         GroupRole,
+        RecurringRole,
+        RecurrenceRole,
         ChildCountRole,
         ChildDoneCountRole
     };
@@ -117,6 +120,20 @@ private:
     // Children and completed children of one uid.
     typedef QPair<int, int> ChildTally;
 
+    // How a row repeats, worked out once per reload: the rule as words, and
+    // the occurrence the series has reached.
+    struct RecurrenceRow
+    {
+        bool repeating;
+        QString text;
+        Ics::Occurrence occurrence;
+
+        RecurrenceRow()
+            : repeating(false)
+        {
+        }
+    };
+
     void apply(const QString &filter, const QString &href, const QString &name);
     void forgetSmartList();
     bool isMixedView() const;
@@ -126,6 +143,8 @@ private:
     QVector<LocalTask> smartFiltered() const;
     // The rows the current view holds, before the model takes them on.
     QVector<LocalTask> computeItems() const;
+    // The row's recurrence, read from its file the first time a delegate asks.
+    RecurrenceRow recurrenceOf(const LocalTask &task) const;
     // Brings m_items to \a next in place, by insert, move and remove, so a
     // delegate - and the remorse a row being deleted keeps inside it - is not
     // destroyed by a reset on every reload.
@@ -152,6 +171,7 @@ private:
     QVector<LocalTask> m_items;
     QHash<QString, ChildTally> m_tallies;
     QHash<QString, QString> m_colors;
+    mutable QHash<QString, RecurrenceRow> m_recurrences;
 };
 
 #endif
