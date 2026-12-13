@@ -140,6 +140,7 @@ ListItem {
             id: dueRow
 
             readonly property real markWidth: (recurrenceSlot.visible ? recurrenceSlot.width + spacing : 0) + (reminderSlot.visible ? reminderSlot.width + spacing : 0)
+
             width: parent.width
             visible: root.dueLine() !== "" || root.recurring || root.hasReminder
             spacing: Theme.paddingSmall

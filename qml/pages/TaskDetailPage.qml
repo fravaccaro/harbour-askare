@@ -24,7 +24,8 @@ Page {
     property bool seriesClosed: false
     property bool seriesOpen: false
     property string recurrence
-    property var repeat: ({})
+    property var repeat: ({
+    })
     property string status: "NEEDS-ACTION"
     property string location
     property string url
@@ -244,8 +245,7 @@ Page {
             }
 
             SectionHeader {
-                visible: page.startDate !== "" || page.dueDate !== "" || page.reminder >= 0
-                         || page.hasRecurrence
+                visible: page.startDate !== "" || page.dueDate !== "" || page.reminder >= 0 || page.hasRecurrence
                 text: qsTr("Schedule")
             }
 

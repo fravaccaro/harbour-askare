@@ -169,7 +169,6 @@ Dialog {
             out.count = dialog.count;
         else if (dialog.endMode === "until")
             out.until = dialog.until;
-
         return out;
     }
 
@@ -180,9 +179,9 @@ Dialog {
     }
 
     function anchorLabel() {
-        if (dialog.frequency === "MONTHLY") {
+        if (dialog.frequency === "MONTHLY")
             return qsTr("On day %1 of the month").arg(dialog.byMonthDay[0] || dialog.anchorDay());
-        }
+
         if (dialog.frequency === "YEARLY") {
             var month = dialog.byMonth[0] || dialog.anchorMonth();
             var day = dialog.byMonthDay[0] || dialog.anchorDay();
@@ -243,19 +242,24 @@ Dialog {
     function valid() {
         if (dialog.frequency === "")
             return true;
+
         if (dialog.interval < 1)
             return false;
+
         if (dialog.frequency === "WEEKLY" && dialog.byDay.length === 0)
             return false;
+
         if (dialog.endMode === "count" && dialog.count < 1)
             return false;
+
         if (dialog.endMode === "until") {
             if (dialog.until === "")
                 return false;
+
             if (dialog.anchorDate !== "" && dialog.until < dialog.anchorDate)
                 return false;
-        }
 
+        }
         return true;
     }
 
@@ -298,6 +302,7 @@ Dialog {
                 width: parent.width
                 label: qsTr("Frequency")
                 icon.source: "image://theme/icon-m-refresh"
+
                 menu: ContextMenu {
                     Repeater {
                         model: dialog.frequencies
@@ -327,10 +332,6 @@ Dialog {
                     text: dialog.interval > 0 ? dialog.interval : ""
                     label: qsTr("Repeat every")
                     inputMethodHints: Qt.ImhDigitsOnly
-                    validator: IntValidator {
-                        bottom: 1
-                        top: 999
-                    }
                     EnterKey.iconSource: "image://theme/icon-m-enter-close"
                     EnterKey.onClicked: focus = false
                     onTextChanged: {
@@ -338,6 +339,12 @@ Dialog {
                         dialog.interval = isNaN(value) ? 0 : value;
                         dialog.updateSummary();
                     }
+
+                    validator: IntValidator {
+                        bottom: 1
+                        top: 999
+                    }
+
                 }
 
                 Label {
@@ -389,6 +396,7 @@ Dialog {
                 visible: dialog.frequency !== ""
                 label: qsTr("Ends")
                 icon.source: "image://theme/icon-m-timer"
+
                 menu: ContextMenu {
                     Repeater {
                         model: dialog.endModes
@@ -440,10 +448,6 @@ Dialog {
                 label: qsTr("Occurrences")
                 placeholderText: qsTr("Occurrences")
                 inputMethodHints: Qt.ImhDigitsOnly
-                validator: IntValidator {
-                    bottom: 1
-                    top: 999
-                }
                 EnterKey.iconSource: "image://theme/icon-m-enter-close"
                 EnterKey.onClicked: focus = false
                 onTextChanged: {
@@ -451,6 +455,12 @@ Dialog {
                     dialog.count = isNaN(value) ? 0 : value;
                     dialog.updateSummary();
                 }
+
+                validator: IntValidator {
+                    bottom: 1
+                    top: 999
+                }
+
             }
 
             Label {

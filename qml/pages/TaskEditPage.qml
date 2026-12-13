@@ -24,7 +24,8 @@ Dialog {
     property bool seriesClosed: false
     property bool seriesOpen: false
     property string recurrence
-    property var repeat: ({})
+    property var repeat: ({
+    })
     property string repeatValue: qsTr("Never")
     property string location
     property string url
@@ -119,7 +120,8 @@ Dialog {
         page.dueTime = "";
         page.reminder = -1;
         if (page.startDate === "")
-            page.repeat = {};
+            page.repeat = {
+        };
 
         page.refreshRepeatValue();
     }
@@ -128,7 +130,8 @@ Dialog {
         page.startDate = "";
         page.startTime = "";
         if (page.dueDate === "")
-            page.repeat = {};
+            page.repeat = {
+        };
 
         page.refreshRepeatValue();
     }
@@ -150,8 +153,7 @@ Dialog {
             page.repeat = dialog.result();
             // A new task with no dates gets a start when it is given a rule,
             // so the repeat has a day to stand on.
-            if (page.href === "" && page.startDate === "" && page.dueDate === ""
-                    && page.repeat.freq !== undefined && page.repeat.freq !== "") {
+            if (page.href === "" && page.startDate === "" && page.dueDate === "" && page.repeat.freq !== undefined && page.repeat.freq !== "") {
                 page.startDate = startDate;
                 page.startTime = startTime;
             }
@@ -536,6 +538,13 @@ Dialog {
 
             }
 
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: page.dueDate !== ""
+                text: qsTr("Clear due date")
+                onClicked: page.clearDue()
+            }
+
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
@@ -554,13 +563,6 @@ Dialog {
                 color: Theme.errorColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 text: qsTr("Please set a time for the start and due dates.")
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: page.dueDate !== ""
-                text: qsTr("Clear due date")
-                onClicked: page.clearDue()
             }
 
             ValueButton {

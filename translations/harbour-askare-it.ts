@@ -110,7 +110,7 @@
     <name>CompleteSeriesDialog</name>
     <message>
         <source>Complete all</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Completa tutte</translation>
     </message>
     <message>
         <source>Complete all occurrences?</source>

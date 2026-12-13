@@ -92,9 +92,9 @@ Page {
 
             MenuItem {
                 text: qsTr("Add smart list")
-                onClicked:         pageStack.push(Qt.resolvedUrl("SearchPage.qml"), {
-            "filtersOpen": true
-        });
+                onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml"), {
+                    "filtersOpen": true
+                })
             }
 
         }
