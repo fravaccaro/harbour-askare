@@ -36,6 +36,11 @@ public:
     void fetchTodos(const QString &calendarHref);
     void upload(const QString &href, const QString &ics, const QString &etag);
     void remove(const QString &href, const QString &etag);
+    // Whatever was asked for is no longer wanted: the request is dropped rather
+    // than reported, and the operation forgotten with it, so that an answer
+    // about an account that has left cannot arrive, nor be taken for the next
+    // request's.
+    void abandon();
 
 signals:
     void principalReady(const QString &href);

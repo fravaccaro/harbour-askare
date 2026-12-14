@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A medium field icon on the 112 canvas for sorting: an up/down arrow beside
+     stepped horizontal bars. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <path d="M32 24 V88 M22 36 L32 24 L42 36 M22 76 L32 88 L42 76"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 34 H70 M54 56 H82 M54 78 H92"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+</svg>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A medium field icon on the 112 canvas for a website link: two interlocking
+     pill links at 45 degrees, one at full weight and one at 60% opacity. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <path d="M48 64 L40 72 A15 15 0 0 1 19 51 L35 35 A15 15 0 0 1 56 35"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M64 48 L72 40 A15 15 0 0 1 93 61 L77 77 A15 15 0 0 1 56 77"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M45 67 L67 45"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Start time: a wireframe clock face with its sweep arc beginning at 12
+     o'clock and opening clockwise toward the hand. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <circle cx="56" cy="56" r="34" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <path d="M56 34 A22 22 0 0 1 78 56"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M56 34 V56 L72 56 M66 50 L72 56 L66 62"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

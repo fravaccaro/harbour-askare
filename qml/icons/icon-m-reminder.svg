@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A medium field icon on the 112 canvas for reminders: a wireframe bell with
+     a top loop, a clapper below, and ringing arcs beside the dome. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <path d="M56 18 V24 M48 80 A8 8 0 0 0 64 80 M24 44 A36 36 0 0 1 32 28 M88 44 A36 36 0 0 0 80 28"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M36 46 A20 20 0 0 1 76 46 V66 L84 76 H28 L36 66 Z"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+</svg>

@@ -39,4 +39,11 @@ QtObject {
         return qsTr("%n minute(s) before", "", minutes);
     }
 
+    function iconFor(minutes) {
+        if (minutes < 0)
+            return Qt.resolvedUrl("../icons/icon-m-reminder-off.svg");
+
+        return Qt.resolvedUrl("../icons/icon-m-reminder.svg");
+    }
+
 }

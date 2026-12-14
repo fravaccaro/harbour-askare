@@ -46,18 +46,18 @@ Row {
         return qsTr("No priority");
     }
 
-    // A theme icon per band, so the row shows the level, not just a word.
+    // A wireframe icon per band, so the row shows the level, not just a word.
     function iconFor(value) {
         if (value >= 1 && value <= 4)
-            return "image://theme/icon-m-page-up";
+            return Qt.resolvedUrl("../icons/icon-m-priority-high.svg");
 
         if (value === 5)
-            return "image://theme/icon-m-forward";
+            return Qt.resolvedUrl("../icons/icon-m-priority-medium.svg");
 
         if (value >= 6 && value <= 9)
-            return "image://theme/icon-m-page-down";
+            return Qt.resolvedUrl("../icons/icon-m-priority-low.svg");
 
-        return "";
+        return Qt.resolvedUrl("../icons/icon-m-priority.svg");
     }
 
     spacing: Theme.paddingSmall

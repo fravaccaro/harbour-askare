@@ -46,6 +46,8 @@ Config::Config(QObject *parent)
     , m_syncAfterPush(true)
     , m_showCompleted(true)
     , m_showCancelled(false)
+    , m_sortKey(QStringLiteral("due"))
+    , m_sortOrder(QStringLiteral("asc"))
     , m_ready(false)
 {
     m_serverUrl = m_settings.value(QStringLiteral("server/url")).toString();
@@ -56,6 +58,11 @@ Config::Config(QObject *parent)
     m_syncAfterPush = m_settings.value(QStringLiteral("sync/afterPush"), true).toBool();
     m_showCompleted = m_settings.value(QStringLiteral("lists/showCompleted"), true).toBool();
     m_showCancelled = m_settings.value(QStringLiteral("lists/showCancelled"), false).toBool();
+    const QString sortKey = m_settings.value(QStringLiteral("lists/sortKey")).toString();
+    m_sortKey = (sortKey == QLatin1String("start") || sortKey == QLatin1String("priority")
+                 || sortKey == QLatin1String("name")) ? sortKey : QStringLiteral("due");
+    m_sortOrder = m_settings.value(QStringLiteral("lists/sortOrder")).toString()
+            == QLatin1String("desc") ? QStringLiteral("desc") : QStringLiteral("asc");
     loadSmartLists();
     connect(&m_secrets, &SecretsStore::loaded, this, &Config::applyStoredPassword);
     connect(&m_secrets, &SecretsStore::failed, this, [this](const QString &error) {
@@ -198,6 +205,30 @@ void Config::setShowCancelled(bool show)
     m_showCancelled = show;
     store(QStringLiteral("lists/showCancelled"), m_showCancelled);
     emit showCancelledChanged();
+}
+
+void Config::setSortKey(const QString &key)
+{
+    const QString next = (key == QLatin1String("start") || key == QLatin1String("priority")
+                          || key == QLatin1String("name")) ? key : QStringLiteral("due");
+    if (next == m_sortKey)
+        return;
+
+    m_sortKey = next;
+    store(QStringLiteral("lists/sortKey"), m_sortKey);
+    emit sortKeyChanged();
+}
+
+void Config::setSortOrder(const QString &order)
+{
+    const QString next = order == QLatin1String("desc") ? QStringLiteral("desc")
+                                                       : QStringLiteral("asc");
+    if (next == m_sortOrder)
+        return;
+
+    m_sortOrder = next;
+    store(QStringLiteral("lists/sortOrder"), m_sortOrder);
+    emit sortOrderChanged();
 }
 
 void Config::loadSmartLists()

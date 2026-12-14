@@ -20,6 +20,7 @@ TaskRow {
     summary: model.summary
     dueDate: model.dueDate
     dueTime: model.dueTime
+    parentSummary: (Tasks.searching || Tasks.filter === "smart") ? model.parentSummary : ""
     recurring: model.recurring
     seriesOpen: model.seriesOpen
     hasReminder: model.reminder >= 0

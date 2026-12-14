@@ -3,6 +3,7 @@
 
 #include <QString>
 #include <QStringList>
+#include <QVariantList>
 
 struct CalendarInfo
 {
@@ -59,20 +60,25 @@ struct LocalTask
     // UID of the parent task, empty when the task stands on its own.
     QString parentUid;
     int priority;
-    int percent;
     // Minutes before the due time, or -1 when the task has no reminder.
     int reminder;
     // Reminder stamp already notified, so a reminder fires only once.
     QString remindedFor;
     bool dirty;
     bool deleted;
+    // A create was offered and the server has not answered it. A create names
+    // a resource the server may already hold, and it is the answer - not the
+    // request - that says so, so a row whose answer never came home may be on
+    // the server all the same. Empty of meaning for a task the server has
+    // answered for.
+    bool offered;
 
     LocalTask()
         : priority(0)
-        , percent(0)
         , reminder(-1)
         , dirty(false)
         , deleted(false)
+        , offered(false)
     {
     }
 };
@@ -108,5 +114,15 @@ struct TodoFields
     {
     }
 };
+
+// A list of strings as QML reads it: a QStringList carried through a plain
+// object boxes as one element, where a QVariantList arrives as an array.
+inline QVariantList toVariantList(const QStringList &values)
+{
+    QVariantList out;
+    for (const QString &value : values)
+        out.append(value);
+    return out;
+}
 
 #endif

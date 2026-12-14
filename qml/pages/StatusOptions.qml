@@ -40,21 +40,21 @@ QtObject {
         return qsTr("No status");
     }
 
-    // A theme icon that stands for each state, so a row reads at a glance.
+    // A wireframe icon that stands for each state, so a row reads at a glance.
     function iconFor(status) {
         if (status === "IN-PROCESS")
-            return "image://theme/icon-m-refresh";
+            return Qt.resolvedUrl("../icons/icon-m-status-in-process.svg");
 
         if (status === "COMPLETED")
-            return "image://theme/icon-m-accept";
+            return Qt.resolvedUrl("../icons/icon-m-status-completed.svg");
 
         if (status === "CANCELLED")
-            return "image://theme/icon-m-cancel";
+            return Qt.resolvedUrl("../icons/icon-m-status-cancelled.svg");
 
         if (status === "NEEDS-ACTION")
-            return "image://theme/icon-m-diagnostic";
+            return Qt.resolvedUrl("../icons/icon-m-status-needs-action.svg");
 
-        return "image://theme/icon-m-question";
+        return Qt.resolvedUrl("../icons/icon-m-status-none.svg");
     }
 
 }

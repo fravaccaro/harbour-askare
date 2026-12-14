@@ -71,7 +71,7 @@ Column {
         width: parent.width
         topPadding: Theme.paddingMedium
         description: qsTr("Tags")
-        icon.source: Qt.resolvedUrl("../icons/icon-m-tag.svg")
+        icon.source: Qt.resolvedUrl("../icons/icon-m-tags.svg")
         icon.color: Theme.primaryColor
 
         Flow {

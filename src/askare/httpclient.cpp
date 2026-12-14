@@ -97,12 +97,27 @@ void HttpClient::send(const QByteArray &method, const QUrl &url,
         buffer->setParent(reply);
     }
     reply->setProperty("requestUrl", url);
+    m_replies.append(reply);
     connect(reply, &QNetworkReply::finished, this, &HttpClient::onFinished);
     watchForStall(reply);
     if (m_ignoreSsl) {
         connect(reply, &QNetworkReply::sslErrors, this, [reply](const QList<QSslError> &) {
             reply->ignoreSslErrors();
         });
+    }
+}
+
+void HttpClient::abandon()
+{
+    const QVector<QNetworkReply *> replies = m_replies;
+    m_replies.clear();
+    for (int i = 0; i < replies.size(); ++i) {
+        QNetworkReply *reply = replies.at(i);
+        // Cut first: aborting makes the reply finish, and this is the one
+        // answer nobody is waiting for.
+        disconnect(reply, nullptr, this, nullptr);
+        reply->abort();
+        reply->deleteLater();
     }
 }
 
@@ -130,6 +145,7 @@ void HttpClient::onFinished()
     if (!reply)
         return;
 
+    m_replies.removeAll(reply);
     reply->deleteLater();
     const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     if (reply->error() != QNetworkReply::NoError && status == 0) {

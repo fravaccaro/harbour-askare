@@ -26,7 +26,20 @@ SilicaFlickable {
     readonly property var dateModes: ["on", "before", "after"]
     readonly property var completionModes: ["atLeast", "atMost"]
     readonly property var reminderModes: ["any", "yes", "no"]
+    readonly property var reminderLabels: [qsTr("Any"), qsTr("Yes"), qsTr("No")]
+    readonly property var reminderIcons: [Qt.resolvedUrl("../icons/icon-m-reminder.svg"), Qt.resolvedUrl("../icons/icon-m-reminder.svg"), Qt.resolvedUrl("../icons/icon-m-reminder-off.svg")]
     readonly property var recurrenceModes: ["", "yes", "no"]
+    readonly property var recurrenceLabels: [qsTr("Any"), qsTr("Yes"), qsTr("No")]
+    readonly property var recurrenceIcons: [Qt.resolvedUrl("../icons/icon-m-repeat.svg"), Qt.resolvedUrl("../icons/icon-m-repeat.svg"), Qt.resolvedUrl("../icons/icon-m-repeat-off.svg")]
+    readonly property var sortModes: ["", "due", "start", "priority", "name"]
+    readonly property var sortLabels: [qsTr("App default"), qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
+    readonly property var sortIcons: [Qt.resolvedUrl("../icons/icon-m-sort.svg"), Qt.resolvedUrl("../icons/icon-m-due-date.svg"), Qt.resolvedUrl("../icons/icon-m-start-date.svg"), Qt.resolvedUrl("../icons/icon-m-priority-high.svg"), Qt.resolvedUrl("../icons/icon-m-name.svg")]
+    readonly property var orderModes: ["asc", "desc"]
+    readonly property var orderLabels: [qsTr("Ascending"), qsTr("Descending")]
+    readonly property var orderIcons: [Qt.resolvedUrl("../icons/icon-m-sort-asc.svg"), Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")]
+    readonly property var subtaskModes: ["", "top", "only"]
+    readonly property var subtaskLabels: [qsTr("All tasks"), qsTr("Top-level only"), qsTr("Subtasks only")]
+    readonly property var subtaskIcons: [Qt.resolvedUrl("../icons/icon-m-subtasks.svg"), Qt.resolvedUrl("../icons/icon-m-subtasks-top.svg"), Qt.resolvedUrl("../icons/icon-m-subtasks-only.svg")]
     // The empty first span is Any, which leaves the filter off. The labels run
     // beside the spans, so the menu and what it writes stay in step.
     readonly property var withinModes: ["", "today", "week", "month"]
@@ -34,7 +47,7 @@ SilicaFlickable {
     readonly property var priorityOptions: [{
         "value": "none",
         "text": priorityHelper.labelFor(0),
-        "icon": "image://theme/icon-m-levels"
+        "icon": priorityHelper.iconFor(0)
     }, {
         "value": "high",
         "text": priorityHelper.labelFor(1),
@@ -110,6 +123,7 @@ SilicaFlickable {
         Tasks.filters = {
             "status": statusBox.selected,
             "lists": listBox.selected,
+            "subtasks": form.subtaskModes[subtaskBox.currentIndex],
             "priority": priorityBox.selected,
             "tags": tagChips.selected,
             "completion": completionSlider.value,
@@ -121,7 +135,9 @@ SilicaFlickable {
             "dueDate": form.dueDate,
             "dueMode": form.dueMode,
             "recurrence": form.recurrenceModes[recurrenceBox.currentIndex],
-            "reminder": form.reminderModes[reminderBox.currentIndex]
+            "reminder": form.reminderModes[reminderBox.currentIndex],
+            "sort": form.sortModes[sortBox.currentIndex],
+            "sortOrder": form.orderModes[orderBox.currentIndex]
         };
     }
 
@@ -129,6 +145,7 @@ SilicaFlickable {
         form.resetting = true;
         statusBox.clear();
         listBox.clear();
+        subtaskBox.currentIndex = 0;
         priorityBox.clear();
         tagChips.clear();
         completionSlider.value = 0;
@@ -141,6 +158,8 @@ SilicaFlickable {
         form.dueMode = "on";
         recurrenceBox.currentIndex = 0;
         reminderBox.currentIndex = 0;
+        sortBox.currentIndex = 0;
+        orderBox.currentIndex = 0;
         form.resetting = false;
         Tasks.filters = {
         };
@@ -159,6 +178,8 @@ SilicaFlickable {
     function fill(filters) {
         statusBox.selected = filters.status || [];
         listBox.selected = filters.lists || [];
+        var subtasks = form.subtaskModes.indexOf(filters.subtasks || "");
+        subtaskBox.currentIndex = subtasks >= 0 ? subtasks : 0;
         priorityBox.selected = filters.priority || [];
         tagChips.selected = filters.tags || [];
         completionSlider.value = filters.completion || 0;
@@ -175,6 +196,10 @@ SilicaFlickable {
 
         var reminder = form.reminderModes.indexOf(filters.reminder);
         reminderBox.currentIndex = reminder >= 0 ? reminder : 0;
+        var sort = form.sortModes.indexOf(filters.sort || "");
+        sortBox.currentIndex = sort >= 0 ? sort : 0;
+        var order = form.orderModes.indexOf(filters.sortOrder || "asc");
+        orderBox.currentIndex = sortBox.currentIndex > 0 && order >= 0 ? order : 0;
     }
 
     function fillDates(filters) {
@@ -222,7 +247,7 @@ SilicaFlickable {
             id: listBox
 
             title: qsTr("List")
-            defaultIcon: "image://theme/icon-m-events"
+            defaultIcon: Qt.resolvedUrl("../icons/icon-m-list.svg")
             options: form.listOptions
             onSelectionChanged: {
                 if (!form.resetting)
@@ -231,11 +256,40 @@ SilicaFlickable {
             }
         }
 
+        IconComboBox {
+            id: subtaskBox
+
+            width: parent.width
+            label: qsTr("Show")
+            icon.color: Theme.primaryColor
+            currentIndex: 0
+            onCurrentIndexChanged: {
+                if (!form.resetting)
+                    form.apply();
+
+            }
+
+            menu: ContextMenu {
+                Repeater {
+                    model: form.subtaskLabels
+
+                    IconMenuItem {
+                        text: modelData
+                        icon.source: form.subtaskIcons[index]
+                        icon.color: Theme.primaryColor
+                    }
+
+                }
+
+            }
+
+        }
+
         MultiSelectBox {
             id: statusBox
 
             title: qsTr("Status")
-            defaultIcon: "image://theme/icon-m-diagnostic"
+            defaultIcon: statusHelper.iconFor("")
             options: form.statusOptions
             onSelectionChanged: {
                 if (!form.resetting)
@@ -248,7 +302,7 @@ SilicaFlickable {
             id: priorityBox
 
             title: qsTr("Priority")
-            defaultIcon: "image://theme/icon-m-levels"
+            defaultIcon: priorityHelper.iconFor(0)
             options: form.priorityOptions
             onSelectionChanged: {
                 if (!form.resetting)
@@ -262,7 +316,8 @@ SilicaFlickable {
 
             width: parent.width
             description: qsTr("Completion")
-            icon.source: "image://theme/icon-m-acknowledge"
+            icon.source: Qt.resolvedUrl("../icons/icon-m-completion.svg")
+            icon.color: Theme.primaryColor
             lineCenterY: completionSlider.height - Theme.itemSizeSmall / 2
             lineBottomY: lineCenterY
 
@@ -320,7 +375,7 @@ SilicaFlickable {
             topPadding: Theme.paddingMedium
             visible: form.tagOptions.length > 0
             description: qsTr("Tags")
-            icon.source: Qt.resolvedUrl("../icons/icon-m-tag.svg")
+            icon.source: Qt.resolvedUrl("../icons/icon-m-tags.svg")
             icon.color: Theme.primaryColor
 
             MultiSelectChips {
@@ -349,7 +404,8 @@ SilicaFlickable {
 
             width: parent.width
             label: qsTr("Start within")
-            icon.source: "image://theme/icon-m-day-view"
+            icon.source: Qt.resolvedUrl("../icons/icon-m-start-within.svg")
+            icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (!form.resetting)
@@ -380,7 +436,8 @@ SilicaFlickable {
 
             width: parent.width
             label: qsTr("Due within")
-            icon.source: "image://theme/icon-m-day-view"
+            icon.source: Qt.resolvedUrl("../icons/icon-m-due-within.svg")
+            icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (!form.resetting)
@@ -418,7 +475,8 @@ SilicaFlickable {
             })
 
             Icon {
-                source: "image://theme/icon-m-date"
+                source: Qt.resolvedUrl("../icons/icon-m-start-date.svg")
+                color: Theme.primaryColor
 
                 anchors {
                     left: parent.left
@@ -482,7 +540,8 @@ SilicaFlickable {
             })
 
             Icon {
-                source: "image://theme/icon-m-date"
+                source: Qt.resolvedUrl("../icons/icon-m-due-date.svg")
+                color: Theme.primaryColor
 
                 anchors {
                     left: parent.left
@@ -539,7 +598,7 @@ SilicaFlickable {
 
             width: parent.width
             label: qsTr("Repeats")
-            icon.source: "image://theme/icon-m-refresh"
+            icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (!form.resetting)
@@ -548,16 +607,15 @@ SilicaFlickable {
             }
 
             menu: ContextMenu {
-                MenuItem {
-                    text: qsTr("Any")
-                }
+                Repeater {
+                    model: form.recurrenceLabels
 
-                MenuItem {
-                    text: qsTr("Yes")
-                }
+                    IconMenuItem {
+                        text: modelData
+                        icon.source: form.recurrenceIcons[index]
+                        icon.color: Theme.primaryColor
+                    }
 
-                MenuItem {
-                    text: qsTr("No")
                 }
 
             }
@@ -569,7 +627,7 @@ SilicaFlickable {
 
             width: parent.width
             label: qsTr("Reminder set")
-            icon.source: "image://theme/icon-m-alarm"
+            icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (!form.resetting)
@@ -578,16 +636,82 @@ SilicaFlickable {
             }
 
             menu: ContextMenu {
-                MenuItem {
-                    text: qsTr("Any")
+                Repeater {
+                    model: form.reminderLabels
+
+                    IconMenuItem {
+                        text: modelData
+                        icon.source: form.reminderIcons[index]
+                        icon.color: Theme.primaryColor
+                    }
+
                 }
 
-                MenuItem {
-                    text: qsTr("Yes")
+            }
+
+        }
+
+        SectionHeader {
+            text: qsTr("Sorting")
+        }
+
+        IconComboBox {
+            id: sortBox
+
+            width: parent.width
+            label: qsTr("Sort by")
+            icon.color: Theme.primaryColor
+            currentIndex: 0
+            onCurrentIndexChanged: {
+                if (form.resetting)
+                    return ;
+
+                if (currentIndex === 0)
+                    orderBox.currentIndex = 0;
+
+                form.apply();
+            }
+
+            menu: ContextMenu {
+                Repeater {
+                    model: form.sortLabels
+
+                    IconMenuItem {
+                        text: modelData
+                        icon.source: form.sortIcons[index]
+                        icon.color: Theme.primaryColor
+                    }
+
                 }
 
-                MenuItem {
-                    text: qsTr("No")
+            }
+
+        }
+
+        IconComboBox {
+            id: orderBox
+
+            width: parent.width
+            enabled: sortBox.currentIndex > 0
+            label: qsTr("Order")
+            icon.color: Theme.primaryColor
+            currentIndex: 0
+            onCurrentIndexChanged: {
+                if (!form.resetting)
+                    form.apply();
+
+            }
+
+            menu: ContextMenu {
+                Repeater {
+                    model: form.orderLabels
+
+                    IconMenuItem {
+                        text: modelData
+                        icon.source: form.orderIcons[index]
+                        icon.color: Theme.primaryColor
+                    }
+
                 }
 
             }

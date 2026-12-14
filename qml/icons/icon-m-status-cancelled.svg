@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cancelled status: a wireframe circle carrying a cross inside. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <circle cx="56" cy="56" r="32" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <path d="M44 44 L68 68 M68 44 L44 68"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</svg>
