@@ -45,7 +45,7 @@ The runtime dependencies are the Silica components, the WebView, the notificatio
 
 ## Tests
 
-The recurrence engine, the ICS layer, what a save composes, the default-list rules and the HTTP client carry QtTest cases under `tests/`, each directory with a `.pro` of its own. None is part of the app's build. The first three need only Qt 5 Core and Test, so they run on a desktop as they stand; `tests/taskedit` needs Qt 5 Sql as well, since it follows an edit into a real database - opened in a temporary data directory of its own rather than the device's - and `tests/http` needs Qt 5 Network, a server of its own being a socket on the loopback that answers when the test tells it to. Build them in a directory of their own, since a `.pro` writes its Makefile and objects where it is run:
+The recurrence engine, the ICS layer, what a save composes, the default-list rules, the account a copy belongs to, the session that binds it and the HTTP client carry QtTest cases under `tests/`, each directory with a `.pro` of its own. None is part of the app's build. The first three need only Qt 5 Core and Test, so they run on a desktop as they stand; `tests/taskedit` and `tests/store` need Qt 5 Sql as well, since they follow the copy of the tasks into a real database - opened in a temporary data directory of its own rather than the device's - and `tests/http` and `tests/session` need Qt 5 Network, a server of their own being a socket on the loopback that answers when the test tells it to. The session test signs in twice through that server, so it is the one that takes a moment; it needs no Sailfish SDK either, `tests/stubs` standing in for Sailfish Secrets. Build them in a directory of their own, since a `.pro` writes its Makefile and objects where it is run:
 
 ```bash
 mkdir -p /tmp/askare-tests/ics && cd /tmp/askare-tests/ics
@@ -54,7 +54,7 @@ make
 ./tst_ics
 ```
 
-`tests/recurrence`, `tests/defaultlist`, `tests/taskedit` and `tests/http` are built the same way, around `recurrence.pro`, `defaultlist.pro`, `taskedit.pro` and `http.pro`.
+`tests/recurrence`, `tests/defaultlist`, `tests/taskedit`, `tests/store`, `tests/session` and `tests/http` are built the same way, around `recurrence.pro`, `defaultlist.pro`, `taskedit.pro`, `store.pro`, `session.pro` and `http.pro`.
 
 ## Translations
 

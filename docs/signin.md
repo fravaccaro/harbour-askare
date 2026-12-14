@@ -23,6 +23,8 @@ A server whose certificate the device does not trust cannot be reached until **I
 
 Askare waits for Sailfish Secrets before it shows anything. If the secure storage cannot be read - usually because the device lock has not been entered since the phone started - the app says so and offers **Try again** instead of the task list.
 
+The copy of the lists on the phone belongs to the account that wrote it, and the app remembers which one. Signing in again as the same account - the same server and the same user name - finds everything as it was, unsent changes included, and sends them. Signing in as a different account starts from that account's own lists: what the first account had not uploaded is removed with it rather than shown to the second or uploaded to its server, and the app says how much went. Signing out is still the one way to empty the copy on purpose.
+
 ## Signing out
 
 **Sign out**, on the settings page, removes the app password from Sailfish Secrets and empties the local copy of the lists and tasks. The app password itself remains listed on the server until you revoke it there.

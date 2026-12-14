@@ -1164,6 +1164,13 @@
         <source>Couldn&apos;t save changes on this device. Storage may be full.</source>
         <translation>Impossibile salvare le modifiche sul dispositivo. Lo spazio di archiviazione potrebbe essere esaurito.</translation>
     </message>
+    <message numerus="yes">
+        <source>%n task(s) of the account before had not been uploaded and were removed.</source>
+        <translation>
+            <numerusform>un&apos;attività dell&apos;account precedente non era stata caricata ed è stata rimossa.</numerusform>
+            <numerusform>%n attività dell&apos;account precedente non erano state caricate e sono state rimosse.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>

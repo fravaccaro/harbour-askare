@@ -17,6 +17,7 @@ class Store : public QObject
 
 public:
     explicit Store(QObject *parent = nullptr);
+    ~Store();
 
     // Every write below answers whether the device took it. A disk with no
     // room left, or a database gone bad, refuses silently otherwise, and an
@@ -26,6 +27,19 @@ public:
     bool open();
     bool isOpen() const;
     bool clear();
+
+    // The rows here are one account's copy, marked with the account that wrote
+    // them: the server, named as Url::normalizeServer() names it, and the user
+    // the server authenticated. A file marked with another account is emptied
+    // rather than read, so what one account has not sent is never shown to
+    // another nor offered to its server, while the same account signing in
+    // again finds it and sends it. A file written before accounts were marked
+    // carries no mark, and keeps its rows for the account that opens it, since
+    // they are that account's own. Answers whether the rows of another account
+    // were let go of, which is the one change the caller has to speak of.
+    bool bindAccount(const QString &server, const QString &user);
+    // The mark that names the account, kept in the file itself.
+    static QString accountKey(const QString &server, const QString &user);
 
     bool replaceCalendars(const QVector<CalendarInfo> &calendars);
     QVector<CalendarInfo> calendars() const;
@@ -98,6 +112,17 @@ public:
 
 private:
     bool migrate();
+    // The mark the file carries, or empty when it was written before accounts
+    // were told apart.
+    QString accountKeyFromFile() const;
+    // Writes the mark the rows belong to.
+    bool writeAccountKey(const QString &key);
+    // Empties the rows of an account that is not this one, or marks a file
+    // that predates the mark as this account's - the first answering true, the
+    // second false - in the one write that keeps a version from landing
+    // without its text.
+    bool settleAccount(const QString &key);
+    bool dropRows();
     QVector<LocalTask> selectTasks(const QString &extra, const QString &calendarHref) const;
     LocalTask readTask(const QSqlQuery &query) const;
     LocalTask taskOfUid(const QString &uid) const;
@@ -110,6 +135,10 @@ private:
     bool inTransaction(const std::function<bool()> &writes);
 
     QSqlDatabase m_db;
+    // The account the file says the rows belong to, as accountKey() names it.
+    // Empty for a file written before accounts were told apart, which the
+    // account opening it then claims.
+    QString m_accountKey;
 };
 
 #endif

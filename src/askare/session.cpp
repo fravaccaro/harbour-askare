@@ -150,6 +150,11 @@ Session::Session(Config *config, Store *store, CalendarModel *calendars,
     // window is not there to be told yet, and said again once it is.
     if (!m_store->open())
         setError(tr("The tasks on this device could not be read."));
+    else
+        // The rows are one account's copy, and the settings name the account
+        // they were written under. A file that predates the mark keeps them for
+        // it, which is the account that wrote them.
+        adoptAccount(m_config->serverUrl(), m_config->username());
     // The saved sets are a preference of this device and outlive a sign-out, so
     // their rows stand before any sync and whether or not anyone is signed in.
     m_smartLists->reload();
@@ -494,6 +499,11 @@ void Session::reloadModels()
 void Session::applyCredentials()
 {
     m_store->open();
+    // The rows on this device are one account's copy. A sign-in, or a server or
+    // user set without one, that names another account leaves none of the
+    // account before behind: not to be shown, and not to be offered to the
+    // server that answers now.
+    adoptAccount(m_config->serverUrl(), m_config->username());
     m_dav.setServer(m_config->serverUrl());
     m_dav.setCredentials(m_config->username(), m_config->password());
     m_dav.setIgnoreSslErrors(m_config->ignoreSslErrors());
@@ -549,6 +559,23 @@ void Session::logout()
     // has any more, a whole listing filling the store again. So it is let go
     // of before anything is cleared, and the run it belonged to with it.
     m_dav.abandon();
+    forgetServerState();
+    if (!m_store->clear())
+        setError(tr("The tasks on this device could not be removed."));
+
+    m_config->clearCredentials();
+    m_tasks->showAll();
+    reloadModels();
+}
+
+// Everything held here that is the server's rather than the device's: the
+// request in flight, what was waiting on it, the questions a refusal asked and
+// the listing that was being read. Leaving an account and another one signing
+// in are the two ways the account on the other side stops being the one these
+// belong to. The store is not emptied here: what it owes stays owed to the
+// account that made it, which is for those two to decide about.
+void Session::forgetServerState()
+{
     m_pendingUploads.clear();
     m_pendingCalendars.clear();
     m_gone.clear();
@@ -558,20 +585,40 @@ void Session::logout()
     m_pullAfterConflict = false;
     m_pushDeferred = false;
     m_uploaded = 0;
-    // The run that would have cleared this was the one just abandoned, so the
+    // The run that would have cleared this was the one just let go of, so the
     // app must not be left looking busy for good.
     setBusy(false);
     m_syncTimer.stop();
     m_syncedOnStart = false;
-    m_conflicts.clear();
     m_refused.clear();
+    m_conflicts.clear();
     emit conflictsChanged();
-    if (!m_store->clear())
-        setError(tr("The tasks on this device could not be removed."));
+}
 
-    m_config->clearCredentials();
+// The rows here are one account's copy, and a sign-in may name another one. The
+// account before keeps nothing on this device: what it had not sent is dropped
+// with it rather than shown to the account here or offered to its server, since
+// a file of one account's is not another's to read. What is said before it is
+// dropped is how much there was, because losing it is never silent.
+void Session::adoptAccount(const QString &server, const QString &user)
+{
+    const int owed = m_store->dirtyCount();
+    if (!m_store->bindAccount(server, user))
+        return;
+
+    // Nothing the account that has left asked for is wanted any more: an answer
+    // arriving now would write about it into a copy that is another's.
+    m_dav.abandon();
+    forgetServerState();
+    // The view on show may name a task list of the account that has left, as
+    // may the one the app opens on.
     m_tasks->showAll();
-    reloadModels();
+    if (DefaultList::namesCalendar(m_config->defaultList()))
+        m_config->setDefaultList(QString());
+    if (owed > 0) {
+        emit notice(tr("%n task(s) of the account before had not been uploaded and"
+                       " were removed.", "", owed));
+    }
 }
 
 void Session::reloadSecrets()

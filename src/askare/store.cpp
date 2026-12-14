@@ -1,5 +1,6 @@
 #include "store.h"
 
+#include <QCryptographicHash>
 #include <QDebug>
 #include <QDir>
 #include <QMap>
@@ -166,6 +167,19 @@ Store::Store(QObject *parent)
 {
 }
 
+// The connection goes with the store: a database closed and opened again, or a
+// second store in one process, must not find a name already in use.
+Store::~Store()
+{
+    if (!m_db.isValid())
+        return;
+
+    m_db.close();
+    const QString name = m_db.connectionName();
+    m_db = QSqlDatabase();
+    QSqlDatabase::removeDatabase(name);
+}
+
 bool Store::isOpen() const
 {
     return m_db.isValid() && m_db.isOpen();
@@ -197,6 +211,90 @@ bool Store::open()
         return false;
     }
 
+    // The file says whose rows these are. One written before accounts were
+    // told apart says nothing, and is claimed by the account that opens it.
+    m_accountKey = accountKeyFromFile();
+    return true;
+}
+
+// The server and the user together name the account: another server is another
+// set of lists, and so is another user on the same one. Scheme and host are
+// case-insensitive, so they are folded before the key is made; everything else
+// is taken as it stands. No server or no user is no account, and names nothing.
+QString Store::accountKey(const QString &server, const QString &user)
+{
+    const QString normalized = Url::normalizeServer(server);
+    if (normalized.isEmpty() || user.isEmpty())
+        return QString();
+
+    QUrl url(normalized);
+    QString canonical = normalized;
+    if (url.isValid() && !url.host().isEmpty()) {
+        url.setScheme(url.scheme().toLower());
+        url.setHost(url.host().toLower());
+        canonical = QString::fromUtf8(url.toEncoded());
+    }
+
+    const QByteArray material = canonical.toUtf8() + '\n' + user.toUtf8();
+    return QString::fromLatin1(QCryptographicHash::hash(material,
+                                                        QCryptographicHash::Sha256)
+                                       .toHex());
+}
+
+bool Store::bindAccount(const QString &server, const QString &user)
+{
+    // Nothing is read from a file that is not open, so nothing is settled
+    // here: the bind that matters is the one after open().
+    if (!isOpen())
+        return false;
+
+    const QString key = accountKey(server, user);
+    // No account at all - nobody signed in - claims nothing and drops nothing:
+    // the rows here stay the ones of the account that wrote them.
+    if (key.isEmpty() || key == m_accountKey)
+        return false;
+
+    return settleAccount(key);
+}
+
+QString Store::accountKeyFromFile() const
+{
+    QSqlQuery query(m_db);
+    if (!query.exec(QStringLiteral("SELECT value FROM meta WHERE name = 'account'")))
+        return QString();
+    return query.next() ? query.value(0).toString() : QString();
+}
+
+bool Store::writeAccountKey(const QString &key)
+{
+    QSqlQuery query(m_db);
+    query.prepare(QStringLiteral("INSERT OR REPLACE INTO meta (name, value)"
+                                 " VALUES ('account', :key)"));
+    query.bindValue(QStringLiteral(":key"), key);
+    return query.exec();
+}
+
+// A file that carries no mark was written before accounts were told apart, and
+// its rows are the ones of the account that opens it: it is marked, and nothing
+// of it is let go of. Any other mark means the rows of the account before,
+// which are dropped in the same write that marks the file as this one's - a
+// device that took the mark but not the clearing would hand them to the account
+// here.
+bool Store::settleAccount(const QString &key)
+{
+    if (m_accountKey.isEmpty()) {
+        if (writeAccountKey(key))
+            m_accountKey = key;
+        return false;
+    }
+
+    const bool taken = inTransaction([&]() {
+        return dropRows() && writeAccountKey(key);
+    });
+    if (!taken)
+        return false;
+
+    m_accountKey = key;
     return true;
 }
 
@@ -205,11 +303,14 @@ bool Store::clear()
     if (!isOpen())
         return false;
 
-    return inTransaction([this]() {
-        QSqlQuery query(m_db);
-        return query.exec(QStringLiteral("DELETE FROM tasks"))
-                && query.exec(QStringLiteral("DELETE FROM calendars"));
-    });
+    return inTransaction([this]() { return dropRows(); });
+}
+
+bool Store::dropRows()
+{
+    QSqlQuery query(m_db);
+    return query.exec(QStringLiteral("DELETE FROM tasks"))
+            && query.exec(QStringLiteral("DELETE FROM calendars"));
 }
 
 // One group of writes at a time, so a device that refuses part of it leaves
@@ -271,7 +372,13 @@ bool Store::migrate()
     query.exec(QStringLiteral("ALTER TABLE tasks ADD COLUMN url TEXT"));
     query.exec(QStringLiteral("ALTER TABLE tasks ADD COLUMN tags TEXT"));
     query.exec(QStringLiteral("ALTER TABLE tasks ADD COLUMN offered INTEGER DEFAULT 0"));
-    if (!calendars || !tasks)
+    // What the rows belong to, marked once: the account that wrote them. A file
+    // without the mark was written before accounts were told apart.
+    const bool meta = query.exec(
+        QStringLiteral("CREATE TABLE IF NOT EXISTS meta ("
+                       "name TEXT PRIMARY KEY,"
+                       "value TEXT)"));
+    if (!calendars || !tasks || !meta)
         return false;
 
     // The ALTERs above fail harmlessly when a column is already there, so they

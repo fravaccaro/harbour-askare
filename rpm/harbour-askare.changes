@@ -1,4 +1,4 @@
-* Mon Dec 14 2026 fravaccaro 0.3.1-4
+* Mon Dec 14 2026 fravaccaro 0.3.1-5
 - Port issues #2-#5 from Lappu
 - New iconography
 - Recurring tasks support
@@ -9,6 +9,7 @@
 - "Start within" filter
 - Fixed issue #2 
 - Default list setting
+- The copy of the tasks belongs to one account: another account signing in no longer sees or uploads what the one before had not sent
 
 * Sun Nov 8 2026 fravaccaro 0.3.0-1
 - New tag icon

@@ -1162,6 +1162,13 @@
         <source>Couldn&apos;t save changes on this device. Storage may be full.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message numerus="yes">
+        <source>%n task(s) of the account before had not been uploaded and were removed.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>

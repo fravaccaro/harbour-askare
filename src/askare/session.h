@@ -198,6 +198,15 @@ private:
     // A write the device refused, said as it happens rather than left to be
     // found missing later.
     void reportUnwritable();
+    // Binds the store to the account the settings name before anything is read
+    // from the rows or offered to the server. What belonged to another account
+    // is let go of there, and the state held about it is let go of here.
+    void adoptAccount(const QString &server, const QString &user);
+    // Lets go of everything held about the account on the other side: the
+    // request in flight, what waited on it, the questions a refusal asked and
+    // the listing that was being read. The store's rows are not touched, so
+    // what is owed stays owed to the account it belongs to.
+    void forgetServerState();
     void applyCredentials();
     void applySyncTimer();
     void applyShowCompleted();
