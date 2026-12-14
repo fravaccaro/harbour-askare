@@ -9,6 +9,18 @@ Page {
         pageStack.push(Qt.resolvedUrl("SearchPage.qml"));
     }
 
+    // The smart view carries its saved set, so the page can open the editor
+    // without asking the lists page for it.
+    function editSmartList() {
+        var filters = Tasks.smartListFilters();
+        pageStack.push(Qt.resolvedUrl("SearchPage.qml"), {
+            "smartListId": Tasks.smartListId,
+            "initialSearch": filters.search || "",
+            "initialFilters": filters,
+            "filtersOpen": true
+        });
+    }
+
     allowedOrientations: Orientation.All
     onStatusChanged: {
         if (status === PageStatus.Active && pageStack.nextPage() === null)
@@ -66,6 +78,12 @@ Page {
             MenuItem {
                 text: qsTr("Search")
                 onClicked: page.openSearch()
+            }
+
+            MenuItem {
+                visible: Tasks.filter === "smart" && Tasks.smartListId >= 0
+                text: qsTr("Edit smart list")
+                onClicked: page.editSmartList()
             }
 
             MenuItem {

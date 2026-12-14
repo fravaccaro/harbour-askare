@@ -47,4 +47,14 @@ QString pathWithSlash(const QString &path)
     return path + QLatin1Char('/');
 }
 
+QString taskHref(const QString &calendarHref, const QString &uid)
+{
+    return pathWithSlash(calendarHref) + uid + QStringLiteral(".ics");
+}
+
+QString calendarOf(const QString &href)
+{
+    return href.left(href.lastIndexOf(QLatin1Char('/')) + 1);
+}
+
 }

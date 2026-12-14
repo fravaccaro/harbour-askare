@@ -25,4 +25,11 @@ Askare waits for Sailfish Secrets before it shows anything. If the secure storag
 
 ## Signing out
 
-**Sign out**, on the settings page, removes the app password from Sailfish Secrets and empties the local copy of the lists and tasks. Anything not yet uploaded is lost with it, so sync first if a change is still waiting. The app password itself remains listed on the server until you revoke it there.
+**Sign out**, on the settings page, removes the app password from Sailfish Secrets and empties the local copy of the lists and tasks. The app password itself remains listed on the server until you revoke it there.
+
+What has not reached the server goes with it, so signing out with something waiting is never done on a single tap. Where changes are still owed, or a task is waiting for you to choose between its two versions, the button opens a page that says how many of each are waiting and offers the two ways out:
+
+* **Sync and sign out**, in the menu, sends what is waiting first and leaves only once the server has taken all of it. A change the server refuses, or a server that cannot be reached, keeps the tasks on the phone and says so, so nothing leaves half-sent.
+* **Sign out anyway** lets it go without sending it. The page has said what that costs.
+
+Navigating back is the third answer: nothing happens and nothing is lost. With nothing waiting, the button keeps its old behaviour and asks once, with a moment to take the tap back.

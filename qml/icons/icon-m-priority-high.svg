@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- High priority: a wireframe flag at full weight carrying an exclamation
+     mark inside. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <path d="M26 20 V92 M26 24 H84 L72 44 L84 64 H26"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M51 33 V46"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="51" cy="54" r="2.5" fill="#ffffff"/>
+</svg>

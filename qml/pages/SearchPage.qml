@@ -139,7 +139,7 @@ Page {
         width: page.width
 
         PageHeader {
-            title: qsTr("Search")
+            title: page.smartListId >= 0 ? qsTr("Edit smart list") : qsTr("Search")
         }
 
         SearchField {

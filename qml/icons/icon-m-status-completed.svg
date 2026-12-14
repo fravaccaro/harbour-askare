@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Completed status: a wireframe circle carrying a checkmark inside. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <circle cx="56" cy="56" r="32" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <path d="M41 56 L51 66 L72 45"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

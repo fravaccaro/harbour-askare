@@ -961,6 +961,50 @@
         <source>Start within</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>App default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished">Name</translation>
+    </message>
+    <message>
+        <source>Ascending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sorting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top-level only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subtasks only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All tasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SearchPage</name>
@@ -1014,6 +1058,10 @@
             <numerusform>Filter (%n)</numerusform>
             <numerusform>Filter (%n)</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Edit smart list</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1084,6 +1132,18 @@
     </message>
     <message>
         <source>Custom repeat rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The tasks on this device could not be removed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The tasks on this device could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save changes on this device. Storage may be full.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1171,6 +1231,87 @@
     <message>
         <source>Signed in as %1</source>
         <translation>Angemeldet als %1</translation>
+    </message>
+    <message>
+        <source>Due date</source>
+        <translation type="unfinished">Fälligkeitsdatum</translation>
+    </message>
+    <message>
+        <source>Start date</source>
+        <translation type="unfinished">Startdatum</translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation type="unfinished">Priorität</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished">Name</translation>
+    </message>
+    <message>
+        <source>Ascending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sorting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sort tasks by</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default order for task lists. Smart lists can save their own.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SignOutPage</name>
+    <message>
+        <source>Some local changes haven&apos;t synced to the server yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sync and sign out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign out anyway</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation type="unfinished">Abmelden</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n task(s) have local changes not yet uploaded.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them also changed on the server and have a conflict to resolve.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Signing out removes tasks from this device. Anything not yet synced will be lost, while notes already on the server stay safe.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To upload everything before signing out, choose Sync and sign out from the menu.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1628,6 +1769,10 @@
         <source>Completing repeating task</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>under %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TasksPage</name>
@@ -1662,6 +1807,10 @@
     <message>
         <source>Search</source>
         <translation>Suche</translation>
+    </message>
+    <message>
+        <source>Edit smart list</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

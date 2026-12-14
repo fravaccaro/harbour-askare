@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Needs action status: an open wireframe circle waiting to be started, with a
+     subtle inner dot at 60% opacity. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <circle cx="56" cy="56" r="32" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <circle cx="56" cy="56" r="6" fill="none" stroke="#ffffff" stroke-width="4" stroke-opacity="0.6"/>
+</svg>

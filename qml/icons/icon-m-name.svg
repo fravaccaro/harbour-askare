@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A medium field icon on the 112 canvas for task name and alphabetical sort:
+     a clean wireframe monogram 'A' beside caption bars. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <path d="M20 82 L38 30 L56 82 M26 66 H50"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M68 42 H92 M68 60 H88 M68 78 H82"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+</svg>

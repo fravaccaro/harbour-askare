@@ -48,7 +48,8 @@ Dialog {
             Component.onCompleted: forceActiveFocus()
 
             leftItem: Icon {
-                source: "image://theme/icon-m-edit"
+                source: Qt.resolvedUrl("../icons/icon-m-name.svg")
+                color: Theme.primaryColor
             }
 
         }

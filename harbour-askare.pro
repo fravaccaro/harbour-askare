@@ -37,6 +37,7 @@ SOURCES += \
     src/askare/sharedtext.cpp \
     src/askare/smartlistmodel.cpp \
     src/askare/store.cpp \
+    src/askare/taskedit.cpp \
     src/askare/taskmodel.cpp \
     src/askare/url.cpp
 
@@ -57,6 +58,7 @@ HEADERS += \
     src/askare/sharedtext.h \
     src/askare/smartlistmodel.h \
     src/askare/store.h \
+    src/askare/taskedit.h \
     src/askare/taskmodel.h \
     src/askare/types.h \
     src/askare/url.h
@@ -81,7 +83,40 @@ DISTFILES += \
     translations/desktop/it.po \
     icons/harbour-askare.svg \
     qml/harbour-askare.qml \
+    qml/icons/icon-m-category.svg \
+    qml/icons/icon-m-completion.svg \
+    qml/icons/icon-m-due-date.svg \
+    qml/icons/icon-m-due-time.svg \
+    qml/icons/icon-m-due-within.svg \
+    qml/icons/icon-m-list.svg \
+    qml/icons/icon-m-location.svg \
+    qml/icons/icon-m-name.svg \
+    qml/icons/icon-m-note.svg \
+    qml/icons/icon-m-priority-high.svg \
+    qml/icons/icon-m-priority-low.svg \
+    qml/icons/icon-m-priority-medium.svg \
+    qml/icons/icon-m-priority.svg \
+    qml/icons/icon-m-reminder-off.svg \
+    qml/icons/icon-m-reminder.svg \
+    qml/icons/icon-m-repeat-off.svg \
+    qml/icons/icon-m-repeat.svg \
+    qml/icons/icon-m-sort-asc.svg \
+    qml/icons/icon-m-sort-desc.svg \
+    qml/icons/icon-m-sort.svg \
+    qml/icons/icon-m-start-date.svg \
+    qml/icons/icon-m-start-time.svg \
+    qml/icons/icon-m-start-within.svg \
+    qml/icons/icon-m-status-cancelled.svg \
+    qml/icons/icon-m-status-completed.svg \
+    qml/icons/icon-m-status-in-process.svg \
+    qml/icons/icon-m-status-needs-action.svg \
+    qml/icons/icon-m-status-none.svg \
+    qml/icons/icon-m-subtasks-only.svg \
+    qml/icons/icon-m-subtasks-top.svg \
+    qml/icons/icon-m-subtasks.svg \
     qml/icons/icon-m-tag.svg \
+    qml/icons/icon-m-tags.svg \
+    qml/icons/icon-m-website.svg \
     qml/components/AskareNotification.qml \
     qml/components/AskareSupportDialog.qml \
     qml/components/ConflictField.qml \
@@ -105,6 +140,7 @@ DISTFILES += \
     qml/pages/SearchFilters.qml \
     qml/pages/SearchPage.qml \
     qml/pages/SettingsPage.qml \
+    qml/pages/SignOutPage.qml \
     qml/pages/SmartListDialog.qml \
     qml/pages/StatusOptions.qml \
     qml/pages/SubtaskRow.qml \

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Top-level tasks only: the parent row at the top stands at full weight while
+     the indented child branch below recedes to 60% opacity. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <rect x="20" y="22" width="14" height="14" rx="2" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <path d="M44 29 H92" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M27 36 V83 H40 M27 59 H40"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.6"/>
+  <rect x="46" y="53" width="12" height="12" rx="2" fill="none" stroke="#ffffff" stroke-width="4" stroke-opacity="0.6"/>
+  <path d="M68 59 H92" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+  <rect x="46" y="77" width="12" height="12" rx="2" fill="none" stroke="#ffffff" stroke-width="4" stroke-opacity="0.6"/>
+  <path d="M68 83 H92" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+</svg>

@@ -196,6 +196,7 @@ Page {
                 description: qsTr("Status")
                 text: statusOptions.labelFor(page.status)
                 icon.source: statusOptions.iconFor(page.status)
+                icon.color: Theme.primaryColor
             }
 
             IconMenuItem {
@@ -203,6 +204,7 @@ Page {
                 visible: page.priority > 0
                 text: priorityBands.labelFor(page.priority)
                 icon.source: priorityBands.iconFor(page.priority)
+                icon.color: Theme.primaryColor
             }
 
             IconField {
@@ -210,7 +212,8 @@ Page {
 
                 width: parent.width
                 description: qsTr("Completion")
-                icon.source: "image://theme/icon-m-acknowledge"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-completion.svg")
+                icon.color: Theme.primaryColor
                 lineCenterY: completionBar.barCenterY
                 lineBottomY: lineCenterY
 
@@ -235,7 +238,7 @@ Page {
                 visible: page.tags.length > 0
                 topPadding: Theme.paddingMedium
                 description: qsTr("Tags")
-                icon.source: Qt.resolvedUrl("../icons/icon-m-tag.svg")
+                icon.source: Qt.resolvedUrl("../icons/icon-m-tags.svg")
                 icon.color: Theme.primaryColor
 
                 TagChips {
@@ -255,21 +258,24 @@ Page {
                 description: qsTr("Start")
                 visible: page.startDate !== ""
                 text: page.moment(page.startDate, page.startTime)
-                icon.source: "image://theme/icon-m-date"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-start-date.svg")
+                icon.color: Theme.primaryColor
             }
 
             IconMenuItem {
                 description: qsTr("Due")
                 visible: page.dueDate !== ""
                 text: page.moment(page.dueDate, page.dueTime)
-                icon.source: "image://theme/icon-m-date"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-due-date.svg")
+                icon.color: Theme.primaryColor
             }
 
             IconMenuItem {
                 description: qsTr("Repeats")
                 visible: page.hasRecurrence
                 text: page.recurrence
-                icon.source: "image://theme/icon-m-refresh"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-repeat.svg")
+                icon.color: Theme.primaryColor
             }
 
             // A rule the editor cannot carry whole says where to change it.
@@ -287,7 +293,8 @@ Page {
                 description: qsTr("Reminder")
                 visible: page.reminder >= 0
                 text: reminderOptions.labelFor(page.reminder)
-                icon.source: "image://theme/icon-m-alarm"
+                icon.source: reminderOptions.iconFor(page.reminder)
+                icon.color: Theme.primaryColor
             }
 
             SectionHeader {
@@ -299,7 +306,8 @@ Page {
                 description: qsTr("Location")
                 visible: page.location !== ""
                 text: page.location
-                icon.source: "image://theme/icon-m-location"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-location.svg")
+                icon.color: Theme.primaryColor
             }
 
             // A MenuItem only emits clicked inside a menu, so the row is a
@@ -319,7 +327,8 @@ Page {
                     highlighted: urlRow.highlighted
                     description: qsTr("Website")
                     text: page.url
-                    icon.source: "image://theme/icon-m-website"
+                    icon.source: Qt.resolvedUrl("../icons/icon-m-website.svg")
+                    icon.color: Theme.primaryColor
                 }
 
             }
@@ -330,7 +339,8 @@ Page {
                 width: parent.width
                 visible: page.description !== ""
                 description: qsTr("Notes")
-                icon.source: "image://theme/icon-m-note"
+                icon.source: Qt.resolvedUrl("../icons/icon-m-note.svg")
+                icon.color: Theme.primaryColor
                 // A note sits at its natural height so the caption follows the
                 // text, not a padded band. When that height is shorter than the
                 // icon, the row is padded so the icon centres on the text

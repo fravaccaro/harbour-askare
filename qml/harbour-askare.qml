@@ -23,6 +23,10 @@ ApplicationWindow {
     property var pendingShare: ({
     })
     readonly property bool shareWanted: app.pendingShare.summary !== undefined
+    // A task an editor could not keep on the device: the write is refused after
+    // the dialog has already accepted, so the text is carried here and handed
+    // to an editor of its own rather than going with that dialog.
+    property var unsavedTask: null
     // Sailjail grants the app the name its desktop file gives it, so the
     // service is the OrganizationName and ApplicationName of that file. A bus
     // name takes a hyphen where a path and an interface name do not.
@@ -171,6 +175,29 @@ ApplicationWindow {
         pageStack.push(Qt.resolvedUrl("pages/TaskEditPage.qml"), fields);
     }
 
+    // An editor is taken as accepted before the task it wrote is known to be
+    // kept, so what the device would not write is handed back here and given to
+    // another editor once this one has gone.
+    function keepUnsavedTask(draft) {
+        unsavedTask = draft;
+        reopenTaskAgain.restart();
+    }
+
+    function reopenUnsavedTask() {
+        if (!unsavedTask)
+            return ;
+
+        // The dialog is still being put away, and a page pushed under that
+        // transition would be thrown away with it.
+        if (pageStack.busy) {
+            reopenTaskAgain.restart();
+            return ;
+        }
+        var draft = unsavedTask;
+        unsavedTask = null;
+        pageStack.push(Qt.resolvedUrl("pages/TaskEditPage.qml"), draft);
+    }
+
     // What waits on the app being ready waits on the same thing, so one call
     // picks up whichever of the three is owed.
     function takePending() {
@@ -256,6 +283,14 @@ ApplicationWindow {
     initialPage: Askare.ready ? (Askare.configured ? tasksPage : loginPage) : startPage
     cover: Qt.resolvedUrl("cover/CoverPage.qml")
     allowedOrientations: defaultAllowedOrientations
+    // A problem the app started with - the tasks on the device not being
+    // readable, say - is said once the window can show it: nothing listens
+    // before this.
+    Component.onCompleted: {
+        if (Askare.errorMessage !== "")
+            app.showToast(Askare.errorMessage);
+
+    }
 
     Timer {
         id: navigateAgain
@@ -283,6 +318,13 @@ ApplicationWindow {
 
         interval: 100
         onTriggered: app.takePendingNewTask()
+    }
+
+    Timer {
+        id: reopenTaskAgain
+
+        interval: 100
+        onTriggered: app.reopenUnsavedTask()
     }
 
     Component {
@@ -323,6 +365,9 @@ ApplicationWindow {
                 app.showMain();
         }
         onErrorMessageChanged: app.showToast(Askare.errorMessage)
+        // A change this device would not keep belongs to the edit, not to the
+        // sync the error line answers.
+        onNotice: app.showToast(text)
         onBusyChanged: {
             if (!Askare.busy)
                 Reminders.check();

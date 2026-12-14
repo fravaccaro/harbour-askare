@@ -43,6 +43,8 @@ class Session : public QObject
                NOTIFY showCompletedTasksChanged)
     Q_PROPERTY(bool showCancelledTasks READ showCancelledTasks WRITE setShowCancelledTasks
                NOTIFY showCancelledTasksChanged)
+    Q_PROPERTY(QString sortKey READ sortKey WRITE setSortKey NOTIFY sortKeyChanged)
+    Q_PROPERTY(QString sortOrder READ sortOrder WRITE setSortOrder NOTIFY sortOrderChanged)
     Q_PROPERTY(int openCount READ openCount NOTIFY coverChanged)
     Q_PROPERTY(int currentCount READ currentCount NOTIFY coverChanged)
     Q_PROPERTY(int todayCount READ todayCount NOTIFY coverChanged)
@@ -52,6 +54,10 @@ class Session : public QObject
     // One entry per tag in use, as { name, count }, for the lists page.
     Q_PROPERTY(QVariantList tags READ tags NOTIFY coverChanged)
     Q_PROPERTY(int conflictCount READ conflictCount NOTIFY conflictsChanged)
+    // How many tasks here still owe the server a change or a delete. It is
+    // what the page before signing out counts, since leaving empties the copy
+    // of the lists the phone holds.
+    Q_PROPERTY(int owedCount READ owedCount NOTIFY tasksChanged)
 
 public:
     explicit Session(Config *config, Store *store, CalendarModel *calendars,
@@ -72,6 +78,8 @@ public:
     bool syncAfterPush() const;
     bool showCompletedTasks() const;
     bool showCancelledTasks() const;
+    QString sortKey() const;
+    QString sortOrder() const;
     int openCount() const;
     int currentCount() const;
     int todayCount() const;
@@ -80,14 +88,24 @@ public:
     QString nextDueSummary() const;
     QVariantList tags() const;
     int conflictCount() const { return m_conflicts.size(); }
+    // How many tasks here still owe the server a change or a delete. Read
+    // before an account is left, which empties them all.
+    int owedCount() const;
 
     Q_INVOKABLE void startLogin(const QString &serverUrl);
     Q_INVOKABLE void cancelLogin();
     Q_INVOKABLE void logout();
     Q_INVOKABLE void reloadSecrets();
     Q_INVOKABLE void sync();
-    // Takes the same keys taskFields() hands out, so the two stay symmetric.
-    Q_INVOKABLE void saveTask(const QVariantMap &fields);
+    // Takes the same keys taskFields() hands out, so the two stay symmetric,
+    // and two an editor alone has to give: version, the one its text was read
+    // at, and file, the resource it was read from. Left out, the write is made
+    // from the row as it stands and takes the version the row carries now,
+    // which is right for a tick, a mark done or a delete.
+    // Answers whether the device kept it. False is a change that was refused
+    // and has been said: nothing was offered to the server, and the editor's
+    // text is the caller's to keep, the dialog having already been accepted.
+    Q_INVOKABLE bool saveTask(const QVariantMap &fields);
     Q_INVOKABLE void deleteTask(const QString &href);
     Q_INVOKABLE void toggleDone(const QString &href);
     // Completes a task without flipping it open again.
@@ -97,6 +115,13 @@ public:
     Q_INVOKABLE void completeSeries(const QString &href);
     Q_INVOKABLE QString renderNotes(const QString &markdown) const;
     Q_INVOKABLE QVariantMap taskFields(const QString &href) const;
+    // What an editor takes as it opens: the version its text reads at and the
+    // file that text was read from. A pull can replace the task while the
+    // dialog is held, so the save it makes is composed over this file and
+    // offered against this version, and a task that moved under it is refused
+    // rather than written over. Both are empty for a task that is not here.
+    Q_INVOKABLE QString versionOfTask(const QString &href) const;
+    Q_INVOKABLE QString taskFile(const QString &href) const;
     // The plain repeat object the editor and its dialog use, as words. An empty
     // object, or one naming no frequency, is a task that does not repeat.
     Q_INVOKABLE QString repeatText(const QVariantMap &repeat) const;
@@ -132,11 +157,16 @@ signals:
     void serverUrlChanged();
     void usernameChanged();
     void ignoreSslErrorsChanged();
+    // A word about the edit the user just made, apart from the error line a
+    // sync is answered with: a change the device refused belongs to that edit.
+    void notice(const QString &text);
     void syncOnStartChanged();
     void syncIntervalChanged();
     void syncAfterPushChanged();
     void showCompletedTasksChanged();
     void showCancelledTasksChanged();
+    void sortKeyChanged();
+    void sortOrderChanged();
     void coverChanged();
     void tasksChanged();
     void conflictsChanged();
@@ -154,33 +184,35 @@ public slots:
     void setSyncAfterPush(bool enabled);
     void setShowCompletedTasks(bool show);
     void setShowCancelledTasks(bool show);
+    void setSortKey(const QString &key);
+    void setSortOrder(const QString &order);
 
 private:
     void setBusy(bool busy);
     void setError(const QString &error);
+    // A write the device refused, said as it happens rather than left to be
+    // found missing later.
+    void reportUnwritable();
     void applyCredentials();
     void applySyncTimer();
     void applyShowCompleted();
     void applyShowCancelled();
+    void applySort();
     void syncIfStartupWanted();
     void reloadModels();
-    void dropTask(const LocalTask &task);
-    void moveSubtree(const QString &href, const QString &calendarHref);
+    bool dropTask(const LocalTask &task);
+    // Carries the subtree over in one write, and answers whether the device
+    // took it: what it refused is still where it was.
+    bool moveSubtree(const QString &href, const QString &calendarHref);
     void fetchNextCalendar();
+    // Announces what the pull dropped and found again elsewhere, once every
+    // calendar has been read: a task that moved is a task whose page has to
+    // move with it, and one that is nowhere is a task deleted elsewhere.
+    void followGone();
     void pushNext();
     void finishSync();
     void pushDirty();
     void applyPercent(const QString &href, int percent);
-    LocalTask editedTask(const QVariantMap &fields) const;
-    // The task as its resource now reads, owed to the server.
-    LocalTask carried(const LocalTask &task, const QString &ics,
-                      const TodoFields &fields) const;
-    // A repeating task after this edit: the occurrence marked done, or the last
-    // one taken back. Invalid when the edit is the master's own.
-    Ics::Revision revisedSeries(const LocalTask &task, const TodoFields &fields) const;
-    // The user's fields written over the file, but with the master's state,
-    // which completion() works out for itself.
-    QString fieldsOnMaster(const QString &ics, const TodoFields &fields) const;
     // Reloads the views when the date turns, so Today empties at midnight
     // rather than on the next sync.
     void applyDayTimer();
@@ -222,6 +254,12 @@ private:
     QTimer m_dayTimer;
     QVector<CalendarInfo> m_pendingCalendars;
     QVector<LocalTask> m_pendingUploads;
+    // Tasks a pull no longer found in their list, kept until it has read every
+    // calendar: a task another client carried to another list is gone from one
+    // and found under the same uid in another, and a page holding it follows.
+    // Kept across a run that failed half-way, since the list it went to may not
+    // have been read yet.
+    QVector<LocalTask> m_gone;
     // The task the write now on the wire was built from. The answer is taken
     // against this rather than against the row, which the user may have
     // edited again while that answer was on its way.

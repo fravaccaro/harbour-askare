@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A medium field icon on the 112 canvas the theme's icon-m bitmaps use.
+     A pennant flag on a vertical staff; for no priority, the flag outline is
+     held at 60% opacity with no inner marking. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <path d="M26 20 V92"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M26 24 H84 L72 44 L84 64 H26"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-opacity="0.6"/>
+</svg>

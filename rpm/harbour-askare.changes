@@ -1,10 +1,13 @@
-* Sun Nov 8 2026 fravaccaro 0.3.0-1
+* Mon Dec 14 2026 fravaccaro 0.3.1-1
+- Port issues #2-#5 from Lappu
+- New iconography
 - Recurring tasks support
+- List order support
 - "Add smart list" shortcut
 - German translation
 - Icon labels for recurring tasks and tasks with a reminder
-- Start within filter
-- Fixed formatting 
+- "Start within" filter
+- Fixed issue #2 
 
 * Sun Nov 8 2026 fravaccaro 0.3.0-1
 - New tag icon

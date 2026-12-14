@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Due time: a wireframe clock face with a sweep arc arriving at the 12
+     o'clock deadline stop. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <circle cx="56" cy="56" r="34" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <path d="M34 56 A22 22 0 0 1 56 34"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M40 56 H56 V36 M50 42 L56 36 L62 42"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 30 H64"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+</svg>

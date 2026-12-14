@@ -25,6 +25,8 @@ class Config : public QObject
                NOTIFY showCompletedChanged)
     Q_PROPERTY(bool showCancelled READ showCancelled WRITE setShowCancelled
                NOTIFY showCancelledChanged)
+    Q_PROPERTY(QString sortKey READ sortKey WRITE setSortKey NOTIFY sortKeyChanged)
+    Q_PROPERTY(QString sortOrder READ sortOrder WRITE setSortOrder NOTIFY sortOrderChanged)
     Q_PROPERTY(bool configured READ isConfigured NOTIFY configuredChanged)
     Q_PROPERTY(bool ready READ isReady NOTIFY readyChanged)
     Q_PROPERTY(QString secretsError READ secretsError NOTIFY secretsErrorChanged)
@@ -62,6 +64,13 @@ public:
     bool showCancelled() const { return m_showCancelled; }
     void setShowCancelled(bool show);
 
+    // The order normal task views use. A smart list may carry its own in the
+    // filter set; this is the fallback.
+    QString sortKey() const { return m_sortKey; }
+    void setSortKey(const QString &key);
+    QString sortOrder() const { return m_sortOrder; }
+    void setSortOrder(const QString &order);
+
     // The saved search filter sets, each as { id, name, filters }, in the order
     // they were saved. They are a preference of this device, not server data,
     // so they outlive a sign-out the way the list settings above do.
@@ -93,6 +102,8 @@ signals:
     void syncAfterPushChanged();
     void showCompletedChanged();
     void showCancelledChanged();
+    void sortKeyChanged();
+    void sortOrderChanged();
     void smartListsChanged();
     void configuredChanged();
     void readyChanged();
@@ -119,6 +130,8 @@ private:
     bool m_syncAfterPush;
     bool m_showCompleted;
     bool m_showCancelled;
+    QString m_sortKey;
+    QString m_sortOrder;
     bool m_ready;
 };
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A medium field icon on the 112 canvas for tags (plural): a primary tag
+     in front with a second stacked tag silhouette behind it at 60% opacity. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <path d="M23 32 H62 L84 60 L62 88 H23 A5 5 0 0 1 18 83 V37 A5 5 0 0 1 23 32 Z"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="36" cy="60" r="6" fill="none" stroke="#ffffff" stroke-width="4" stroke-opacity="0.6"/>
+  <path d="M34 22 H70 L94 52 L73 79"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.6"/>
+</svg>

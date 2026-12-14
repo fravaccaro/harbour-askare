@@ -963,6 +963,50 @@
         <source>Start within</source>
         <translation>Inizia entro</translation>
     </message>
+    <message>
+        <source>App default</source>
+        <translation>Predefinito dell&apos;app</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <source>Ascending</source>
+        <translation>Ascendente</translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation>Discendente</translation>
+    </message>
+    <message>
+        <source>Sorting</source>
+        <translation>Ordinamento</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>Ordina per</translation>
+    </message>
+    <message>
+        <source>Top-level only</source>
+        <translation>Solo principali</translation>
+    </message>
+    <message>
+        <source>Subtasks only</source>
+        <translation>Solo sottoattività</translation>
+    </message>
+    <message>
+        <source>All tasks</source>
+        <translation>Tutte le attività</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Mostra</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation>Ordinamento</translation>
+    </message>
 </context>
 <context>
     <name>SearchPage</name>
@@ -1016,6 +1060,10 @@
             <numerusform>Filtro (%n)</numerusform>
             <numerusform>Filtri (%n)</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Edit smart list</source>
+        <translation>Modifica elenco intelligente</translation>
     </message>
 </context>
 <context>
@@ -1087,6 +1135,18 @@
     <message>
         <source>Custom repeat rule</source>
         <translation>Regola personalizzata</translation>
+    </message>
+    <message>
+        <source>The tasks on this device could not be removed.</source>
+        <translation>Impossibile rimuovere le attività da questo dispositivo.</translation>
+    </message>
+    <message>
+        <source>The tasks on this device could not be read.</source>
+        <translation>Impossibile leggere le attività da questo dispositivo.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save changes on this device. Storage may be full.</source>
+        <translation>Impossibile salvare le modifiche sul dispositivo. Lo spazio di archiviazione potrebbe essere esaurito.</translation>
     </message>
 </context>
 <context>
@@ -1173,6 +1233,87 @@
     <message>
         <source>Signed in as %1</source>
         <translation>Accesso eseguito come %1</translation>
+    </message>
+    <message>
+        <source>Due date</source>
+        <translation>Data di scadenza</translation>
+    </message>
+    <message>
+        <source>Start date</source>
+        <translation>Data di inizio</translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation>Priorità</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <source>Ascending</source>
+        <translation>Ascendente</translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation>Discendente</translation>
+    </message>
+    <message>
+        <source>Sorting</source>
+        <translation>Ordinamento</translation>
+    </message>
+    <message>
+        <source>Sort tasks by</source>
+        <translation>Ordina sottoattività per</translation>
+    </message>
+    <message>
+        <source>Default order for task lists. Smart lists can save their own.</source>
+        <translation>Ordine predefinito per gli elenchi. Gli elenchi intelligenti possono salvarne uno proprio.</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation>Ordinamento</translation>
+    </message>
+</context>
+<context>
+    <name>SignOutPage</name>
+    <message>
+        <source>Some local changes haven&apos;t synced to the server yet.</source>
+        <translation>Alcune modifiche locali non sono ancora state sincronizzate con il server.</translation>
+    </message>
+    <message>
+        <source>Sync and sign out</source>
+        <translation>Sincronizza ed esci</translation>
+    </message>
+    <message>
+        <source>Sign out anyway</source>
+        <translation>Esci comunque</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>Esci</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n task(s) have local changes not yet uploaded.</source>
+        <translation>
+            <numerusform>un&apos;attività ha modifiche non ancora caricate.</numerusform>
+            <numerusform>%n attività hanno modifiche non ancora caricate.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them also changed on the server and have a conflict to resolve.</source>
+        <translation>
+            <numerusform>una di queste è cambiata anche sul server e richiede di scegliere una versione.</numerusform>
+            <numerusform>%n di queste sono cambiate anche sul server e richiedono di scegliere una versione.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Signing out removes tasks from this device. Anything not yet synced will be lost, while notes already on the server stay safe.</source>
+        <translation>Disconnettendoti rimuoverai le attività da questo dispositivo. Le modifiche non sincronizzate andranno perse, mentre quelle già sul server resteranno al sicuro.</translation>
+    </message>
+    <message>
+        <source>To upload everything before signing out, choose Sync and sign out from the menu.</source>
+        <translation>Usa Sincronizza ed esci nel menu per caricare tutto prima di disconnetterti.</translation>
     </message>
 </context>
 <context>
@@ -1630,6 +1771,10 @@
         <source>Completing repeating task</source>
         <translation>Completamento attività ricorrente</translation>
     </message>
+    <message>
+        <source>under %1</source>
+        <translation>in %1</translation>
+    </message>
 </context>
 <context>
     <name>TasksPage</name>
@@ -1664,6 +1809,10 @@
     <message>
         <source>Search</source>
         <translation>Cerca</translation>
+    </message>
+    <message>
+        <source>Edit smart list</source>
+        <translation>Modifica elenco intelligente</translation>
     </message>
 </context>
 <context>
