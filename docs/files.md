@@ -34,7 +34,7 @@ A task you have open in the editor is no different: the version is the one it ha
 
 ### A task moved on the server
 
-Moving a task to another list is a delete and a create on the server, so a task moved from the web page or from another device looks at first like one that was deleted. It is not: Askare knows it by its uid, so a task you had open in the editor is written into the task where it now lives, in its new list, rather than put back into the old one as a second copy. A move that also changed the task is the ordinary question - both versions to choose from - and the list you did not touch stays untouched.
+Moving a task to another list is a delete and a create on the server, so a task moved from the web page or from another device looks at first like one that was deleted. It is not: Askare knows it by its uid, so a task you had open in the editor is written into the task where it now lives, in its new list, rather than put back into the old one as a second copy. A move that also changed the task is the ordinary question - both versions to choose from - and the list you did not touch stays untouched. A task whose page is simply open follows it, too: the next refresh finds it gone from the old list, and the page moves to the list it is in now.
 
 ### A task deleted on the server
 

@@ -34,8 +34,12 @@ public:
     // an edit of its own made against a version the server no longer holds.
     // The pull is one write: where the device refuses any of it, nothing of it
     // is kept and no clash is reported, the cache being as it was before.
+    // `gone` is given the rows the listing no longer carried and that were
+    // therefore dropped, with their identity, so the pull can tell a task
+    // another client carried to another list from one deleted there.
     QVector<RemoteTask> mergeRemote(const QString &calendarHref,
-                                    const QVector<RemoteTask> &tasks);
+                                    const QVector<RemoteTask> &tasks,
+                                    QVector<LocalTask> *gone = 0);
     // Every task, whatever its place in the tree. Reminders and the cover
     // counts rely on this staying flat.
     QVector<LocalTask> tasks(const QString &calendarHref = QString()) const;
@@ -99,7 +103,8 @@ private:
     LocalTask taskOfUid(const QString &uid) const;
     bool clashesWith(const RemoteTask &remote) const;
     bool upsertRemoteTask(const QString &calendarHref, const RemoteTask &task);
-    bool dropMissing(const QString &calendarHref, const QStringList &keep);
+    bool dropMissing(const QString &calendarHref, const QStringList &keep,
+                     QVector<LocalTask> *gone);
     // Runs a group of writes as one: answers whether the device took all of
     // them, and leaves the database as it was when it did not.
     bool inTransaction(const std::function<bool()> &writes);

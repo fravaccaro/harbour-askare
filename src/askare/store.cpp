@@ -571,14 +571,19 @@ bool Store::upsertRemoteTask(const QString &calendarHref, const RemoteTask &remo
     return upsertLocal(next);
 }
 
-bool Store::dropMissing(const QString &calendarHref, const QStringList &keep)
+// The rows the listing no longer carries, dropped from the cache. One still
+// owed here is not among them: the server has not been told about it, so its
+// absence says nothing. `gone` collects what went, with the uid it names, so
+// that a pull can tell a task carried to another list from one deleted here.
+bool Store::dropMissing(const QString &calendarHref, const QStringList &keep,
+                        QVector<LocalTask> *gone)
 {
     if (!isOpen())
         return false;
 
     QSqlQuery query(m_db);
-    query.prepare(QStringLiteral("SELECT href, dirty FROM tasks"
-                                 " WHERE calendar_href = :calendar AND deleted = 0"));
+    query.prepare(taskColumns() + QStringLiteral(" WHERE calendar_href = :calendar"
+                                                 " AND deleted = 0"));
     query.bindValue(QStringLiteral(":calendar"), calendarHref);
     if (!query.exec())
         return false;
@@ -586,18 +591,22 @@ bool Store::dropMissing(const QString &calendarHref, const QStringList &keep)
     QSqlQuery drop(m_db);
     drop.prepare(QStringLiteral("DELETE FROM tasks WHERE href = :href"));
     while (query.next()) {
-        if (query.value(1).toInt() != 0 || keep.contains(query.value(0).toString()))
+        const LocalTask task = readTask(query);
+        if (task.dirty || keep.contains(task.href))
             continue;
-        drop.bindValue(QStringLiteral(":href"), query.value(0).toString());
+        drop.bindValue(QStringLiteral(":href"), task.href);
         if (!drop.exec())
             return false;
+        if (gone)
+            gone->append(task);
     }
 
     return true;
 }
 
 QVector<RemoteTask> Store::mergeRemote(const QString &calendarHref,
-                                       const QVector<RemoteTask> &tasks)
+                                       const QVector<RemoteTask> &tasks,
+                                       QVector<LocalTask> *gone)
 {
     QVector<RemoteTask> clashes;
     if (!isOpen())
@@ -607,6 +616,10 @@ QVector<RemoteTask> Store::mergeRemote(const QString &calendarHref,
     for (const RemoteTask &task : tasks)
         keep.append(task.href);
 
+    // Collected as the pull goes, and handed over only once it has landed: a
+    // device that refused the whole of it dropped nothing, and saying that it
+    // had would have the pull follow a task to a row it never wrote.
+    QVector<LocalTask> dropped;
     const bool applied = inTransaction([&]() {
         for (const RemoteTask &task : tasks) {
             if (clashesWith(task))
@@ -614,7 +627,7 @@ QVector<RemoteTask> Store::mergeRemote(const QString &calendarHref,
             else if (!upsertRemoteTask(calendarHref, task))
                 return false;
         }
-        return dropMissing(calendarHref, keep);
+        return dropMissing(calendarHref, keep, &dropped);
     });
 
     // A pull the device would not take is left for the next one rather than
@@ -623,6 +636,9 @@ QVector<RemoteTask> Store::mergeRemote(const QString &calendarHref,
     // every refresh. What the user's own writes meet is said at the edit.
     if (!applied)
         return QVector<RemoteTask>();
+
+    if (gone)
+        gone->append(dropped);
 
     return clashes;
 }

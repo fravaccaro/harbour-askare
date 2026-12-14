@@ -205,6 +205,10 @@ private:
     // took it: what it refused is still where it was.
     bool moveSubtree(const QString &href, const QString &calendarHref);
     void fetchNextCalendar();
+    // Announces what the pull dropped and found again elsewhere, once every
+    // calendar has been read: a task that moved is a task whose page has to
+    // move with it, and one that is nowhere is a task deleted elsewhere.
+    void followGone();
     void pushNext();
     void finishSync();
     void pushDirty();
@@ -250,6 +254,12 @@ private:
     QTimer m_dayTimer;
     QVector<CalendarInfo> m_pendingCalendars;
     QVector<LocalTask> m_pendingUploads;
+    // Tasks a pull no longer found in their list, kept until it has read every
+    // calendar: a task another client carried to another list is gone from one
+    // and found under the same uid in another, and a page holding it follows.
+    // Kept across a run that failed half-way, since the list it went to may not
+    // have been read yet.
+    QVector<LocalTask> m_gone;
     // The task the write now on the wire was built from. The answer is taken
     // against this rather than against the row, which the user may have
     // edited again while that answer was on its way.

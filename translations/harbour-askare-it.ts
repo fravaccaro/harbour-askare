@@ -1136,6 +1136,14 @@
         <source>Custom repeat rule</source>
         <translation>Regola personalizzata</translation>
     </message>
+    <message>
+        <source>The change could not be saved on this device. There may be no room left for the tasks.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The tasks on this device could not be removed.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>
@@ -1260,6 +1268,47 @@
     </message>
     <message>
         <source>Direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SignOutPage</name>
+    <message>
+        <source>What was waiting has not reached the server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sync and sign out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign out anyway</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation type="unfinished">Esci</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n task(s) here with a change the server has not been told about.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them changed on the server as well, with a version to choose.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Signing out removes the tasks from this phone. The server keeps what has already reached it, and anything waiting here is lost.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sync and sign out, in the menu, sends what is waiting first and leaves only once the server has all of it.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

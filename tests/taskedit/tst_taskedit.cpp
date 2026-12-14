@@ -27,11 +27,13 @@ QString calendarOf(const QString &todos)
             + todos + QStringLiteral("END:VCALENDAR\r\n");
 }
 
-// A task that does not repeat, with whatever else the file is given.
-QString plainFile(const QString &summary, const QString &extra)
+// A task that does not repeat, with whatever else the file is given. The uid
+// is "plant" unless a pull needs more than one task to tell apart.
+QString plainFile(const QString &summary, const QString &extra,
+                  const QString &uid = QStringLiteral("plant"))
 {
     return calendarOf(QStringLiteral("BEGIN:VTODO\r\n"
-                                     "UID:plant\r\n"
+                                     "UID:") + uid + QStringLiteral("\r\n"
                                      "SUMMARY:") + summary + QStringLiteral("\r\n"
                                      "DTSTAMP:20261214T090000Z\r\n"
                                      "DUE;VALUE=DATE:20261220\r\n")
@@ -182,6 +184,7 @@ private slots:
     void theOfferedMarkIsClearedByAnAnswer();
     void aRefusedMarkIsAnswered();
     void countsWhatTheServerHasNotBeenTold();
+    void aPullReportsTheTasksItNoLongerFinds();
 
 private:
     Store m_store;
@@ -748,6 +751,58 @@ void TestTaskEdit::countsWhatTheServerHasNotBeenTold()
 
     QVERIFY(m_store.markClean(Href, QStringLiteral("v2")));
     QCOMPARE(m_store.dirtyCount(), 0);
+}
+
+// A task the listing no longer carries is reported with the uid it names, which
+// is what lets the pull tell one carried to another list from one deleted here.
+// A row still owed here is not reported at all - the server has not been told
+// about it, so its absence says nothing - and a pull the device refused says
+// nothing either, having dropped nothing.
+void TestTaskEdit::aPullReportsTheTasksItNoLongerFinds()
+{
+    const QString first = plainFile(QStringLiteral("Water the plants"), QString());
+    const QString second = plainFile(QStringLiteral("Sweep the path"), QString(),
+                                     QStringLiteral("seed"));
+    const QString secondHref = QStringLiteral("/calendars/fra/plants/seed.ics");
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v1"), first),
+                                 remoteAt(secondHref, QStringLiteral("v1"), second)})
+            .isEmpty());
+
+    // Owed here: the pull may not drop it, and has nothing to report.
+    LocalTask mine = m_store.task(secondHref);
+    mine.summary = QStringLiteral("Sweep the path, later");
+    mine.dirty = true;
+    QVERIFY(m_store.upsertLocal(mine));
+
+    QVector<LocalTask> gone;
+    QVERIFY(m_store.mergeRemote(CalendarHref, {remote(QStringLiteral("v1"), first)},
+                                &gone).isEmpty());
+    QVERIFY(gone.isEmpty());
+    QCOMPARE(m_store.task(secondHref).summary, QStringLiteral("Sweep the path, later"));
+
+    // Settled, so the same listing drops it, and the pull says what went.
+    QVERIFY(m_store.markClean(secondHref, QStringLiteral("v1")));
+    gone.clear();
+    QVERIFY(m_store.mergeRemote(CalendarHref, {remote(QStringLiteral("v1"), first)},
+                                &gone).isEmpty());
+    QCOMPARE(gone.size(), 1);
+    QCOMPARE(gone.first().href, secondHref);
+    QCOMPARE(gone.first().uid, QStringLiteral("seed"));
+    QVERIFY(m_store.task(secondHref).href.isEmpty());
+
+    // A pull the device refused part of dropped nothing, and says nothing: the
+    // rollback leaves the task where the report would have said it had gone.
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v1"), first),
+                                 remoteAt(secondHref, QStringLiteral("v1"), second)})
+            .isEmpty());
+    QVERIFY(refuseWrites(true));
+    gone.clear();
+    QVERIFY(m_store.mergeRemote(CalendarHref, {remote(QStringLiteral("v2"), first)},
+                                &gone).isEmpty());
+    QVERIFY(gone.isEmpty());
+    QCOMPARE(m_store.task(secondHref).href, secondHref);
 }
 
 int main(int argc, char *argv[])

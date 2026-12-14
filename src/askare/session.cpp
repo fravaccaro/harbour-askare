@@ -478,6 +478,7 @@ void Session::logout()
     m_dav.abandon();
     m_pendingUploads.clear();
     m_pendingCalendars.clear();
+    m_gone.clear();
     m_inFlight = LocalTask();
     m_currentCalendarHref.clear();
     m_pushOnly = false;
@@ -566,6 +567,7 @@ void Session::onCalendars(const QVector<CalendarInfo> &calendars)
 void Session::fetchNextCalendar()
 {
     if (m_pendingCalendars.isEmpty()) {
+        followGone();
         m_pendingUploads = withoutConflicts(m_store->dirtyTasks());
         pushNext();
         return;
@@ -578,7 +580,8 @@ void Session::fetchNextCalendar()
 
 void Session::onTodos(const QVector<RemoteTask> &tasks)
 {
-    const QVector<RemoteTask> clashes = m_store->mergeRemote(m_currentCalendarHref, tasks);
+    const QVector<RemoteTask> clashes =
+            m_store->mergeRemote(m_currentCalendarHref, tasks, &m_gone);
     for (const RemoteTask &remote : clashes)
         noteConflict(remote);
 
@@ -935,6 +938,23 @@ void Session::onDavFailed(const QString &error)
     // a run that keeps failing is retried once rather than over and over.
     if (m_pushDeferred)
         pushDirty();
+}
+
+// A task the pull no longer found in its list is not always gone: another
+// client may have carried it to another list, where the same uid names it, and
+// the row it went to is the task. A page showing it follows, which is what
+// keeps some other client's move from leaving a page on a task that is not
+// there any more. A uid the store does not hold anywhere is a task deleted
+// elsewhere: there is no page to follow it to, and nothing is said of it here.
+void Session::followGone()
+{
+    const QVector<LocalTask> gone = m_gone;
+    m_gone.clear();
+    for (const LocalTask &task : gone) {
+        const LocalTask moved = m_store->taskForEdit(task.href, task.uid);
+        if (!moved.href.isEmpty() && moved.href != task.href)
+            emit taskMoved(task.href, moved.href);
+    }
 }
 
 void Session::pushDirty()
