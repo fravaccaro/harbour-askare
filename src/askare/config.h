@@ -27,6 +27,8 @@ class Config : public QObject
                NOTIFY showCancelledChanged)
     Q_PROPERTY(QString sortKey READ sortKey WRITE setSortKey NOTIFY sortKeyChanged)
     Q_PROPERTY(QString sortOrder READ sortOrder WRITE setSortOrder NOTIFY sortOrderChanged)
+    Q_PROPERTY(QString defaultList READ defaultList WRITE setDefaultList
+               NOTIFY defaultListChanged)
     Q_PROPERTY(bool configured READ isConfigured NOTIFY configuredChanged)
     Q_PROPERTY(bool ready READ isReady NOTIFY readyChanged)
     Q_PROPERTY(QString secretsError READ secretsError NOTIFY secretsErrorChanged)
@@ -71,6 +73,11 @@ public:
     QString sortOrder() const { return m_sortOrder; }
     void setSortOrder(const QString &order);
 
+    // The view Askare opens on: empty for All, a built-in view's own name, a
+    // saved search as "smart:<id>", or the href of a task list.
+    QString defaultList() const { return m_defaultList; }
+    void setDefaultList(const QString &view);
+
     // The saved search filter sets, each as { id, name, filters }, in the order
     // they were saved. They are a preference of this device, not server data,
     // so they outlive a sign-out the way the list settings above do.
@@ -104,6 +111,7 @@ signals:
     void showCancelledChanged();
     void sortKeyChanged();
     void sortOrderChanged();
+    void defaultListChanged();
     void smartListsChanged();
     void configuredChanged();
     void readyChanged();
@@ -132,6 +140,7 @@ private:
     bool m_showCancelled;
     QString m_sortKey;
     QString m_sortOrder;
+    QString m_defaultList;
     bool m_ready;
 };
 

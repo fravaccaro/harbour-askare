@@ -34,6 +34,11 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
+    // The id a row was filed under, so a view kept as a preference can name it
+    // rather than a name that may change.
+    Q_INVOKABLE int idAt(int row) const;
+    Q_INVOKABLE QString nameAt(int row) const;
+
 public slots:
     void reload();
 

@@ -45,6 +45,8 @@ class Session : public QObject
                NOTIFY showCancelledTasksChanged)
     Q_PROPERTY(QString sortKey READ sortKey WRITE setSortKey NOTIFY sortKeyChanged)
     Q_PROPERTY(QString sortOrder READ sortOrder WRITE setSortOrder NOTIFY sortOrderChanged)
+    Q_PROPERTY(QString defaultList READ defaultList WRITE setDefaultList
+               NOTIFY defaultListChanged)
     Q_PROPERTY(int openCount READ openCount NOTIFY coverChanged)
     Q_PROPERTY(int currentCount READ currentCount NOTIFY coverChanged)
     Q_PROPERTY(int todayCount READ todayCount NOTIFY coverChanged)
@@ -80,6 +82,7 @@ public:
     bool showCancelledTasks() const;
     QString sortKey() const;
     QString sortOrder() const;
+    QString defaultList() const;
     int openCount() const;
     int currentCount() const;
     int todayCount() const;
@@ -167,6 +170,7 @@ signals:
     void showCancelledTasksChanged();
     void sortKeyChanged();
     void sortOrderChanged();
+    void defaultListChanged();
     void coverChanged();
     void tasksChanged();
     void conflictsChanged();
@@ -186,6 +190,7 @@ public slots:
     void setShowCancelledTasks(bool show);
     void setSortKey(const QString &key);
     void setSortOrder(const QString &order);
+    void setDefaultList(const QString &view);
 
 private:
     void setBusy(bool busy);
@@ -198,6 +203,15 @@ private:
     void applyShowCompleted();
     void applyShowCancelled();
     void applySort();
+    // Opens the view the settings name as the default. Called as the app comes
+    // up and whenever the choice is changed; never by a sync, which must leave
+    // the view the user is on alone.
+    void applyDefaultList();
+    void applySmartListDefault(int id);
+    void applyCalendarDefault(const QString &href);
+    // Lets go of a view or a default naming a task list the server no longer
+    // lists, as the list is read.
+    void settleGoneCalendar(const QVector<CalendarInfo> &calendars);
     void syncIfStartupWanted();
     void reloadModels();
     bool dropTask(const LocalTask &task);

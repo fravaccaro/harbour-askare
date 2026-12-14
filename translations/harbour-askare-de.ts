@@ -296,8 +296,8 @@
         <translation>Intelligente Listen</translation>
     </message>
     <message>
-        <source>Add smart list</source>
-        <translation type="unfinished"></translation>
+        <source>New smart list</source>
+        <translation type="unfinished">Neue intelligente Liste</translation>
     </message>
 </context>
 <context>
@@ -1302,6 +1302,34 @@
     </message>
     <message>
         <source>Order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation type="unfinished">Alle</translation>
+    </message>
+    <message>
+        <source>Important</source>
+        <translation type="unfinished">Wichtig</translation>
+    </message>
+    <message>
+        <source>Current</source>
+        <translation type="unfinished">Aktuell</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation type="unfinished">Heute</translation>
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation type="unfinished">Erledigt</translation>
+    </message>
+    <message>
+        <source>Default list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The list shown when Askare opens.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

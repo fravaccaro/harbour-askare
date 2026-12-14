@@ -43,6 +43,8 @@ All and the view of one list count a subtask behind its parent; Current, Today a
 
 **Show completed tasks**, on the settings page, decides whether All and the view of one list keep finished tasks in sight. It is on to begin with. Turning it off leaves only open tasks there; the Completed view still shows them all.
 
+**Default list**, on the settings page, chooses what Askare opens on when it starts: All, one of the views above, a smart list, or one of the task lists of the server. The task list follows as soon as a choice is made, and All is the default. Deleting the smart list it names, or a task list the server no longer has, leaves it on All rather than naming nothing.
+
 ## Cancelled tasks
 
 A task whose status is **Cancelled** asks for nothing further, so it counts as neither open nor done. It stays out of Current, Today, Important and the **To do** group, and the counts beside All and beside each list pass over it. The **Completed** view always keeps it, though, in a **Cancelled** section below the finished tasks, so cancelled work is never lost from sight.

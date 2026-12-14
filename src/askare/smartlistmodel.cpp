@@ -37,6 +37,20 @@ int SmartListModel::rowCount(const QModelIndex &parent) const
     return parent.isValid() ? 0 : m_items.size();
 }
 
+int SmartListModel::idAt(int row) const
+{
+    if (row < 0 || row >= m_items.size())
+        return -1;
+    return idOf(m_items.at(row));
+}
+
+QString SmartListModel::nameAt(int row) const
+{
+    if (row < 0 || row >= m_items.size())
+        return QString();
+    return m_items.at(row).value(QLatin1String(NameKey)).toString();
+}
+
 QHash<int, QByteArray> SmartListModel::roleNames() const
 {
     QHash<int, QByteArray> roles;

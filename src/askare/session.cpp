@@ -4,6 +4,7 @@
 #include <QTime>
 
 #include "calendarmodel.h"
+#include "defaultlist.h"
 #include "ics.h"
 #include "markdown.h"
 #include "recurrence.h"
@@ -141,6 +142,7 @@ Session::Session(Config *config, Store *store, CalendarModel *calendars,
     connect(m_config, &Config::sortOrderChanged, this, &Session::sortOrderChanged);
     connect(m_config, &Config::sortKeyChanged, this, &Session::applySort);
     connect(m_config, &Config::sortOrderChanged, this, &Session::applySort);
+    connect(m_config, &Config::defaultListChanged, this, &Session::defaultListChanged);
     connect(m_config, &Config::smartListsChanged, m_smartLists, &SmartListModel::reload);
     connect(m_config, &Config::readyChanged, this, &Session::syncIfStartupWanted);
     // A file that cannot be brought to the schema this version reads leaves the
@@ -154,8 +156,10 @@ Session::Session(Config *config, Store *store, CalendarModel *calendars,
     applyShowCompleted();
     applyShowCancelled();
     applySort();
-    if (m_config->isReady() && m_config->isConfigured())
+    if (m_config->isReady() && m_config->isConfigured()) {
         applyCredentials();
+        applyDefaultList();
+    }
     applySyncTimer();
     applyDayTimer();
     syncIfStartupWanted();
@@ -276,9 +280,68 @@ void Session::setSortOrder(const QString &order)
     m_config->setSortOrder(order);
 }
 
+QString Session::defaultList() const
+{
+    return m_config->defaultList();
+}
+
+// Chosen from the settings page, so the view follows at once. A value already
+// in force is left be, lest re-picking it pulls a view the user has since moved.
+void Session::setDefaultList(const QString &view)
+{
+    if (view == m_config->defaultList())
+        return;
+
+    m_config->setDefaultList(view);
+    applyDefaultList();
+}
+
 void Session::applySort()
 {
     m_tasks->setDefaultSort(m_config->sortKey(), m_config->sortOrder());
+}
+
+void Session::applyDefaultList()
+{
+    const QString view = m_config->defaultList();
+    if (view.isEmpty())
+        m_tasks->showAll();
+    else if (view == QLatin1String("current"))
+        m_tasks->showCurrent();
+    else if (view == QLatin1String("today"))
+        m_tasks->showToday();
+    else if (view == QLatin1String("important"))
+        m_tasks->showImportant();
+    else if (view == QLatin1String("completed"))
+        m_tasks->showCompleted();
+    else if (view.startsWith(QLatin1String("smart:")))
+        applySmartListDefault(view.mid(6).toInt());
+    else
+        applyCalendarDefault(view);
+}
+
+// A saved search the view opens on, by the id it was filed under, so a rename
+// does not lose it. A set deleted since leaves the list on All.
+void Session::applySmartListDefault(int id)
+{
+    const QString name = m_config->smartListName(id);
+    if (name.isEmpty()) {
+        m_tasks->showAll();
+        return;
+    }
+    m_tasks->showSmart(id, name, m_config->smartListFilters(id));
+}
+
+// A task list the view opens on, by href. One the device does not hold - a list
+// gone since, or a fresh sign-in before the first sync has read them - leaves
+// the list on All.
+void Session::applyCalendarDefault(const QString &href)
+{
+    const QString name = m_calendars->nameOfHref(href);
+    if (name.isEmpty())
+        m_tasks->showAll();
+    else
+        m_tasks->showCalendar(href, name);
 }
 
 void Session::applySyncTimer()
@@ -359,6 +422,11 @@ void Session::deleteSmartList(int id)
     // The view would otherwise go on showing a set that no longer exists.
     if (m_tasks->smartListId() == id)
         m_tasks->showAll();
+    // A default naming the set goes with it, rather than pointing at whatever
+    // set next climbs to its id. Written straight to the config, so a view the
+    // user is on rather than the one being deleted is not pulled to All.
+    if (m_config->defaultList() == QStringLiteral("smart:") + QString::number(id))
+        m_config->setDefaultList(QString());
     m_config->removeSmartList(id);
 }
 
@@ -435,8 +503,10 @@ void Session::applyCredentials()
 void Session::onConfiguredChanged()
 {
     emit configuredChanged();
-    if (m_config->isConfigured())
+    if (m_config->isConfigured()) {
         applyCredentials();
+        applyDefaultList();
+    }
     applySyncTimer();
     syncIfStartupWanted();
 }
@@ -563,8 +633,24 @@ void Session::onHome(const QString &href)
 void Session::onCalendars(const QVector<CalendarInfo> &calendars)
 {
     m_store->replaceCalendars(calendars);
+    settleGoneCalendar(calendars);
     m_pendingCalendars = calendars;
     fetchNextCalendar();
+}
+
+// A task list the server no longer lists - removed in Nextcloud, say - takes
+// with it the view showing it and a default naming it: the view falls back to
+// All and the default is let go of, rather than left naming nothing. Read as
+// the list is, before the calendars and their tasks are pulled.
+void Session::settleGoneCalendar(const QVector<CalendarInfo> &calendars)
+{
+    if (m_tasks->filter() == QLatin1String("calendar")
+            && !DefaultList::listsCalendar(calendars, m_tasks->calendarHref()))
+        m_tasks->showAll();
+
+    const QString view = m_config->defaultList();
+    if (DefaultList::namesCalendar(view) && !DefaultList::listsCalendar(calendars, view))
+        m_config->setDefaultList(QString());
 }
 
 void Session::fetchNextCalendar()

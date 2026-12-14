@@ -63,6 +63,7 @@ Config::Config(QObject *parent)
                  || sortKey == QLatin1String("name")) ? sortKey : QStringLiteral("due");
     m_sortOrder = m_settings.value(QStringLiteral("lists/sortOrder")).toString()
             == QLatin1String("desc") ? QStringLiteral("desc") : QStringLiteral("asc");
+    m_defaultList = m_settings.value(QStringLiteral("lists/defaultList")).toString();
     loadSmartLists();
     connect(&m_secrets, &SecretsStore::loaded, this, &Config::applyStoredPassword);
     connect(&m_secrets, &SecretsStore::failed, this, [this](const QString &error) {
@@ -229,6 +230,19 @@ void Config::setSortOrder(const QString &order)
     m_sortOrder = next;
     store(QStringLiteral("lists/sortOrder"), m_sortOrder);
     emit sortOrderChanged();
+}
+
+// The value is a view the session knows how to open rather than a setting it
+// validates here: one naming a list the device no longer has falls back to All
+// when it is applied.
+void Config::setDefaultList(const QString &view)
+{
+    if (view == m_defaultList)
+        return;
+
+    m_defaultList = view;
+    store(QStringLiteral("lists/defaultList"), m_defaultList);
+    emit defaultListChanged();
 }
 
 void Config::loadSmartLists()

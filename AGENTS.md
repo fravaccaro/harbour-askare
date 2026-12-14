@@ -98,6 +98,7 @@ This document is a living contract. Keeping it accurate is part of the implement
 | `src/askare/recurrence.*` | The RRULE of a repeating task and the days it names |
 | `src/askare/sharedtext.*` | Text and addresses shared from other apps, made fit for a task |
 | `src/askare/store.*` | SQLite copy of lists and tasks |
+| `src/askare/defaultlist.*` | What the view the app opens on names, and whether the server still lists it |
 | `src/askare/taskedit.*` | What a save composes: the file an edit is written over, the version it offers, and the repeat object the editor shows |
 | `src/askare/session.*` | QML-facing controller |
 | `src/askare/calendarmodel.*` | Task list model |
@@ -119,6 +120,8 @@ Networking and ICS stay in C++. Pages bind to `Askare`, `Calendars`, `Tasks`, an
 A list model is brought to its new contents **in place** - insert, move, remove and `dataChanged`, matched on a stable key - and never through `beginResetModel()`. A reset destroys every delegate, and a delegate is where a Silica remorse lives, so a reload would throw away a delete the user had already begun on another row.
 
 Ordering is part of a saved view: `TaskModel` sorts inside the fixed To do, Completed and Cancelled groups, using a smart list's saved `sort`/`sortOrder` or the global default. A concrete sort counts as a filter; **App default** does not.
+
+The view Askare opens on is a preference of this device: `Config::defaultList()` holds All (empty), a built-in view's name, `smart:<id>`, or a calendar href. `Session::applyDefaultList()` opens it as the app comes up and when it is chosen, and never on a pull, which must leave the view the user is on alone. A saved search is named by the id it was filed under, and one deleted from the Lists page takes its default with it; a task list the server no longer lists, seen as a pull reads the calendars (`DefaultList::listsCalendar()`), takes the view showing it back to All and the default naming it with it, rather than leaving either naming nothing.
 
 A repeating task is **one resource**: a master VTODO with its `RRULE`, and one component per occurrence that an override carries, marked by `RECURRENCE-ID`. `Ics::rewrite()` takes on the fields of the master alone and leaves an override byte for byte as it arrived, since an override is another client's record of that occurrence. What the views read is the first occurrence still open - `Ics::standing()` - so completing one is `Ics::completion()` (an override written, the master moved on or closed, `COUNT` stepped down) and undoing it is `Ics::reopening()`. Closing the whole series is `Ics::seriesCompletion()`: the master is completed at the current occurrence and keeps the rule, with no override written; reopening then opens the master again, removing a completed override only when it names the master's own day. Stored `due` stays the master's, which is the occurrence open today because completion moves it forward. Today is a date rather than a sync, so `Session::applyDayTimer()` reloads the views at local midnight. The editor writes a rule as a plain repeat object through `TaskEdit::compose()`; a rule outside the supported subset, or one the dialog cannot carry whole, is shown as a custom repeat and left untouched.
 

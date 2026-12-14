@@ -11,6 +11,7 @@ Page {
     readonly property var sortOrders: ["asc", "desc"]
     readonly property var sortOrderIcons: orderIconsFor(Askare.sortKey)
     readonly property var sortOrderLabels: orderLabelsFor(Askare.sortKey)
+    readonly property var defaultListOptions: buildDefaultListOptions()
 
     function orderLabelsFor(key) {
         if (key === "priority")
@@ -51,6 +52,41 @@ Page {
         return minutes === 0 ? qsTr("Off") : qsTr("Every %n minute(s)", "", minutes);
     }
 
+    // The Default list combobox offers All, the four built-in views, the saved
+    // searches, then the task lists of the server. The choices carry the value
+    // Askare.defaultList keeps: "" for All, a view's own name, "smart:<id>", or
+    // a calendar href.
+    function viewOptions() {
+        return [{ "value": "", "text": qsTr("All") }, { "value": "important", "text": qsTr("Important") }, { "value": "current", "text": qsTr("Current") }, { "value": "today", "text": qsTr("Today") }, { "value": "completed", "text": qsTr("Completed") }];
+    }
+
+    function buildDefaultListOptions() {
+        var out = page.viewOptions();
+        for (var i = 0; i < SmartLists.count; ++i)
+            out.push({ "value": "smart:" + SmartLists.idAt(i), "text": SmartLists.nameAt(i) });
+        for (var j = 0; j < Calendars.count; ++j) {
+            var href = Calendars.hrefAt(j);
+            out.push({ "value": href, "text": Calendars.nameOfHref(href) });
+        }
+        return out;
+    }
+
+    function defaultListIndex(value) {
+        var options = page.buildDefaultListOptions();
+        for (var i = 0; i < options.length; ++i) {
+            if (options[i].value === value)
+                return i;
+        }
+        return -1;
+    }
+
+    // The lists are read before this page can be reached, so the stored value
+    // resolves here; one naming something gone falls back to All.
+    function applyDefaultIndex() {
+        defaultListBox.currentIndex = Math.max(0, page.defaultListIndex(Askare.defaultList));
+        defaultListBox.ready = true;
+    }
+
     // Nothing is lost by leaving an account with nothing waiting, so that way
     // out keeps the remorse it always had. Where something is waiting - a
     // change, a delete, or a task whose two versions are still to be chosen
@@ -80,6 +116,35 @@ Page {
 
             SectionHeader {
                 text: qsTr("Lists")
+            }
+
+            ComboBox {
+                id: defaultListBox
+
+                property bool ready: false
+
+                width: parent.width
+                label: qsTr("Default list")
+                description: qsTr("The list shown when Askare opens.")
+                Component.onCompleted: page.applyDefaultIndex()
+                onCurrentIndexChanged: {
+                    if (ready && currentIndex >= 0 && currentIndex < page.defaultListOptions.length)
+                        Askare.defaultList = page.defaultListOptions[currentIndex].value;
+
+                }
+
+                menu: ContextMenu {
+                    Repeater {
+                        model: page.defaultListOptions
+
+                        MenuItem {
+                            text: modelData.text
+                        }
+
+                    }
+
+                }
+
             }
 
             TextSwitch {

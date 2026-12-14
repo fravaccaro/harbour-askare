@@ -296,8 +296,8 @@
         <translation>Elenchi intelligenti</translation>
     </message>
     <message>
-        <source>Add smart list</source>
-        <translation>Aggiungi elenco intelligente</translation>
+        <source>New smart list</source>
+        <translation>Nuovo elenco intelligente</translation>
     </message>
 </context>
 <context>
@@ -1305,6 +1305,34 @@
     <message>
         <source>Order</source>
         <translation>Ordinamento</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tutte</translation>
+    </message>
+    <message>
+        <source>Important</source>
+        <translation>Importanti</translation>
+    </message>
+    <message>
+        <source>Current</source>
+        <translation>Correnti</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>Oggi</translation>
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation>Completate</translation>
+    </message>
+    <message>
+        <source>Default list</source>
+        <translation>Lista predefinita</translation>
+    </message>
+    <message>
+        <source>The list shown when Askare opens.</source>
+        <translation>La lista mostrata all&apos;avvio di Askare.</translation>
     </message>
 </context>
 <context>

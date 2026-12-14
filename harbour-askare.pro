@@ -25,6 +25,7 @@ SOURCES += \
     src/askare/calendarmodel.cpp \
     src/askare/config.cpp \
     src/askare/davclient.cpp \
+    src/askare/defaultlist.cpp \
     src/askare/davxml.cpp \
     src/askare/httpclient.cpp \
     src/askare/ics.cpp \
@@ -45,6 +46,7 @@ HEADERS += \
     src/askare/calendarmodel.h \
     src/askare/config.h \
     src/askare/davclient.h \
+    src/askare/defaultlist.h \
     src/askare/davxml.h \
     src/askare/httpclient.h \
     src/askare/ics.h \
