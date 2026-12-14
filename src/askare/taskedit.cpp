@@ -279,7 +279,6 @@ LocalTask carried(const LocalTask &task, const QString &ics,
     out.due = fields.due;
     out.parentUid = fields.parentUid;
     out.priority = fields.priority;
-    out.percent = fields.percent;
     out.reminder = fields.reminder;
     out.status = fields.status;
     out.completed = fields.completed;

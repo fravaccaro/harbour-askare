@@ -80,9 +80,9 @@ The pulley menu offers **Refresh**, **Search** and **New task**. A new task star
 
 ### Sorting
 
-At the foot of the panel, **Sorting** chooses the order of the results: **Default (global)**, **Due date**, **Start date**, **Priority** or **Name**, with **Ascending** or **Descending**. Default follows the settings page; any other choice counts as a filter and is saved with the smart list. Missing dates and priorities stay last in both directions.
+At the foot of the panel, **Sorting** chooses the order of the results: **App default**, **Due date**, **Start date**, **Priority** or **Name**, with **Ascending** or **Descending**. Default follows the settings page; any other choice counts as a filter and is saved with the smart list. Missing dates and priorities stay last in both directions.
 
-**Clear filters** empties the panel and returns sorting to **Default (global)**. Leaving the search page clears the filters along with the text; a search worth keeping is saved as a [smart list](#smart-lists) first.
+**Clear filters** empties the panel and returns sorting to **App default**. Leaving the search page clears the filters along with the text; a search worth keeping is saved as a [smart list](#smart-lists) first.
 
 On the Lists page the pulley menu leads to **About**, **Settings** and **Refresh**. About shows the version, donations, translations, and the licence.
 

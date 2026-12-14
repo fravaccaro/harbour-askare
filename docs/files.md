@@ -48,7 +48,7 @@ Deleting such a task before the server has answered asks the server to delete it
 
 ## When the phone cannot keep a task
 
-The tasks live in a file on the phone, and a phone with no room left - or a file that cannot be written any more - is the one thing that can stand between an edit and being kept. Askare says so rather than pretending: *The change could not be saved on this device. There may be no room left for the tasks.*
+The tasks live in a file on the phone, and a phone with no room left - or a file that cannot be written any more - is the one thing that can stand between an edit and being kept. Askare says so rather than pretending: *Couldn't save changes on this device. Storage may be full.*
 
 A tick, a completed repeat or a delete that could not be kept stays as it was, and nothing is offered to the server that the phone did not keep. A task the editor could not keep is not lost with the dialog either: the editor opens again with the text still in it, so **Save** can be tried once there is room. Nothing already written is touched by the write that failed, and the task keeps the version it had - a task the server has taken is settled in one write, so a version that landed without its text cannot leave an edit nobody has seen.
 

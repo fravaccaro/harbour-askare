@@ -962,8 +962,8 @@
         <translation>Start within</translation>
     </message>
     <message>
-        <source>Default (global)</source>
-        <translation>Default (global)</translation>
+        <source>App default</source>
+        <translation>App default</translation>
     </message>
     <message>
         <source>Name</source>
@@ -986,10 +986,6 @@
         <translation>Sort by</translation>
     </message>
     <message>
-        <source>Direction</source>
-        <translation>Direction</translation>
-    </message>
-    <message>
         <source>Top-level only</source>
         <translation>Top-level only</translation>
     </message>
@@ -1003,6 +999,10 @@
     </message>
     <message>
         <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Order</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1135,11 +1135,15 @@
         <translation>Custom repeat rule</translation>
     </message>
     <message>
-        <source>The change could not be saved on this device. There may be no room left for the tasks.</source>
+        <source>The tasks on this device could not be removed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The tasks on this device could not be removed.</source>
+        <source>The tasks on this device could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save changes on this device. Storage may be full.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1261,18 +1265,18 @@
         <translation>Sort tasks by</translation>
     </message>
     <message>
-        <source>Used by the task lists. A smart list can save its own order.</source>
-        <translation>Used by the task lists. A smart list can save its own order.</translation>
+        <source>Default order for task lists. Smart lists can save their own.</source>
+        <translation>Default order for task lists. Smart lists can save their own.</translation>
     </message>
     <message>
-        <source>Direction</source>
-        <translation>Direction</translation>
+        <source>Order</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>SignOutPage</name>
     <message>
-        <source>What was waiting has not reached the server.</source>
+        <source>Some local changes haven&apos;t synced to the server yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1288,25 +1292,25 @@
         <translation type="unfinished">Sign out</translation>
     </message>
     <message numerus="yes">
-        <source>%n task(s) here with a change the server has not been told about.</source>
+        <source>%n task(s) have local changes not yet uploaded.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n of them changed on the server as well, with a version to choose.</source>
+        <source>%n of them also changed on the server and have a conflict to resolve.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <source>Signing out removes the tasks from this phone. The server keeps what has already reached it, and anything waiting here is lost.</source>
+        <source>Signing out removes tasks from this device. Anything not yet synced will be lost, while notes already on the server stay safe.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Sync and sign out, in the menu, sends what is waiting first and leaves only once the server has all of it.</source>
+        <source>To upload everything before signing out, choose Sync and sign out from the menu.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

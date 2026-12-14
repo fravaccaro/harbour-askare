@@ -193,7 +193,6 @@ ApplicationWindow {
             reopenTaskAgain.restart();
             return ;
         }
-
         var draft = unsavedTask;
         unsavedTask = null;
         pageStack.push(Qt.resolvedUrl("pages/TaskEditPage.qml"), draft);
@@ -284,6 +283,14 @@ ApplicationWindow {
     initialPage: Askare.ready ? (Askare.configured ? tasksPage : loginPage) : startPage
     cover: Qt.resolvedUrl("cover/CoverPage.qml")
     allowedOrientations: defaultAllowedOrientations
+    // A problem the app started with - the tasks on the device not being
+    // readable, say - is said once the window can show it: nothing listens
+    // before this.
+    Component.onCompleted: {
+        if (Askare.errorMessage !== "")
+            app.showToast(Askare.errorMessage);
+
+    }
 
     Timer {
         id: navigateAgain

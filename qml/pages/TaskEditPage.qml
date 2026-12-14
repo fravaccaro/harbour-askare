@@ -239,14 +239,15 @@ Dialog {
     // A custom rule is not the editor's to rewrite, so it is left out and the
     // stored rule survives the save.
     function editorFields() {
+        // The identity of the task on show: the uid is what finds it when
+        // another client has carried it to another list, and the version
+        // and the file are what its text was read from, so a task that
+        // moved under the dialog is followed and asked about rather than
+        // written over.
+
         var fields = {
             "href": page.href,
             "calendarHref": page.chosenCalendar(),
-            // The identity of the task on show: the uid is what finds it when
-            // another client has carried it to another list, and the version
-            // and the file are what its text was read from, so a task that
-            // moved under the dialog is followed and asked about rather than
-            // written over.
             "uid": page.uid,
             "version": page.version,
             "file": page.file,
@@ -283,6 +284,7 @@ Dialog {
         // window takes it back and opens an editor with it again.
         if (!Askare.saveTask(fields))
             page.keepDraft(fields);
+
     }
 
     // What the editor was holding, as the properties another editor takes. The

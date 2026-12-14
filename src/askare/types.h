@@ -60,7 +60,6 @@ struct LocalTask
     // UID of the parent task, empty when the task stands on its own.
     QString parentUid;
     int priority;
-    int percent;
     // Minutes before the due time, or -1 when the task has no reminder.
     int reminder;
     // Reminder stamp already notified, so a reminder fires only once.
@@ -76,7 +75,6 @@ struct LocalTask
 
     LocalTask()
         : priority(0)
-        , percent(0)
         , reminder(-1)
         , dirty(false)
         , deleted(false)

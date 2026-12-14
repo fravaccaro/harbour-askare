@@ -1,8 +1,13 @@
 #include <QtTest>
 
+#include <functional>
+
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 
 #include "ics.h"
@@ -151,6 +156,96 @@ bool refuseWrites(bool refused)
                 " BEGIN SELECT RAISE(ABORT, 'refused'); END"));
 }
 
+
+// Where the store keeps its database: the same place `store.cpp` works it out,
+// since the upgrade test has to write there before the store opens it.
+QString databasePath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+            + QStringLiteral("/askare.db");
+}
+
+// The store's connection is closed as closing the app closes it, so the open
+// after it is the one a launch makes: the upgrade happens between two of them.
+void closeStore()
+{
+    QSqlDatabase::database(QStringLiteral("askare"), false).close();
+}
+
+// A database file written by hand, as another version of the app - or a broken
+// one - would leave it. Every statement has to run: a file that was only half
+// written would make the tests say nothing about what they meant to.
+bool writeDatabase(const std::function<bool(QSqlDatabase &)> &write)
+{
+    QFile::remove(databasePath());
+    QDir().mkpath(QFileInfo(databasePath()).path());
+
+    bool written = false;
+    {
+        QSqlDatabase older = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"),
+                                                        QStringLiteral("older"));
+        older.setDatabaseName(databasePath());
+        if (older.open()) {
+            written = write(older);
+            older.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(QStringLiteral("older"));
+    return written;
+}
+
+// The database the first version of the app left: its schema and a row of
+// each, without any of the columns added since.
+bool buildOlderDatabase()
+{
+    return writeDatabase([](QSqlDatabase &older) {
+        QSqlQuery query(older);
+        const bool calendars = query.exec(QStringLiteral(
+                "CREATE TABLE calendars (href TEXT PRIMARY KEY, display_name TEXT,"
+                " ctag TEXT, sync_token TEXT)"));
+        const bool tasks = query.exec(QStringLiteral(
+                "CREATE TABLE tasks (href TEXT PRIMARY KEY, calendar_href TEXT,"
+                " uid TEXT, etag TEXT, ics TEXT, summary TEXT, description TEXT,"
+                " status TEXT, completed TEXT, due TEXT, priority INTEGER,"
+                " dirty INTEGER DEFAULT 0, deleted INTEGER DEFAULT 0)"));
+
+        QSqlQuery calendar(older);
+        calendar.prepare(QStringLiteral(
+                "INSERT INTO calendars (href, display_name) VALUES (?, ?)"));
+        calendar.addBindValue(CalendarHref);
+        calendar.addBindValue(QStringLiteral("Plants"));
+
+        QSqlQuery task(older);
+        task.prepare(QStringLiteral(
+                "INSERT INTO tasks (href, calendar_href, uid, etag, ics, summary,"
+                " status, due, priority, dirty, deleted)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+        task.addBindValue(Href);
+        task.addBindValue(CalendarHref);
+        task.addBindValue(QStringLiteral("plant"));
+        task.addBindValue(QStringLiteral("v1"));
+        task.addBindValue(plainFile(QStringLiteral("Water the plants"), QString()));
+        task.addBindValue(QStringLiteral("Water the plants"));
+        task.addBindValue(QStringLiteral("NEEDS-ACTION"));
+        task.addBindValue(QStringLiteral("20261220"));
+        task.addBindValue(5);
+        task.addBindValue(1);
+        task.addBindValue(0);
+
+        return calendars && tasks && calendar.exec() && task.exec();
+    });
+}
+
+// A tasks table the upgrade cannot bring up to this version: no href, which is
+// the key every read is done by, and no ALTER that could add it.
+bool buildBrokenDatabase()
+{
+    return writeDatabase([](QSqlDatabase &older) {
+        QSqlQuery query(older);
+        return query.exec(QStringLiteral("CREATE TABLE tasks (summary TEXT)"));
+    });
+}
+
 }
 
 class TestTaskEdit : public QObject
@@ -182,17 +277,79 @@ private slots:
     void aTaskTheServerNeverSawIsLetGoOfAtOnce();
     void theOfferedMarkSurvivesAnEdit();
     void theOfferedMarkIsClearedByAnAnswer();
+    void theOfferedMarkGoesWithAVersionAdopted();
     void aRefusedMarkIsAnswered();
     void countsWhatTheServerHasNotBeenTold();
+    void theRowSurvivesTheDatabaseRoundTrip();
+    void theColumnsFollowTheFile();
     void aPullReportsTheTasksItNoLongerFinds();
 
 private:
     Store m_store;
 };
 
+// The store opens on the database the first version of the app wrote, and the
+// upgrade adds every column the task table has gained since: a column left out
+// of migrate() makes the select fail, and the task is then found nowhere.
 void TestTaskEdit::initTestCase()
 {
+    // A device with no database at all: the first launch, where the schema has
+    // to be made rather than widened, and a row has to survive being written
+    // and read back through it.
     QVERIFY(m_store.open());
+    LocalTask fresh;
+    fresh.href = Href;
+    fresh.calendarHref = CalendarHref;
+    fresh.uid = QStringLiteral("plant");
+    fresh.ics = plainFile(QStringLiteral("Water the plants"), QString());
+    fresh.summary = QStringLiteral("Water the plants");
+    fresh.dirty = true;
+    QVERIFY(m_store.upsertLocal(fresh));
+    QCOMPARE(m_store.task(Href).summary, QStringLiteral("Water the plants"));
+
+    // The launch after that one, on a schema already current: every ALTER fails
+    // because its column is there, which is no reason to refuse the file - the
+    // most common open of all, and the one the check could have spoiled.
+    closeStore();
+    QVERIFY(m_store.open());
+    closeStore();
+
+    // A schema the upgrade cannot bring up to this version is refused whole,
+    // rather than left open with a column missing: every query would then fail
+    // on its own and the app be empty with nothing said about why.
+    QVERIFY(buildBrokenDatabase());
+    QVERIFY(!m_store.open());
+    QVERIFY(!m_store.isOpen());
+    closeStore();
+
+    // And the database every existing install has, opened on the next launch.
+    QVERIFY(buildOlderDatabase());
+    QVERIFY(m_store.open());
+
+    const LocalTask task = m_store.task(Href);
+    QCOMPARE(task.summary, QStringLiteral("Water the plants"));
+    QCOMPARE(task.calendarHref, CalendarHref);
+    QCOMPARE(task.uid, QStringLiteral("plant"));
+    QCOMPARE(task.etag, QStringLiteral("v1"));
+    QCOMPARE(task.priority, 5);
+    QCOMPARE(task.due, QStringLiteral("20261220"));
+    QVERIFY(task.dirty);
+    QVERIFY(!task.deleted);
+
+    // What the upgrade added reads as the default it was added with: a task
+    // from before a column cannot know what it would have said.
+    QCOMPARE(task.reminder, -1);
+    QVERIFY(task.remindedFor.isEmpty());
+    QVERIFY(task.parentUid.isEmpty());
+    QVERIFY(task.location.isEmpty());
+    QVERIFY(task.url.isEmpty());
+    QVERIFY(task.tags.isEmpty());
+    QVERIFY(!task.offered);
+
+    // The list it sits in came through as well, its colour being one of the
+    // columns added since.
+    QCOMPARE(m_store.calendars().size(), 1);
+    QCOMPARE(m_store.calendars().first().displayName, QStringLiteral("Plants"));
 }
 
 void TestTaskEdit::init()
@@ -803,6 +960,116 @@ void TestTaskEdit::aPullReportsTheTasksItNoLongerFinds()
                                 &gone).isEmpty());
     QVERIFY(gone.isEmpty());
     QCOMPARE(m_store.task(secondHref).href, secondHref);
+}
+
+// A version can only come from an answer, so the doubt a create was in is
+// settled with it - while the row stays owed, its text still to go out.
+void TestTaskEdit::theOfferedMarkGoesWithAVersionAdopted()
+{
+    LocalTask task = storedTask(QString(), plainFile(QStringLiteral("Water the plants"),
+                                                     QString()));
+    task.etag.clear();
+    task.dirty = true;
+    QVERIFY(m_store.upsertLocal(task));
+    QVERIFY(m_store.markOffered(Href));
+
+    QVERIFY(m_store.setEtag(Href, QStringLiteral("v2")));
+
+    QVERIFY(!m_store.task(Href).offered);
+    QVERIFY(m_store.task(Href).dirty);
+    QCOMPARE(m_store.task(Href).etag, QStringLiteral("v2"));
+}
+
+// Every field of a task, written and read back: the columns are named in one
+// list now, and a transposition in it would put one field's value in another's
+// place with nothing else in the app to notice.
+void TestTaskEdit::theRowSurvivesTheDatabaseRoundTrip()
+{
+    LocalTask task;
+    task.href = Href;
+    task.calendarHref = CalendarHref;
+    task.uid = QStringLiteral("plant");
+    task.etag = QStringLiteral("v1");
+    task.ics = plainFile(QStringLiteral("Water the plants"), QString());
+    task.summary = QStringLiteral("Water the plants");
+    task.description = QStringLiteral("In the greenhouse");
+    task.location = QStringLiteral("Greenhouse");
+    task.url = QStringLiteral("https://example.org/plants");
+    task.tags = QStringList() << QStringLiteral("home") << QStringLiteral("garden");
+    task.status = QStringLiteral("IN-PROCESS");
+    task.completed = QStringLiteral("20261214T090000Z");
+    task.due = QStringLiteral("20261220");
+    task.parentUid = QStringLiteral("shed");
+    task.priority = 5;
+    task.reminder = 30;
+    task.remindedFor = QStringLiteral("20261220T1200");
+    task.dirty = true;
+    task.deleted = false;
+    task.offered = true;
+    QVERIFY(m_store.upsertLocal(task));
+
+    const LocalTask back = m_store.task(Href);
+    QCOMPARE(back.href, task.href);
+    QCOMPARE(back.calendarHref, task.calendarHref);
+    QCOMPARE(back.uid, task.uid);
+    QCOMPARE(back.etag, task.etag);
+    QCOMPARE(back.ics, task.ics);
+    QCOMPARE(back.summary, task.summary);
+    QCOMPARE(back.description, task.description);
+    QCOMPARE(back.location, task.location);
+    QCOMPARE(back.url, task.url);
+    QCOMPARE(back.tags, task.tags);
+    QCOMPARE(back.status, task.status);
+    QCOMPARE(back.completed, task.completed);
+    QCOMPARE(back.due, task.due);
+    QCOMPARE(back.parentUid, task.parentUid);
+    QCOMPARE(back.priority, task.priority);
+    QCOMPARE(back.reminder, task.reminder);
+    QCOMPARE(back.remindedFor, task.remindedFor);
+    QCOMPARE(back.dirty, task.dirty);
+    QCOMPARE(back.deleted, task.deleted);
+    QCOMPARE(back.offered, task.offered);
+}
+
+// The columns are the file read into a table: search, the filters, the cover
+// counts and the reminders read them, while the editor and the list read the
+// file. A save that wrote one without the other would leave the app disagreeing
+// with itself about the same task.
+void TestTaskEdit::theColumnsFollowTheFile()
+{
+    const QString file = plainFile(QStringLiteral("Water the plants"), QString());
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v1"), file)}).isEmpty());
+
+    QVariantMap fields = editorFields(QStringLiteral("Water the plants, back door"),
+                                      QStringLiteral("v1"), file);
+    fields.insert(QStringLiteral("description"), QStringLiteral("In the greenhouse"));
+    fields.insert(QStringLiteral("location"), QStringLiteral("Greenhouse"));
+    fields.insert(QStringLiteral("url"), QStringLiteral("https://example.org/plants"));
+    fields.insert(QStringLiteral("tags"),
+                  QStringList() << QStringLiteral("home") << QStringLiteral("garden"));
+    fields.insert(QStringLiteral("status"), QStringLiteral("IN-PROCESS"));
+    fields.insert(QStringLiteral("percent"), 40);
+    fields.insert(QStringLiteral("priority"), 5);
+    fields.insert(QStringLiteral("reminder"), 30);
+    fields.insert(QStringLiteral("dueTime"), QStringLiteral("09:00"));
+
+    QVERIFY(m_store.upsertLocal(TaskEdit::compose(m_store.task(Href), file, fields)));
+
+    const LocalTask row = m_store.task(Href);
+    const TodoFields written = Ics::parse(row.ics);
+    QCOMPARE(row.summary, written.summary);
+    QCOMPARE(row.description, written.description);
+    QCOMPARE(row.location, written.location);
+    QCOMPARE(row.url, written.url);
+    QCOMPARE(row.tags, written.tags);
+    QCOMPARE(row.status, written.status);
+    QCOMPARE(row.completed, written.completed);
+    QCOMPARE(row.due, written.due);
+    QCOMPARE(row.priority, written.priority);
+    QCOMPARE(row.reminder, written.reminder);
+    QCOMPARE(row.parentUid, written.parentUid);
+    QCOMPARE(row.uid, written.uid);
 }
 
 int main(int argc, char *argv[])

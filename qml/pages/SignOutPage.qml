@@ -1,6 +1,3 @@
-import QtQuick 2.0
-import Sailfish.Silica 1.0
-
 // What the server has not been told, on the way out of an account. Signing out
 // empties the copy of the lists and tasks the phone holds, so a change that
 // never reached the server goes with it, and so does the pair of versions a
@@ -9,13 +6,15 @@ import Sailfish.Silica 1.0
 // happens to them: Sync and sign out, which sends what is owed and leaves only
 // once the server has taken it all, and Sign out anyway, which lets it go.
 // Navigating back is the third answer: nothing happens.
-//
 // A run already going out when the page is asked to leave has not carried what
 // this page waits on, so one of the app's own is started once it is quiet, and
 // the account is left when that run settles with nothing left owing. A refusal,
 // an unreachable server or a conflict keeps the tasks where they are and says
 // so, rather than leaving half-way.
-//
+
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+
 // Signing out from a page of its own, rather than from a dialog, is what gives
 // the account two answers to leave by while the way back stays the navigation
 // every other page has.
@@ -53,15 +52,13 @@ Page {
             page.pushOwed();
             return ;
         }
-
         page.leaving = false;
         page.pushed = false;
         if (Askare.owedCount === 0 && Askare.conflictCount === 0) {
             Askare.logout();
             return ;
         }
-
-        app.showToast(qsTr("What was waiting has not reached the server."));
+        app.showToast(qsTr("Some local changes haven't synced to the server yet."));
     }
 
     allowedOrientations: Orientation.All
@@ -101,7 +98,7 @@ Page {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 visible: Askare.owedCount > 0
                 wrapMode: Text.WordWrap
-                text: qsTr("%n task(s) here with a change the server has not been told about.", "", Askare.owedCount)
+                text: qsTr("%n task(s) have local changes not yet uploaded.", "", Askare.owedCount)
             }
 
             Label {
@@ -111,7 +108,7 @@ Page {
                 wrapMode: Text.WordWrap
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeSmall
-                text: qsTr("%n of them changed on the server as well, with a version to choose.", "", Askare.conflictCount)
+                text: qsTr("%n of them also changed on the server and have a conflict to resolve.", "", Askare.conflictCount)
             }
 
             Label {
@@ -119,7 +116,7 @@ Page {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap
                 color: Theme.secondaryColor
-                text: qsTr("Signing out removes the tasks from this phone. The server keeps what has already reached it, and anything waiting here is lost.")
+                text: qsTr("Signing out removes tasks from this device. Anything not yet synced will be lost, while notes already on the server stay safe.")
             }
 
             Label {
@@ -127,7 +124,7 @@ Page {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap
                 color: Theme.secondaryColor
-                text: qsTr("Sync and sign out, in the menu, sends what is waiting first and leaves only once the server has all of it.")
+                text: qsTr("To upload everything before signing out, choose Sync and sign out from the menu.")
             }
 
         }

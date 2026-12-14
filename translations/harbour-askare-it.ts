@@ -964,48 +964,48 @@
         <translation>Inizia entro</translation>
     </message>
     <message>
-        <source>Default (global)</source>
-        <translation type="unfinished"></translation>
+        <source>App default</source>
+        <translation>Predefinito dell&apos;app</translation>
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished">Nome</translation>
+        <translation>Nome</translation>
     </message>
     <message>
         <source>Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>Ascendente</translation>
     </message>
     <message>
         <source>Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>Discendente</translation>
     </message>
     <message>
         <source>Sorting</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordinamento</translation>
     </message>
     <message>
         <source>Sort by</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordina per</translation>
     </message>
     <message>
         <source>Top-level only</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo principali</translation>
     </message>
     <message>
         <source>Subtasks only</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo sottoattività</translation>
     </message>
     <message>
         <source>All tasks</source>
-        <translation type="unfinished"></translation>
+        <translation>Tutte le attività</translation>
     </message>
     <message>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation>Ordinamento</translation>
     </message>
 </context>
 <context>
@@ -1063,7 +1063,7 @@
     </message>
     <message>
         <source>Edit smart list</source>
-        <translation type="unfinished">Modifica elenco intelligente</translation>
+        <translation>Modifica elenco intelligente</translation>
     </message>
 </context>
 <context>
@@ -1137,12 +1137,16 @@
         <translation>Regola personalizzata</translation>
     </message>
     <message>
-        <source>The change could not be saved on this device. There may be no room left for the tasks.</source>
-        <translation type="unfinished"></translation>
+        <source>The tasks on this device could not be removed.</source>
+        <translation>Impossibile rimuovere le attività da questo dispositivo.</translation>
     </message>
     <message>
-        <source>The tasks on this device could not be removed.</source>
-        <translation type="unfinished"></translation>
+        <source>The tasks on this device could not be read.</source>
+        <translation>Impossibile leggere le attività da questo dispositivo.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save changes on this device. Storage may be full.</source>
+        <translation>Impossibile salvare le modifiche sul dispositivo. Lo spazio di archiviazione potrebbe essere esaurito.</translation>
     </message>
 </context>
 <context>
@@ -1232,84 +1236,84 @@
     </message>
     <message>
         <source>Due date</source>
-        <translation type="unfinished">Data di scadenza</translation>
+        <translation>Data di scadenza</translation>
     </message>
     <message>
         <source>Start date</source>
-        <translation type="unfinished">Data di inizio</translation>
+        <translation>Data di inizio</translation>
     </message>
     <message>
         <source>Priority</source>
-        <translation type="unfinished">Priorità</translation>
+        <translation>Priorità</translation>
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished">Nome</translation>
+        <translation>Nome</translation>
     </message>
     <message>
         <source>Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>Ascendente</translation>
     </message>
     <message>
         <source>Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>Discendente</translation>
     </message>
     <message>
         <source>Sorting</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordinamento</translation>
     </message>
     <message>
         <source>Sort tasks by</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordina sottoattività per</translation>
     </message>
     <message>
-        <source>Used by the task lists. A smart list can save its own order.</source>
-        <translation type="unfinished"></translation>
+        <source>Default order for task lists. Smart lists can save their own.</source>
+        <translation>Ordine predefinito per gli elenchi. Gli elenchi intelligenti possono salvarne uno proprio.</translation>
     </message>
     <message>
-        <source>Direction</source>
-        <translation type="unfinished"></translation>
+        <source>Order</source>
+        <translation>Ordinamento</translation>
     </message>
 </context>
 <context>
     <name>SignOutPage</name>
     <message>
-        <source>What was waiting has not reached the server.</source>
-        <translation type="unfinished"></translation>
+        <source>Some local changes haven&apos;t synced to the server yet.</source>
+        <translation>Alcune modifiche locali non sono ancora state sincronizzate con il server.</translation>
     </message>
     <message>
         <source>Sync and sign out</source>
-        <translation type="unfinished"></translation>
+        <translation>Sincronizza ed esci</translation>
     </message>
     <message>
         <source>Sign out anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>Esci comunque</translation>
     </message>
     <message>
         <source>Sign out</source>
-        <translation type="unfinished">Esci</translation>
+        <translation>Esci</translation>
     </message>
     <message numerus="yes">
-        <source>%n task(s) here with a change the server has not been told about.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <source>%n task(s) have local changes not yet uploaded.</source>
+        <translation>
+            <numerusform>un&apos;attività ha modifiche non ancora caricate.</numerusform>
+            <numerusform>%n attività hanno modifiche non ancora caricate.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n of them changed on the server as well, with a version to choose.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <source>%n of them also changed on the server and have a conflict to resolve.</source>
+        <translation>
+            <numerusform>una di queste è cambiata anche sul server e richiede di scegliere una versione.</numerusform>
+            <numerusform>%n di queste sono cambiate anche sul server e richiedono di scegliere una versione.</numerusform>
         </translation>
     </message>
     <message>
-        <source>Signing out removes the tasks from this phone. The server keeps what has already reached it, and anything waiting here is lost.</source>
-        <translation type="unfinished"></translation>
+        <source>Signing out removes tasks from this device. Anything not yet synced will be lost, while notes already on the server stay safe.</source>
+        <translation>Disconnettendoti rimuoverai le attività da questo dispositivo. Le modifiche non sincronizzate andranno perse, mentre quelle già sul server resteranno al sicuro.</translation>
     </message>
     <message>
-        <source>Sync and sign out, in the menu, sends what is waiting first and leaves only once the server has all of it.</source>
-        <translation type="unfinished"></translation>
+        <source>To upload everything before signing out, choose Sync and sign out from the menu.</source>
+        <translation>Usa Sincronizza ed esci nel menu per caricare tutto prima di disconnetterti.</translation>
     </message>
 </context>
 <context>

@@ -7,18 +7,10 @@ Page {
     readonly property var intervals: [0, 5, 15, 30, 60]
     readonly property var sortKeys: ["due", "start", "priority", "name"]
     readonly property var sortLabels: [qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
-    readonly property var sortIcons: [
-        Qt.resolvedUrl("../icons/icon-m-due-date.svg"),
-        Qt.resolvedUrl("../icons/icon-m-start-date.svg"),
-        Qt.resolvedUrl("../icons/icon-m-priority-high.svg"),
-        Qt.resolvedUrl("../icons/icon-m-name.svg")
-    ]
+    readonly property var sortIcons: [Qt.resolvedUrl("../icons/icon-m-due-date.svg"), Qt.resolvedUrl("../icons/icon-m-start-date.svg"), Qt.resolvedUrl("../icons/icon-m-priority-high.svg"), Qt.resolvedUrl("../icons/icon-m-name.svg")]
     readonly property var sortOrders: ["asc", "desc"]
     readonly property var sortOrderLabels: [qsTr("Ascending"), qsTr("Descending")]
-    readonly property var sortOrderIcons: [
-        Qt.resolvedUrl("../icons/icon-m-sort-asc.svg"),
-        Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")
-    ]
+    readonly property var sortOrderIcons: [Qt.resolvedUrl("../icons/icon-m-sort-asc.svg"), Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")]
 
     function intervalIndex(minutes) {
         var index = page.intervals.indexOf(minutes);
@@ -48,7 +40,6 @@ Page {
             pageStack.push(Qt.resolvedUrl("SignOutPage.qml"));
             return ;
         }
-
         remorse.execute(qsTr("Signing out"), Askare.logout);
     }
 
@@ -98,7 +89,7 @@ Page {
 
                 width: parent.width
                 label: qsTr("Sort tasks by")
-                description: qsTr("Used by the task lists. A smart list can save its own order.")
+                description: qsTr("Default order for task lists. Smart lists can save their own.")
                 icon.color: Theme.primaryColor
                 Component.onCompleted: {
                     currentIndex = page.sortIndex(Askare.sortKey);
@@ -130,7 +121,7 @@ Page {
                 property bool ready: false
 
                 width: parent.width
-                label: qsTr("Direction")
+                label: qsTr("Order")
                 icon.color: Theme.primaryColor
                 Component.onCompleted: {
                     currentIndex = page.orderIndex(Askare.sortOrder);

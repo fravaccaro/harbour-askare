@@ -143,7 +143,11 @@ Session::Session(Config *config, Store *store, CalendarModel *calendars,
     connect(m_config, &Config::sortOrderChanged, this, &Session::applySort);
     connect(m_config, &Config::smartListsChanged, m_smartLists, &SmartListModel::reload);
     connect(m_config, &Config::readyChanged, this, &Session::syncIfStartupWanted);
-    m_store->open();
+    // A file that cannot be brought to the schema this version reads leaves the
+    // app with nothing to show and nothing to write; it is said here, since the
+    // window is not there to be told yet, and said again once it is.
+    if (!m_store->open())
+        setError(tr("The tasks on this device could not be read."));
     // The saved sets are a preference of this device and outlive a sign-out, so
     // their rows stand before any sync and whether or not anyone is signed in.
     m_smartLists->reload();
@@ -405,8 +409,7 @@ void Session::setError(const QString &error)
 // edit rather than to a sync, and the error line is the sync's own.
 void Session::reportUnwritable()
 {
-    emit notice(tr("The change could not be saved on this device. There may be "
-                   "no room left for the tasks."));
+    emit notice(tr("Couldn't save changes on this device. Storage may be full."));
 }
 
 void Session::reloadModels()

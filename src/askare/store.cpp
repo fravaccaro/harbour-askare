@@ -3,6 +3,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QMap>
+#include <QSet>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStandardPaths>
@@ -46,14 +47,69 @@ QVector<CalendarInfo> calendarsFromTasks(const QSqlDatabase &db)
     return out;
 }
 
-// Single source for the task column order read back by Store::readTask().
+// Single source for the task columns, in the order read back by
+// Store::readTask(), and for the ones the upgrade checks arrived: a column the
+// select names but the database does not have would make every read fail with
+// nothing said, so the two lists are one.
+QStringList taskColumnNames()
+{
+    return QStringList()
+            << QStringLiteral("href") << QStringLiteral("calendar_href")
+            << QStringLiteral("uid") << QStringLiteral("etag")
+            << QStringLiteral("ics") << QStringLiteral("summary")
+            << QStringLiteral("description") << QStringLiteral("status")
+            << QStringLiteral("completed") << QStringLiteral("due")
+            << QStringLiteral("priority") << QStringLiteral("reminder")
+            << QStringLiteral("reminded_for") << QStringLiteral("parent_uid")
+            << QStringLiteral("dirty") << QStringLiteral("deleted")
+            << QStringLiteral("location") << QStringLiteral("url")
+            << QStringLiteral("tags") << QStringLiteral("offered");
+}
+
 QString taskColumns()
 {
-    return QStringLiteral("SELECT href, calendar_href, uid, etag, ics, summary,"
-                          " description, status, completed, due, priority,"
-                          " reminder, reminded_for, parent_uid, dirty, deleted,"
-                          " location, url, tags, offered"
-                          " FROM tasks");
+    return QStringLiteral("SELECT ")
+            + taskColumnNames().join(QStringLiteral(", "))
+            + QStringLiteral(" FROM tasks");
+}
+
+// The same for the lists, which the upgrade widens one column at a time too.
+QStringList calendarColumnNames()
+{
+    return QStringList()
+            << QStringLiteral("href") << QStringLiteral("display_name")
+            << QStringLiteral("color") << QStringLiteral("ctag")
+            << QStringLiteral("sync_token");
+}
+
+// The columns a table actually has, as the database itself reports them.
+QSet<QString> columnsOf(const QSqlDatabase &db, const QString &table)
+{
+    QSet<QString> out;
+    QSqlQuery query(db);
+    if (!query.exec(QStringLiteral("PRAGMA table_info(%1)").arg(table)))
+        return out;
+
+    while (query.next())
+        out.insert(query.value(1).toString());
+
+    return out;
+}
+
+// Whether every column the reads and writes rely on is there. The ALTERs of the
+// upgrade fail harmlessly when a column already exists, so they cannot say
+// whether one arrived: a device that refused them would otherwise leave a
+// schema every query fails against, and nothing anywhere would say why.
+bool hasColumns(const QSqlDatabase &db, const QString &table,
+                const QStringList &wanted)
+{
+    const QSet<QString> present = columnsOf(db, table);
+    for (const QString &column : wanted) {
+        if (!present.contains(column))
+            return false;
+    }
+
+    return true;
 }
 
 // Open tasks come first, then completed ones, then cancelled: the task list
@@ -120,13 +176,28 @@ bool Store::open()
     if (isOpen())
         return true;
 
-    m_db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("askare"));
-    m_db.setDatabaseName(databasePath());
+    // The connection is made once: a second open after a failed one, once the
+    // device has room again, asks the same one rather than replacing it.
+    if (!m_db.isValid()) {
+        m_db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"),
+                                         QStringLiteral("askare"));
+        m_db.setDatabaseName(databasePath());
+    }
+
     if (!m_db.open()) {
         qWarning() << "askare: cannot open" << m_db.databaseName() << m_db.lastError().text();
         return false;
     }
-    return migrate();
+
+    // A file that cannot be brought to the schema this version reads is refused
+    // as a whole: leaving it open with a column missing would have every query
+    // fail on its own, and the app say nothing about why it is empty.
+    if (!migrate()) {
+        m_db.close();
+        return false;
+    }
+
+    return true;
 }
 
 bool Store::clear()
@@ -200,7 +271,20 @@ bool Store::migrate()
     query.exec(QStringLiteral("ALTER TABLE tasks ADD COLUMN url TEXT"));
     query.exec(QStringLiteral("ALTER TABLE tasks ADD COLUMN tags TEXT"));
     query.exec(QStringLiteral("ALTER TABLE tasks ADD COLUMN offered INTEGER DEFAULT 0"));
-    return calendars && tasks;
+    if (!calendars || !tasks)
+        return false;
+
+    // The ALTERs above fail harmlessly when a column is already there, so they
+    // cannot say whether one arrived. A file that still lacks one - written by
+    // hand, or a device that refused the upgrade - is refused whole rather than
+    // opened with a column missing, where every query would fail on its own.
+    const bool widened = hasColumns(m_db, QStringLiteral("tasks"), taskColumnNames())
+            && hasColumns(m_db, QStringLiteral("calendars"), calendarColumnNames());
+    if (!widened)
+        qWarning() << "askare: the tables do not hold the columns this version reads"
+                   << m_db.databaseName();
+
+    return widened;
 }
 
 bool Store::replaceCalendars(const QVector<CalendarInfo> &calendars)
@@ -238,8 +322,9 @@ QVector<CalendarInfo> Store::calendars() const
         return out;
 
     QSqlQuery query(m_db);
-    query.exec(QStringLiteral("SELECT href, display_name, color, ctag, sync_token"
-                              " FROM calendars ORDER BY display_name COLLATE NOCASE"));
+    query.exec(QStringLiteral("SELECT ")
+               + calendarColumnNames().join(QStringLiteral(", "))
+               + QStringLiteral(" FROM calendars ORDER BY display_name COLLATE NOCASE"));
     while (query.next()) {
         CalendarInfo info;
         info.href = query.value(0).toString();
@@ -704,14 +789,17 @@ bool Store::markOffered(const QString &href)
 
 // Unlike markClean(), the task stays owed: the edit made here still has to go
 // out, but it now carries the version the server asked for, so what goes out
-// is a conditional write again rather than one that overwrites blindly.
+// is a conditional write again rather than one that overwrites blindly. The
+// version can only come from an answer, so whatever create was in doubt has
+// been settled by it and the mark goes with the rest.
 bool Store::setEtag(const QString &href, const QString &etag)
 {
     if (!isOpen())
         return false;
 
     QSqlQuery query(m_db);
-    query.prepare(QStringLiteral("UPDATE tasks SET etag = :etag WHERE href = :href"));
+    query.prepare(QStringLiteral("UPDATE tasks SET etag = :etag, offered = 0"
+                                 " WHERE href = :href"));
     query.bindValue(QStringLiteral(":etag"), etag);
     query.bindValue(QStringLiteral(":href"), href);
     return query.exec();

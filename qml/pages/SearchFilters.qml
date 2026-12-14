@@ -27,40 +27,19 @@ SilicaFlickable {
     readonly property var completionModes: ["atLeast", "atMost"]
     readonly property var reminderModes: ["any", "yes", "no"]
     readonly property var reminderLabels: [qsTr("Any"), qsTr("Yes"), qsTr("No")]
-    readonly property var reminderIcons: [
-        Qt.resolvedUrl("../icons/icon-m-reminder.svg"),
-        Qt.resolvedUrl("../icons/icon-m-reminder.svg"),
-        Qt.resolvedUrl("../icons/icon-m-reminder-off.svg")
-    ]
+    readonly property var reminderIcons: [Qt.resolvedUrl("../icons/icon-m-reminder.svg"), Qt.resolvedUrl("../icons/icon-m-reminder.svg"), Qt.resolvedUrl("../icons/icon-m-reminder-off.svg")]
     readonly property var recurrenceModes: ["", "yes", "no"]
     readonly property var recurrenceLabels: [qsTr("Any"), qsTr("Yes"), qsTr("No")]
-    readonly property var recurrenceIcons: [
-        Qt.resolvedUrl("../icons/icon-m-repeat.svg"),
-        Qt.resolvedUrl("../icons/icon-m-repeat.svg"),
-        Qt.resolvedUrl("../icons/icon-m-repeat-off.svg")
-    ]
+    readonly property var recurrenceIcons: [Qt.resolvedUrl("../icons/icon-m-repeat.svg"), Qt.resolvedUrl("../icons/icon-m-repeat.svg"), Qt.resolvedUrl("../icons/icon-m-repeat-off.svg")]
     readonly property var sortModes: ["", "due", "start", "priority", "name"]
-    readonly property var sortLabels: [qsTr("Default (global)"), qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
-    readonly property var sortIcons: [
-        Qt.resolvedUrl("../icons/icon-m-sort.svg"),
-        Qt.resolvedUrl("../icons/icon-m-due-date.svg"),
-        Qt.resolvedUrl("../icons/icon-m-start-date.svg"),
-        Qt.resolvedUrl("../icons/icon-m-priority-high.svg"),
-        Qt.resolvedUrl("../icons/icon-m-name.svg")
-    ]
+    readonly property var sortLabels: [qsTr("App default"), qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
+    readonly property var sortIcons: [Qt.resolvedUrl("../icons/icon-m-sort.svg"), Qt.resolvedUrl("../icons/icon-m-due-date.svg"), Qt.resolvedUrl("../icons/icon-m-start-date.svg"), Qt.resolvedUrl("../icons/icon-m-priority-high.svg"), Qt.resolvedUrl("../icons/icon-m-name.svg")]
     readonly property var orderModes: ["asc", "desc"]
     readonly property var orderLabels: [qsTr("Ascending"), qsTr("Descending")]
-    readonly property var orderIcons: [
-        Qt.resolvedUrl("../icons/icon-m-sort-asc.svg"),
-        Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")
-    ]
+    readonly property var orderIcons: [Qt.resolvedUrl("../icons/icon-m-sort-asc.svg"), Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")]
     readonly property var subtaskModes: ["", "top", "only"]
     readonly property var subtaskLabels: [qsTr("All tasks"), qsTr("Top-level only"), qsTr("Subtasks only")]
-    readonly property var subtaskIcons: [
-        Qt.resolvedUrl("../icons/icon-m-subtasks.svg"),
-        Qt.resolvedUrl("../icons/icon-m-subtasks-top.svg"),
-        Qt.resolvedUrl("../icons/icon-m-subtasks-only.svg")
-    ]
+    readonly property var subtaskIcons: [Qt.resolvedUrl("../icons/icon-m-subtasks.svg"), Qt.resolvedUrl("../icons/icon-m-subtasks-top.svg"), Qt.resolvedUrl("../icons/icon-m-subtasks-only.svg")]
     // The empty first span is Any, which leaves the filter off. The labels run
     // beside the spans, so the menu and what it writes stay in step.
     readonly property var withinModes: ["", "today", "week", "month"]
@@ -217,7 +196,6 @@ SilicaFlickable {
 
         var reminder = form.reminderModes.indexOf(filters.reminder);
         reminderBox.currentIndex = reminder >= 0 ? reminder : 0;
-
         var sort = form.sortModes.indexOf(filters.sort || "");
         sortBox.currentIndex = sort >= 0 ? sort : 0;
         var order = form.orderModes.indexOf(filters.sortOrder || "asc");
@@ -686,7 +664,7 @@ SilicaFlickable {
             currentIndex: 0
             onCurrentIndexChanged: {
                 if (form.resetting)
-                    return;
+                    return ;
 
                 if (currentIndex === 0)
                     orderBox.currentIndex = 0;
@@ -715,7 +693,7 @@ SilicaFlickable {
 
             width: parent.width
             enabled: sortBox.currentIndex > 0
-            label: qsTr("Direction")
+            label: qsTr("Order")
             icon.color: Theme.primaryColor
             currentIndex: 0
             onCurrentIndexChanged: {
