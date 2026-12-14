@@ -62,7 +62,7 @@ Sailjail, the Sailfish OS sandbox, gives the app three private directories named
 * `~/.local/share/org.frapps/harbour-askare` - `askare.db`, the copy of the lists and tasks
 * `~/.cache/org.frapps/harbour-askare` - whatever the web view leaves behind while signing in; Askare writes nothing of its own there
 
-The app password is not in any of them; it lives in Sailfish Secrets. Signing out empties the copy of the lists and removes the password.
+The app password is not in any of them; it lives in Sailfish Secrets. Signing out empties the copy of the lists and removes the password, and what the server has not been given goes with it - which is why the settings page counts that first.
 
 ## Permissions
 

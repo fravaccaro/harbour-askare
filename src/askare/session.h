@@ -54,6 +54,10 @@ class Session : public QObject
     // One entry per tag in use, as { name, count }, for the lists page.
     Q_PROPERTY(QVariantList tags READ tags NOTIFY coverChanged)
     Q_PROPERTY(int conflictCount READ conflictCount NOTIFY conflictsChanged)
+    // How many tasks here still owe the server a change or a delete. It is
+    // what the page before signing out counts, since leaving empties the copy
+    // of the lists the phone holds.
+    Q_PROPERTY(int owedCount READ owedCount NOTIFY tasksChanged)
 
 public:
     explicit Session(Config *config, Store *store, CalendarModel *calendars,
@@ -84,6 +88,9 @@ public:
     QString nextDueSummary() const;
     QVariantList tags() const;
     int conflictCount() const { return m_conflicts.size(); }
+    // How many tasks here still owe the server a change or a delete. Read
+    // before an account is left, which empties them all.
+    int owedCount() const;
 
     Q_INVOKABLE void startLogin(const QString &serverUrl);
     Q_INVOKABLE void cancelLogin();

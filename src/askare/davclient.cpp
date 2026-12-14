@@ -135,6 +135,13 @@ void DavClient::remove(const QString &href, const QString &etag)
     m_http.send("DELETE", resolve(href), QByteArray(), headers);
 }
 
+void DavClient::abandon()
+{
+    m_http.abandon();
+    m_operation = Idle;
+    m_pendingHref.clear();
+}
+
 void DavClient::failStatus(int status)
 {
     m_operation = Idle;

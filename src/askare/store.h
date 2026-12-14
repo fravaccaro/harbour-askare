@@ -44,6 +44,11 @@ public:
     QVector<LocalTask> children(const QString &parentUid) const;
     QVector<LocalTask> descendants(const QString &href) const;
     QVector<LocalTask> dirtyTasks() const;
+    // How many of them there are: a change or a delete the server has not been
+    // told about. Counted in the database rather than by reading every row,
+    // since the page that offers the way out of an account asks it of a list
+    // that may be long.
+    int dirtyCount() const;
     LocalTask task(const QString &href) const;
     // The row an edit named by this href is written to: the task at the href,
     // or the one that task was carried to when another client moved it, found

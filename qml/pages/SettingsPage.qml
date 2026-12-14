@@ -39,6 +39,19 @@ Page {
         return minutes === 0 ? qsTr("Off") : qsTr("Every %n minute(s)", "", minutes);
     }
 
+    // Nothing is lost by leaving an account with nothing waiting, so that way
+    // out keeps the remorse it always had. Where something is waiting - a
+    // change, a delete, or a task whose two versions are still to be chosen
+    // between - the warning is a page of its own, with the answers in it.
+    function signOut() {
+        if (Askare.owedCount > 0 || Askare.conflictCount > 0) {
+            pageStack.push(Qt.resolvedUrl("SignOutPage.qml"));
+            return ;
+        }
+
+        remorse.execute(qsTr("Signing out"), Askare.logout);
+    }
+
     allowedOrientations: Orientation.All
 
     SilicaFlickable {
@@ -229,7 +242,7 @@ Page {
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: qsTr("Sign out")
-                onClicked: remorse.execute(qsTr("Signing out"), Askare.logout)
+                onClicked: page.signOut()
             }
 
         }

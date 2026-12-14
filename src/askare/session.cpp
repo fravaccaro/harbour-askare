@@ -456,9 +456,37 @@ void Session::cancelLogin()
     }
 }
 
+// How much there is to lose by leaving: every task the server has not been
+// told about, a change and a delete alike. Asked by the page that offers the
+// way out of an account, since the account and its tasks go together.
+int Session::owedCount() const
+{
+    return m_store->dirtyCount();
+}
+
 void Session::logout()
 {
+    // Everything the phone is holding goes with the account, including the
+    // changes and the questions the server has never seen: the page before
+    // this one is where that is said, and owedCount() is what it counts.
     cancelLogin();
+    // Whatever the server was being asked is no longer wanted, and an answer
+    // arriving afterwards would write about the account that has just left
+    // into a store emptied for the next one: a create settling a row nobody
+    // has any more, a whole listing filling the store again. So it is let go
+    // of before anything is cleared, and the run it belonged to with it.
+    m_dav.abandon();
+    m_pendingUploads.clear();
+    m_pendingCalendars.clear();
+    m_inFlight = LocalTask();
+    m_currentCalendarHref.clear();
+    m_pushOnly = false;
+    m_pullAfterConflict = false;
+    m_pushDeferred = false;
+    m_uploaded = 0;
+    // The run that would have cleared this was the one just abandoned, so the
+    // app must not be left looking busy for good.
+    setBusy(false);
     m_syncTimer.stop();
     m_syncedOnStart = false;
     m_conflicts.clear();

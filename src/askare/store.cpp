@@ -356,6 +356,20 @@ QVector<LocalTask> Store::descendants(const QString &href) const
     return out;
 }
 
+int Store::dirtyCount() const
+{
+    if (!isOpen())
+        return 0;
+
+    QSqlQuery query(m_db);
+    if (!query.exec(QStringLiteral("SELECT COUNT(*) FROM tasks WHERE dirty = 1"))
+            || !query.next()) {
+        return 0;
+    }
+
+    return query.value(0).toInt();
+}
+
 QVector<LocalTask> Store::dirtyTasks() const
 {
     QVector<LocalTask> out;

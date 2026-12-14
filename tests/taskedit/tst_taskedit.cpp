@@ -181,6 +181,7 @@ private slots:
     void theOfferedMarkSurvivesAnEdit();
     void theOfferedMarkIsClearedByAnAnswer();
     void aRefusedMarkIsAnswered();
+    void countsWhatTheServerHasNotBeenTold();
 
 private:
     Store m_store;
@@ -721,6 +722,32 @@ void TestTaskEdit::aRefusedMarkIsAnswered()
     QVERIFY(!m_store.markOffered(Href));
 
     QVERIFY(!m_store.task(Href).offered);
+}
+
+// The number the page before signing out shows: a change and a delete alike,
+// counted whether or not anything is in doubt, and nothing at all once the
+// server has been told.
+void TestTaskEdit::countsWhatTheServerHasNotBeenTold()
+{
+    QCOMPARE(m_store.dirtyCount(), 0);
+    const QString file = plainFile(QStringLiteral("Water the plants"), QString());
+    QVERIFY(m_store.mergeRemote(CalendarHref,
+                                {remote(QStringLiteral("v1"), file)}).isEmpty());
+    // A pull is nothing owed: it is the server telling, not the phone.
+    QCOMPARE(m_store.dirtyCount(), 0);
+
+    LocalTask mine = m_store.task(Href);
+    mine.summary = QStringLiteral("Water the plants, back door");
+    mine.dirty = true;
+    QVERIFY(m_store.upsertLocal(mine));
+    QCOMPARE(m_store.dirtyCount(), 1);
+
+    // A delete still to go out is work the phone would lose just the same.
+    QVERIFY(m_store.markDeleted(Href));
+    QCOMPARE(m_store.dirtyCount(), 1);
+
+    QVERIFY(m_store.markClean(Href, QStringLiteral("v2")));
+    QCOMPARE(m_store.dirtyCount(), 0);
 }
 
 int main(int argc, char *argv[])
