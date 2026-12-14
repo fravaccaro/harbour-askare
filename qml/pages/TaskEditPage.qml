@@ -2,6 +2,12 @@ import QtQuick 2.0
 import Sailfish.Silica 1.0
 
 Dialog {
+    // The identity of the task on show: the uid is what finds it when
+    // another client has carried it to another list, and the version
+    // and the file are what its text was read from, so a task that
+    // moved under the dialog is followed and asked about rather than
+    // written over.
+
     id: page
 
     property string href
@@ -239,12 +245,6 @@ Dialog {
     // A custom rule is not the editor's to rewrite, so it is left out and the
     // stored rule survives the save.
     function editorFields() {
-        // The identity of the task on show: the uid is what finds it when
-        // another client has carried it to another list, and the version
-        // and the file are what its text was read from, so a task that
-        // moved under the dialog is followed and asked about rather than
-        // written over.
-
         var fields = {
             "href": page.href,
             "calendarHref": page.chosenCalendar(),

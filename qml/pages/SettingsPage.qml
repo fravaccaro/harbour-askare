@@ -57,16 +57,36 @@ Page {
     // Askare.defaultList keeps: "" for All, a view's own name, "smart:<id>", or
     // a calendar href.
     function viewOptions() {
-        return [{ "value": "", "text": qsTr("All") }, { "value": "important", "text": qsTr("Important") }, { "value": "current", "text": qsTr("Current") }, { "value": "today", "text": qsTr("Today") }, { "value": "completed", "text": qsTr("Completed") }];
+        return [{
+            "value": "",
+            "text": qsTr("All")
+        }, {
+            "value": "important",
+            "text": qsTr("Important")
+        }, {
+            "value": "current",
+            "text": qsTr("Current")
+        }, {
+            "value": "today",
+            "text": qsTr("Today")
+        }, {
+            "value": "completed",
+            "text": qsTr("Completed")
+        }];
     }
 
     function buildDefaultListOptions() {
         var out = page.viewOptions();
-        for (var i = 0; i < SmartLists.count; ++i)
-            out.push({ "value": "smart:" + SmartLists.idAt(i), "text": SmartLists.nameAt(i) });
+        for (var i = 0; i < SmartLists.count; ++i) out.push({
+            "value": "smart:" + SmartLists.idAt(i),
+            "text": SmartLists.nameAt(i)
+        })
         for (var j = 0; j < Calendars.count; ++j) {
             var href = Calendars.hrefAt(j);
-            out.push({ "value": href, "text": Calendars.nameOfHref(href) });
+            out.push({
+                "value": href,
+                "text": Calendars.nameOfHref(href)
+            });
         }
         return out;
     }
@@ -76,6 +96,7 @@ Page {
         for (var i = 0; i < options.length; ++i) {
             if (options[i].value === value)
                 return i;
+
         }
         return -1;
     }
