@@ -35,8 +35,8 @@ SilicaFlickable {
     readonly property var sortLabels: [qsTr("App default"), qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
     readonly property var sortIcons: [Qt.resolvedUrl("../icons/icon-m-sort.svg"), Qt.resolvedUrl("../icons/icon-m-due-date.svg"), Qt.resolvedUrl("../icons/icon-m-start-date.svg"), Qt.resolvedUrl("../icons/icon-m-priority-high.svg"), Qt.resolvedUrl("../icons/icon-m-name.svg")]
     readonly property var orderModes: ["asc", "desc"]
-    readonly property var orderLabels: [qsTr("Ascending"), qsTr("Descending")]
-    readonly property var orderIcons: [Qt.resolvedUrl("../icons/icon-m-sort-asc.svg"), Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")]
+    readonly property var orderIcons: orderIconsFor(sortModes[sortBox.currentIndex] || Askare.sortKey)
+    readonly property var orderLabels: orderLabelsFor(sortModes[sortBox.currentIndex] || Askare.sortKey)
     readonly property var subtaskModes: ["", "top", "only"]
     readonly property var subtaskLabels: [qsTr("All tasks"), qsTr("Top-level only"), qsTr("Subtasks only")]
     readonly property var subtaskIcons: [Qt.resolvedUrl("../icons/icon-m-subtasks.svg"), Qt.resolvedUrl("../icons/icon-m-subtasks-top.svg"), Qt.resolvedUrl("../icons/icon-m-subtasks-only.svg")]
@@ -220,6 +220,26 @@ SilicaFlickable {
 
     function dateModeOf(value) {
         return form.dateModes.indexOf(value) >= 0 ? value : "on";
+    }
+
+    function orderLabelsFor(key) {
+        if (key === "priority")
+            return [qsTr("Highest first"), qsTr("Lowest first")];
+
+        if (key === "name")
+            return [qsTr("A to Z"), qsTr("Z to A")];
+
+        return [qsTr("Earliest first"), qsTr("Latest first")];
+    }
+
+    function orderIconsFor(key) {
+        if (key === "priority")
+            return [Qt.resolvedUrl("../icons/icon-m-sort-high-first.svg"), Qt.resolvedUrl("../icons/icon-m-sort-low-first.svg")];
+
+        if (key === "name")
+            return [Qt.resolvedUrl("../icons/icon-m-sort-az.svg"), Qt.resolvedUrl("../icons/icon-m-sort-za.svg")];
+
+        return [Qt.resolvedUrl("../icons/icon-m-sort-asc.svg"), Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")];
     }
 
     contentHeight: column.height + Theme.paddingLarge
@@ -703,15 +723,16 @@ SilicaFlickable {
             }
 
             menu: ContextMenu {
-                Repeater {
-                    model: form.orderLabels
+                IconMenuItem {
+                    text: form.orderLabels[0]
+                    icon.source: form.orderIcons[0]
+                    icon.color: Theme.primaryColor
+                }
 
-                    IconMenuItem {
-                        text: modelData
-                        icon.source: form.orderIcons[index]
-                        icon.color: Theme.primaryColor
-                    }
-
+                IconMenuItem {
+                    text: form.orderLabels[1]
+                    icon.source: form.orderIcons[1]
+                    icon.color: Theme.primaryColor
                 }
 
             }

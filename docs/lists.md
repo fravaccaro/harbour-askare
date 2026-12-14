@@ -49,7 +49,7 @@ A task whose status is **Cancelled** asks for nothing further, so it counts as n
 
 **Show cancelled tasks**, on the settings page, decides whether All and the view of one list show them as well. It is off to begin with, so a cancelled task shows only under Completed. Turning it on gathers them into a **Cancelled** section at the foot of those lists too.
 
-**Sorting**, on the settings page, chooses the default order: **Due date**, **Start date**, **Priority** or **Name**, each ascending or descending. Missing dates and priorities always trail. The sections stay fixed, so the order applies inside To do, Completed and Cancelled. A smart list can save an order of its own; see [Filters](#filters).
+**Sorting**, on the settings page, chooses the default order: **Due date** or **Start date** (**Earliest first** / **Latest first**), **Priority** (**Highest first** / **Lowest first**) or **Name** (**A to Z** / **Z to A**). Missing dates and priorities always trail. The sections stay fixed, so the order applies inside To do, Completed and Cancelled. A smart list can save an order of its own; see [Filters](#filters).
 
 Wherever it appears, a cancelled task reads as struck through and muted. That is what tells it apart from a finished one, which is struck through but keeps its usual colour and a ticked box. A cancelled row carries no done box, and press and hold offers only **Edit** and **Delete**, because a cancelled task is not work waiting to be finished. It opens like any other, and **Edit** is where its status goes back to something open.
 
@@ -80,7 +80,7 @@ The pulley menu offers **Refresh**, **Search** and **New task**. A new task star
 
 ### Sorting
 
-At the foot of the panel, **Sorting** chooses the order of the results: **App default**, **Due date**, **Start date**, **Priority** or **Name**, with **Ascending** or **Descending**. Default follows the settings page; any other choice counts as a filter and is saved with the smart list. Missing dates and priorities stay last in both directions.
+At the foot of the panel, **Sorting** chooses the order of the results: **App default**, **Due date**, **Start date**, **Priority** or **Name**, paired with **Earliest first** / **Latest first**, **Highest first** / **Lowest first**, or **A to Z** / **Z to A** to match the chosen field. App default follows the settings page; any other choice counts as a filter and is saved with the smart list. Missing dates and priorities stay last in both directions.
 
 **Clear filters** empties the panel and returns sorting to **App default**. Leaving the search page clears the filters along with the text; a search worth keeping is saved as a [smart list](#smart-lists) first.
 

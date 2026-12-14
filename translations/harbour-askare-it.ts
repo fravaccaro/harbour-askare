@@ -972,12 +972,28 @@
         <translation>Nome</translation>
     </message>
     <message>
-        <source>Ascending</source>
-        <translation>Ascendente</translation>
+        <source>Earliest first</source>
+        <translation>Prima i più vicini</translation>
     </message>
     <message>
-        <source>Descending</source>
-        <translation>Discendente</translation>
+        <source>Latest first</source>
+        <translation>Prima i più lontani</translation>
+    </message>
+    <message>
+        <source>Highest first</source>
+        <translation>Dalla più alta</translation>
+    </message>
+    <message>
+        <source>Lowest first</source>
+        <translation>Dalla più bassa</translation>
+    </message>
+    <message>
+        <source>A to Z</source>
+        <translation>Dalla A alla Z</translation>
+    </message>
+    <message>
+        <source>Z to A</source>
+        <translation>Dalla Z alla A</translation>
     </message>
     <message>
         <source>Sorting</source>
@@ -1251,12 +1267,28 @@
         <translation>Nome</translation>
     </message>
     <message>
-        <source>Ascending</source>
-        <translation>Ascendente</translation>
+        <source>Earliest first</source>
+        <translation>Prima i più vicini</translation>
     </message>
     <message>
-        <source>Descending</source>
-        <translation>Discendente</translation>
+        <source>Latest first</source>
+        <translation>Prima i più lontani</translation>
+    </message>
+    <message>
+        <source>Highest first</source>
+        <translation>Dalla più alta</translation>
+    </message>
+    <message>
+        <source>Lowest first</source>
+        <translation>Dalla più bassa</translation>
+    </message>
+    <message>
+        <source>A to Z</source>
+        <translation>Dalla A alla Z</translation>
+    </message>
+    <message>
+        <source>Z to A</source>
+        <translation>Dalla Z alla A</translation>
     </message>
     <message>
         <source>Sorting</source>

@@ -970,12 +970,28 @@
         <translation>Name</translation>
     </message>
     <message>
-        <source>Ascending</source>
-        <translation>Ascending</translation>
+        <source>Earliest first</source>
+        <translation>Earliest first</translation>
     </message>
     <message>
-        <source>Descending</source>
-        <translation>Descending</translation>
+        <source>Latest first</source>
+        <translation>Latest first</translation>
+    </message>
+    <message>
+        <source>Highest first</source>
+        <translation>Highest first</translation>
+    </message>
+    <message>
+        <source>Lowest first</source>
+        <translation>Lowest first</translation>
+    </message>
+    <message>
+        <source>A to Z</source>
+        <translation>A to Z</translation>
+    </message>
+    <message>
+        <source>Z to A</source>
+        <translation>Z to A</translation>
     </message>
     <message>
         <source>Sorting</source>
@@ -1249,12 +1265,28 @@
         <translation>Name</translation>
     </message>
     <message>
-        <source>Ascending</source>
-        <translation>Ascending</translation>
+        <source>Earliest first</source>
+        <translation>Earliest first</translation>
     </message>
     <message>
-        <source>Descending</source>
-        <translation>Descending</translation>
+        <source>Latest first</source>
+        <translation>Latest first</translation>
+    </message>
+    <message>
+        <source>Highest first</source>
+        <translation>Highest first</translation>
+    </message>
+    <message>
+        <source>Lowest first</source>
+        <translation>Lowest first</translation>
+    </message>
+    <message>
+        <source>A to Z</source>
+        <translation>A to Z</translation>
+    </message>
+    <message>
+        <source>Z to A</source>
+        <translation>Z to A</translation>
     </message>
     <message>
         <source>Sorting</source>

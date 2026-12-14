@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Priority order Highest first: a downward arrow alongside bars narrowing
+     from wide at the top (highest) to short at the bottom (lowest). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <path d="M32 24 V88 M22 76 L32 88 L42 76"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 34 H92"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M54 56 H78 M54 78 H64"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+</svg>

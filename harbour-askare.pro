@@ -101,7 +101,11 @@ DISTFILES += \
     qml/icons/icon-m-repeat-off.svg \
     qml/icons/icon-m-repeat.svg \
     qml/icons/icon-m-sort-asc.svg \
+    qml/icons/icon-m-sort-az.svg \
     qml/icons/icon-m-sort-desc.svg \
+    qml/icons/icon-m-sort-high-first.svg \
+    qml/icons/icon-m-sort-low-first.svg \
+    qml/icons/icon-m-sort-za.svg \
     qml/icons/icon-m-sort.svg \
     qml/icons/icon-m-start-date.svg \
     qml/icons/icon-m-start-time.svg \

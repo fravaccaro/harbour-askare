@@ -9,8 +9,28 @@ Page {
     readonly property var sortLabels: [qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
     readonly property var sortIcons: [Qt.resolvedUrl("../icons/icon-m-due-date.svg"), Qt.resolvedUrl("../icons/icon-m-start-date.svg"), Qt.resolvedUrl("../icons/icon-m-priority-high.svg"), Qt.resolvedUrl("../icons/icon-m-name.svg")]
     readonly property var sortOrders: ["asc", "desc"]
-    readonly property var sortOrderLabels: [qsTr("Ascending"), qsTr("Descending")]
-    readonly property var sortOrderIcons: [Qt.resolvedUrl("../icons/icon-m-sort-asc.svg"), Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")]
+    readonly property var sortOrderIcons: orderIconsFor(Askare.sortKey)
+    readonly property var sortOrderLabels: orderLabelsFor(Askare.sortKey)
+
+    function orderLabelsFor(key) {
+        if (key === "priority")
+            return [qsTr("Highest first"), qsTr("Lowest first")];
+
+        if (key === "name")
+            return [qsTr("A to Z"), qsTr("Z to A")];
+
+        return [qsTr("Earliest first"), qsTr("Latest first")];
+    }
+
+    function orderIconsFor(key) {
+        if (key === "priority")
+            return [Qt.resolvedUrl("../icons/icon-m-sort-high-first.svg"), Qt.resolvedUrl("../icons/icon-m-sort-low-first.svg")];
+
+        if (key === "name")
+            return [Qt.resolvedUrl("../icons/icon-m-sort-az.svg"), Qt.resolvedUrl("../icons/icon-m-sort-za.svg")];
+
+        return [Qt.resolvedUrl("../icons/icon-m-sort-asc.svg"), Qt.resolvedUrl("../icons/icon-m-sort-desc.svg")];
+    }
 
     function intervalIndex(minutes) {
         var index = page.intervals.indexOf(minutes);
@@ -134,15 +154,16 @@ Page {
                 }
 
                 menu: ContextMenu {
-                    Repeater {
-                        model: page.sortOrderLabels
+                    IconMenuItem {
+                        text: page.sortOrderLabels[0]
+                        icon.source: page.sortOrderIcons[0]
+                        icon.color: Theme.primaryColor
+                    }
 
-                        IconMenuItem {
-                            text: modelData
-                            icon.source: page.sortOrderIcons[index]
-                            icon.color: Theme.primaryColor
-                        }
-
+                    IconMenuItem {
+                        text: page.sortOrderLabels[1]
+                        icon.source: page.sortOrderIcons[1]
+                        icon.color: Theme.primaryColor
                     }
 
                 }

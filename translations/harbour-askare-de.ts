@@ -970,11 +970,27 @@
         <translation type="unfinished">Name</translation>
     </message>
     <message>
-        <source>Ascending</source>
+        <source>Earliest first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Descending</source>
+        <source>Latest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lowest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A to Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z to A</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1249,11 +1265,27 @@
         <translation type="unfinished">Name</translation>
     </message>
     <message>
-        <source>Ascending</source>
+        <source>Earliest first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Descending</source>
+        <source>Latest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lowest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A to Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z to A</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
