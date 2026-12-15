@@ -8,12 +8,14 @@ Name:       harbour-askare
 
 Summary:    Nextcloud Tasks for Sailfish OS
 Version:    0.3.1
-Release:    5
+Release:    6
 License:    GPLv3
 URL:        https://github.com/fravaccaro/harbour-askare
 Source0:    %{name}-%{version}.tar.bz2
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   sailfish-components-webview-qt5
+Requires:   sailfishsecretsdaemon
+Requires:   sailfishsecretsdaemon-secretsplugins-default
 Requires:   nemo-qml-plugin-notifications-qt5
 Requires:   libkeepalive
 Requires:   qt5-qtdeclarative-import-multimedia
