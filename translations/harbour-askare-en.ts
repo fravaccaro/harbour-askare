@@ -1615,10 +1615,6 @@
         <translation>Completing repeating task</translation>
     </message>
     <message>
-        <source>Reopen last repeat</source>
-        <translation>Reopen last repeat</translation>
-    </message>
-    <message>
         <source>Complete this repeat</source>
         <translation>Complete this repeat</translation>
     </message>

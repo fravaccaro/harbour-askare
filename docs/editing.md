@@ -11,7 +11,7 @@ nav_order: 3
 
 Opening a task always shows its status, reading **No status** when it has none. Its priority, when it starts and when it is due, the reminder it carries, where it is, the URL it links to, the tags it wears and the notes each show only when set, so a task carries just the fields it has. The URL is a link that opens in the browser, and tags show as chips on a row of their own. How far along the task is, and its subtasks with a count of the ones already done, follow. Tapping a subtask opens it like any other task, with the same fields again however deep it sits; press and hold offers **Edit**, **Mark done** and **Delete**, as a row of the task list does.
 
-The pulley menu holds **Edit**, **Mark done**, **Add subtask** and **Delete**. For a repeating task the second reads **Complete this occurrence**, or **Reopen last occurrence** once that one is done.
+The pulley menu holds **Edit**, **Mark done**, **Add subtask** and **Delete**. For a repeating task the second reads **Complete this repeat**. Once the series is closed it reads **Reopen repeating task**.
 
 ## Editing
 
@@ -39,9 +39,9 @@ A task that repeats says so on its page, under **Repeats**, with the rule read b
 
 A rule Askare cannot read, or one it can read but cannot edit without losing a part of it - an ordinal weekday, a set position, or a day or month on a frequency that has no place for it - shows as **Custom repeat rule**. The task keeps its dates and can still be finished and edited, but the rule itself is changed in Nextcloud or wherever it was made; Askare leaves it alone rather than replacing it with an empty one.
 
-Marking a repeating task done from its switch finishes the occurrence it stands at and moves the task on to the next: the dates step forward, and the occurrence just done is kept in the file as one of its own, so it is still there in Nextcloud. Tapping the switch on the task again puts that last occurrence back. The task list shows the occurrence the series has reached, so the row carries the date it is next due rather than the day the series began.
+Marking a repeating task done from its switch finishes the occurrence it stands at and moves the task on to the next: the dates step forward. Askare writes no record of the occurrence just done, so another client sees only the master at its next day. The task list shows the occurrence the series has reached, so the row carries the date it is next due rather than the day the series began. The switch does not step back to an earlier occurrence; a completed occurrence is not kept for reopening.
 
-The task page also offers **Complete repeating task** under the pulley. It waits behind a remorse timer, then stops the series at the occurrence it has reached: the task closes, no later occurrence is due, and the occurrences already finished stay in the task history. The rule itself is kept, so **Reopen repeating task** puts the task back at the occurrence it stopped on; future exceptions return with it. Once the last occurrence of a series is done - its **until** day has passed or its **count** is used up - the task closes like any finished one.
+The task page also offers **Complete repeating task** under the pulley. It waits behind a remorse timer, then stops the series at the occurrence it has reached: the task closes, no later occurrence is due. The rule itself is kept, so **Reopen repeating task** puts the task back at the occurrence it stopped on; future exceptions return with it. Once the last occurrence of a series is done - its **until** day has passed or its **count** is used up - the task closes like any finished one.
 
 ## Sharing into Askare
 

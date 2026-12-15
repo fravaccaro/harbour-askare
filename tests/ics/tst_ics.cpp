@@ -27,6 +27,20 @@ QString dailyTask(const QString &stamp, const QString &rule)
     return calendarOf(dailyTodo(stamp, rule));
 }
 
+// A resource another client wrote: the master stays anchored and a completed
+// override closes one of its days.
+QString dailyTaskWithOverride(const QString &stamp, const QString &rule,
+                              const QString &overrideStamp)
+{
+    return calendarOf(
+                dailyTodo(stamp, rule)
+                + QStringLiteral("BEGIN:VTODO\r\nUID:plant\r\n")
+                + QStringLiteral("RECURRENCE-ID;VALUE=DATE:") + overrideStamp
+                + QStringLiteral("\r\nDTSTART;VALUE=DATE:") + overrideStamp
+                + QStringLiteral("\r\nDUE;VALUE=DATE:") + overrideStamp
+                + QStringLiteral("\r\nSTATUS:COMPLETED\r\nEND:VTODO\r\n"));
+}
+
 // The lines of a resource, unfolded, so a test can name one exactly.
 QStringList linesOf(const QString &ics)
 {
@@ -137,8 +151,9 @@ void TestIcs::leavesAnUnreadRuleAlone()
 
 void TestIcs::keepsOverridesAsWritten()
 {
-    const QString closed = Ics::completion(
-                dailyTask(QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"))).ics;
+    const QString closed = dailyTaskWithOverride(
+                QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"),
+                QStringLiteral("20261210"));
     const QStringList before = linesOf(closed);
 
     TodoFields fields = Ics::parse(closed);
@@ -171,14 +186,15 @@ void TestIcs::rewritesTextOnce()
 
 void TestIcs::dropsTheOverrides()
 {
-    const QString done = Ics::completion(
-                dailyTask(QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"))).ics;
-    const QString single = Ics::withoutOverrides(done);
+    const QString closed = dailyTaskWithOverride(
+                QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"),
+                QStringLiteral("20261210"));
+    const QString single = Ics::withoutOverrides(closed);
 
     QVERIFY(holds(single, QStringLiteral("RRULE:FREQ=DAILY")));
     QVERIFY(holds(single, QStringLiteral("SUMMARY:Water the plants")));
     QVERIFY(!holds(single, QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261210")));
-    QCOMPARE(Ics::parse(single).status, QStringLiteral("NEEDS-ACTION"));
+    QCOMPARE(Ics::parse(single).status, Ics::parse(closed).status);
 }
 
 void TestIcs::takesTheOccurrenceTheSeriesReached()
@@ -229,10 +245,10 @@ void TestIcs::advancesTheMaster()
     QVERIFY(holds(done.ics, QStringLiteral("DTSTART;VALUE=DATE:20261211")));
     QVERIFY(holds(done.ics, QStringLiteral("DUE;VALUE=DATE:20261211")));
     QVERIFY(holds(done.ics, QStringLiteral("RRULE:FREQ=DAILY")));
-    // The day just done is kept as an override of its own.
-    QVERIFY(holds(done.ics, QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261210")));
-    QVERIFY(holds(done.ics, QStringLiteral("STATUS:COMPLETED")));
-    QVERIFY(holds(done.ics, QStringLiteral("PERCENT-COMPLETE:100")));
+    // The occurrence is not kept as an override: its RECURRENCE-ID would lie
+    // before the master's new DTSTART.
+    QVERIFY(!holds(done.ics, QStringLiteral("RECURRENCE-ID")));
+    QVERIFY(!holds(done.ics, QStringLiteral("STATUS:COMPLETED")));
     // The series carries on open at the day it moved to.
     QCOMPARE(done.fields.status, QStringLiteral("NEEDS-ACTION"));
     QCOMPARE(Ics::standing(done.ics).occurrence.due, QStringLiteral("20261211"));
@@ -245,6 +261,7 @@ void TestIcs::countsDownTheRule()
                           QStringLiteral("FREQ=DAILY;COUNT=3")));
     QVERIFY(done.valid);
     QVERIFY(holds(done.ics, QStringLiteral("RRULE:FREQ=DAILY;COUNT=2")));
+    QVERIFY(!holds(done.ics, QStringLiteral("RECURRENCE-ID")));
 }
 
 void TestIcs::closesTheLastOccurrence()
@@ -257,15 +274,16 @@ void TestIcs::closesTheLastOccurrence()
     QCOMPARE(done.fields.status, QStringLiteral("COMPLETED"));
     QVERIFY(holds(done.ics, QStringLiteral("STATUS:COMPLETED")));
     QVERIFY(holds(done.ics, QStringLiteral("RRULE:FREQ=DAILY;COUNT=1")));
+    QVERIFY(!holds(done.ics, QStringLiteral("RECURRENCE-ID")));
     QVERIFY(!Ics::standing(done.ics).occurrence.valid);
     QVERIFY(!Ics::isRecurring(QString()));
-    QVERIFY(!Ics::seriesClosed(done.ics));
 }
 
 void TestIcs::closesTheWholeSeries()
 {
-    const QString open = Ics::completion(
-                dailyTask(QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"))).ics;
+    const QString open = dailyTaskWithOverride(
+                QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"),
+                QStringLiteral("20261210"));
     const Ics::Revision closed = Ics::seriesCompletion(open);
 
     QVERIFY(closed.valid);
@@ -275,21 +293,21 @@ void TestIcs::closesTheWholeSeries()
     // The occurrence the series stopped at is not written as an override; the
     // master being completed is what closes it.
     QVERIFY(!holds(closed.ics, QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261211")));
+    // A foreign override from an earlier day is history and stays.
     QVERIFY(holds(closed.ics, QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261210")));
-    QVERIFY(Ics::seriesClosed(closed.ics));
     QVERIFY(!Ics::standing(closed.ics).occurrence.valid);
 }
 
 void TestIcs::reopensTheWholeSeries()
 {
-    const QString open = Ics::completion(
-                dailyTask(QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"))).ics;
+    const QString open = dailyTaskWithOverride(
+                QStringLiteral("20261210"), QStringLiteral("FREQ=DAILY"),
+                QStringLiteral("20261210"));
     const Ics::Revision back = Ics::reopening(Ics::seriesCompletion(open).ics);
 
     QVERIFY(back.valid);
     QCOMPARE(back.fields.status, QStringLiteral("NEEDS-ACTION"));
     QCOMPARE(back.fields.due, QStringLiteral("20261211"));
-    QVERIFY(!Ics::seriesClosed(back.ics));
     // The earlier completed occurrence is history, not part of the reopening.
     QVERIFY(holds(back.ics, QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261210")));
     QCOMPARE(Ics::standing(back.ics).occurrence.due, QStringLiteral("20261211"));

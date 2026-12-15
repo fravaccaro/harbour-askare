@@ -87,9 +87,6 @@ Revision completion(const QString &ics);
 // The series closed at its current occurrence, without writing an override for
 // it: the master is completed and keeps the rule, so reopening can resume.
 Revision seriesCompletion(const QString &ics);
-// Whether a closed series was closed as a whole rather than at its last
-// occurrence: the master is completed and no closed override names its day.
-bool seriesClosed(const QString &ics);
 Revision reopening(const QString &ics);
 
 bool isCurrent(const QString &status, const QString &due);

@@ -402,9 +402,8 @@ void TestTaskEdit::composesOnTheRowWithoutAFile()
 
 // The dialog was held across a pull that closed the occurrence after the one
 // it shows and moved the series past it. The completion it makes is the one it
-// saw: the day on show is closed, and the master moves to the day after it -
-// the day another client closed is not carried into the file, which is what
-// composing over the pulled resource would have done.
+// saw: the master moves to the day after the day on show, and no override is
+// written - neither for the day it closed nor for the day another client closed.
 void TestTaskEdit::completesTheOccurrenceTheDialogShowed()
 {
     const QString opened = calendarOf(masterTodo(QStringLiteral("20261201")));
@@ -422,7 +421,7 @@ void TestTaskEdit::completesTheOccurrenceTheDialogShowed()
     const LocalTask composed = TaskEdit::compose(
                 storedTask(QStringLiteral("v2"), pulled), opened, fields);
 
-    QVERIFY(composed.ics.contains(QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261201")));
+    QVERIFY(!composed.ics.contains(QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261201")));
     QVERIFY(!composed.ics.contains(QStringLiteral("RECURRENCE-ID;VALUE=DATE:20261202")));
     QVERIFY(composed.ics.contains(QStringLiteral("DTSTART;VALUE=DATE:20261202")));
     QCOMPARE(composed.etag, QStringLiteral("v1"));

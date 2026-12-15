@@ -194,7 +194,8 @@ QStringList alarmBlock(const TodoFields &fields)
 }
 
 // Where each VTODO of a resource begins and ends. A repeating task may hold
-// several: the master, and one component per occurrence that overrides it.
+// several when another client wrote overrides: the master, and one component
+// per occurrence.
 struct Span
 {
     int begin;
@@ -473,35 +474,6 @@ Ics::Occurrence firstOpenOccurrence(const TodoFields &fields, const QString &ics
         day = nextNamedDay(fields, rule, anchor, day);
     }
     return Ics::Occurrence();
-}
-
-QStringList overrideBlock(const TodoFields &fields, const Ics::Occurrence &occurrence)
-{
-    const QString recurrenceId = occurrence.start.isEmpty() ? occurrence.due
-                                                           : occurrence.start;
-    QStringList block;
-    block << QStringLiteral("BEGIN:VTODO");
-    appendLine(&block, fieldLine(QStringLiteral("UID"), fields.uid));
-    appendLine(&block, fieldLine(QStringLiteral("RECURRENCE-ID"), recurrenceId));
-    appendLine(&block, fieldLine(QStringLiteral("DTSTAMP"), Ics::nowStamp()));
-    appendLine(&block, fieldLine(QStringLiteral("SUMMARY"), fields.summary));
-    appendLine(&block, fieldLine(QStringLiteral("DTSTART"), occurrence.start));
-    appendLine(&block, fieldLine(QStringLiteral("DUE"), occurrence.due));
-    block << QStringLiteral("STATUS:COMPLETED")
-          << QStringLiteral("PERCENT-COMPLETE:100")
-          << QStringLiteral("COMPLETED:") + Ics::nowStamp()
-          << QStringLiteral("END:VTODO");
-    return block;
-}
-
-QString appendTodo(const QString &ics, const QStringList &block)
-{
-    QStringList lines = Ics::unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
-    const int end = lines.lastIndexOf(QStringLiteral("END:VCALENDAR"));
-    const int at = end >= 0 ? end : lines.size();
-    for (int i = 0; i < block.size(); ++i)
-        lines.insert(at + i, block.at(i));
-    return Ics::fold(lines.join(QLatin1Char('\n')));
 }
 
 // A rolled-forward COUNT names the occurrences still to come, so it shrinks by
@@ -1002,8 +974,10 @@ QString recurrenceText(const TodoFields &fields)
     return Recurrence::describe(Recurrence::parse(fields.rrule));
 }
 
-// One occurrence is done: it is written beside the master as an override, and
-// the master moves on to the next, or closes when that was the last.
+// One occurrence is done: the master moves on to the next, or closes when that
+// was the last. Askare writes no override for the occurrence, since a
+// RECURRENCE-ID before the master's advanced DTSTART is invalid to some
+// clients. Overrides another client wrote are still read and kept.
 Revision completion(const QString &ics)
 {
     Revision out;
@@ -1032,7 +1006,7 @@ Revision completion(const QString &ics)
         master.completed = nowStamp();
     }
 
-    out.ics = appendTodo(rewrite(ics, master), overrideBlock(fields, open));
+    out.ics = rewrite(ics, master);
     out.fields = master;
     out.valid = true;
     return out;
@@ -1066,24 +1040,9 @@ Revision seriesCompletion(const QString &ics)
     return out;
 }
 
-// A closed series whose own day carries no completed override was closed as a
-// whole. One closed at its last occurrence has that occurrence's override.
-bool seriesClosed(const QString &ics)
-{
-    const TodoFields fields = parse(ics);
-    if (!isCompleted(fields.status) && !isCancelled(fields.status))
-        return false;
-    if (fields.rrule.isEmpty() && fields.rdate.isEmpty())
-        return false;
-
-    const QStringList lines = unfold(ics).split(QLatin1Char('\n'), QString::SkipEmptyParts);
-    const QVector<Span> spans = todoSpans(lines);
-    return closedOverrideOnDay(lines, spans, anchorDayOf(fields)) < 0;
-}
-
-// The last completed occurrence is taken back: its override leaves the file and
-// the master stands at its dates again. A series closed as a whole has no such
-// override, so its master is simply opened again.
+// The last completed occurrence is taken back: an override on the master's own
+// day leaves the file and the master stands at its dates again. A series closed
+// as a whole has no such override, so its master is simply opened again.
 Revision reopening(const QString &ics)
 {
     Revision out;

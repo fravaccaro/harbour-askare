@@ -1315,7 +1315,6 @@ QVariantMap Session::taskFields(const QString &href) const
     fields.insert(QStringLiteral("recurring"), now.repeating);
     fields.insert(QStringLiteral("hasRecurrence"), repeats);
     fields.insert(QStringLiteral("recurrenceSupported"), supported);
-    fields.insert(QStringLiteral("seriesClosed"), Ics::seriesClosed(task.ics));
     fields.insert(QStringLiteral("seriesOpen"), now.occurrence.valid);
     fields.insert(QStringLiteral("recurrence"),
                   supported ? Ics::recurrenceText(now.fields)

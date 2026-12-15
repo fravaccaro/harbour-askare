@@ -21,7 +21,6 @@ Page {
     property bool recurring: false
     property bool hasRecurrence: false
     property bool recurrenceSupported: false
-    property bool seriesClosed: false
     property bool seriesOpen: false
     property string recurrence
     property var repeat: ({
@@ -90,7 +89,7 @@ Page {
     // names that rather than the series.
     function doneLabel() {
         if (page.isDone)
-            return page.seriesClosed ? qsTr("Reopen repeating task") : (page.recurring ? qsTr("Reopen last repeat") : qsTr("Mark to-do"));
+            return page.recurring ? qsTr("Reopen repeating task") : qsTr("Mark to-do");
 
         return page.recurring ? qsTr("Complete this repeat") : qsTr("Mark done");
     }

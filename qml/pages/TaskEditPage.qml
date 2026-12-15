@@ -35,7 +35,6 @@ Dialog {
     property bool recurring: false
     property bool hasRecurrence: false
     property bool recurrenceSupported: false
-    property bool seriesClosed: false
     property bool seriesOpen: false
     property string recurrence
     property var repeat: ({

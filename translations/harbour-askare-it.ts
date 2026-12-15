@@ -1617,10 +1617,6 @@
         <translation>Completamento attività ricorrente</translation>
     </message>
     <message>
-        <source>Reopen last repeat</source>
-        <translation>Riapri ultima ripetizione</translation>
-    </message>
-    <message>
         <source>Complete this repeat</source>
         <translation>Completa questa ripetizione</translation>
     </message>

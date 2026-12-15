@@ -112,11 +112,12 @@ QString fieldsOnMaster(const QString &ics, const TodoFields &fields)
     return Ics::rewrite(ics, master);
 }
 
-// One series, one file: marking an occurrence done writes an override for it
-// and moves the master on, and taking that back removes the override again.
-// Any other edit is the master's, as it is for a task that does not repeat.
-// The file is the one the edit is written over, so the occurrence closed is the
-// one the dialog showed.
+// One series, one file: marking an occurrence done moves the master on, or
+// closes it when that was the last, and opening a closed one leaves it open
+// again. Askare writes no override for the occurrence; one another client wrote
+// is left as it arrived. Any other edit is the master's, as it is for a task
+// that does not repeat. The file is the one the edit is written over, so the
+// occurrence closed is the one the dialog showed.
 Ics::Revision revisedSeries(const QString &ics, const TodoFields &fields)
 {
     if (!Ics::isRecurring(ics))

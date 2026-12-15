@@ -1615,10 +1615,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Reopen last repeat</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Complete this repeat</source>
         <translation type="unfinished"></translation>
     </message>
