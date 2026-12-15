@@ -109,7 +109,7 @@ ListItem {
         root.toggled();
     }
 
-    contentHeight: Theme.itemSizeMedium
+    contentHeight: Math.max(Theme.itemSizeMedium, rowColumn.height + 2 * Theme.paddingMedium)
 
     Timer {
         id: completionFlashTimer
@@ -154,6 +154,8 @@ ListItem {
     }
 
     Column {
+        id: rowColumn
+
         anchors {
             left: doneSwitch.right
             // With no toggle to indent it, a cancelled row takes the page
@@ -166,8 +168,8 @@ ListItem {
 
         Label {
             width: parent.width
-            // The row is a fixed height, so the title holds to one line: a
-            // summary carrying a line break would otherwise spill over.
+            // The title holds to one line: a summary carrying a line break
+            // would otherwise spill over the lines below it.
             maximumLineCount: 1
             truncationMode: TruncationMode.Fade
             color: root.highlighted ? Theme.highlightColor : (root.cancelled ? Theme.secondaryColor : Theme.primaryColor)
