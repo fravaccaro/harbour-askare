@@ -1,4 +1,5 @@
 #include <QtTest>
+#include <ctime>
 
 #include "ics.h"
 #include "recurrence.h"
@@ -25,6 +26,17 @@ QString dailyTodo(const QString &stamp, const QString &rule)
 QString dailyTask(const QString &stamp, const QString &rule)
 {
     return calendarOf(dailyTodo(stamp, rule));
+}
+
+// A repeating todo carrying a time of day, as another client may write it.
+QString timedDailyTodo(const QString &stamp, const QString &rule)
+{
+    return QStringLiteral("BEGIN:VTODO\r\nUID:timed\r\nSUMMARY:Water\r\n")
+            + QStringLiteral("DTSTAMP:20261201T090000Z\r\n")
+            + QStringLiteral("DTSTART:") + stamp + QStringLiteral("\r\n")
+            + QStringLiteral("DUE:") + stamp + QStringLiteral("\r\n")
+            + QStringLiteral("RRULE:") + rule + QStringLiteral("\r\n")
+            + QStringLiteral("END:VTODO\r\n");
 }
 
 // A resource another client wrote: the master stays anchored and a completed
@@ -84,6 +96,7 @@ class TestIcs : public QObject
     Q_OBJECT
 
 private slots:
+    void initTestCase();
     void readsARule();
     void readsTheDatesBesideIt();
     void marksATaskRecurring();
@@ -102,7 +115,27 @@ private slots:
     void todayFollowsTheOccurrence();
     void currentFollowsTheOccurrence();
     void readsADayFromAStamp();
+    void readsLocalMomentFromAUtcStamp();
+    void leavesADayAlone();
+    void readsTheUtcLineNextcloudWrites();
+    void readsFloatingTimeAsWritten();
+    void convertsSummerUtcWithDst();
+    void shiftsTheDayAcrossMidnight();
+    void reminderMatchesTheShownMoment();
+    void acceptsATimeWithoutSeconds();
+    void readsTzidOnStartToo();
+    void dropsTheInvalidTzidOnRewrite();
+    void givesNothingForABadStamp();
+    void aTimedSeriesKeepsItsZoneWhenItAdvances();
 };
+
+void TestIcs::initTestCase()
+{
+    // The moment a UTC stamp stands for depends on the device's zone; pin it
+    // so the display tests below name a fixed local time.
+    qputenv("TZ", "Europe/Berlin");
+    tzset();
+}
 
 void TestIcs::readsARule()
 {
@@ -357,6 +390,139 @@ void TestIcs::readsADayFromAStamp()
     QCOMPARE(Recurrence::dayOf(QStringLiteral("20261210")), QDate(2026, 12, 10));
     QCOMPARE(Ics::localDay(QStringLiteral("20261210")), QDate(2026, 12, 10));
     QVERIFY(!Recurrence::dayOf(QString()).isValid());
+}
+
+void TestIcs::readsLocalMomentFromAUtcStamp()
+{
+    // 09:00 UTC is 10:00 in Berlin in December. Display reads the moment the
+    // reminder fires at, so the time shown is the local one, not the raw UTC.
+    const QString stamp = QStringLiteral("20261221T090000Z");
+    QCOMPARE(Ics::dateFromDue(stamp), QStringLiteral("2026-12-21"));
+    QCOMPARE(Ics::timeFromDue(stamp), QStringLiteral("10:00"));
+
+    const QDateTime local = Ics::dueDateTime(stamp);
+    QCOMPARE(Ics::dateFromDue(stamp),
+             local.date().toString(QStringLiteral("yyyy-MM-dd")));
+    QCOMPARE(Ics::timeFromDue(stamp),
+             local.time().toString(QStringLiteral("HH:mm")));
+}
+
+void TestIcs::leavesADayAlone()
+{
+    QCOMPARE(Ics::dateFromDue(QStringLiteral("20261221")), QStringLiteral("2026-12-21"));
+    QVERIFY(Ics::timeFromDue(QStringLiteral("20261221")).isEmpty());
+}
+
+void TestIcs::readsTheUtcLineNextcloudWrites()
+{
+    // Nextcloud Tasks writes TZID on a Z time. RFC 5545 forbids it, and the Z
+    // wins: the moment is UTC and the TZID is ignored.
+    const QString ics = calendarOf(
+                QStringLiteral("BEGIN:VTODO\r\nUID:plant\r\nSUMMARY:Water\r\n")
+                + QStringLiteral("DUE;TZID=Europe/Berlin:20261221T090000Z\r\n")
+                + QStringLiteral("END:VTODO\r\n"));
+    const TodoFields fields = Ics::parse(ics);
+    QCOMPARE(fields.due, QStringLiteral("20261221T090000Z"));
+    QCOMPARE(Ics::timeFromDue(fields.due), QStringLiteral("10:00"));
+}
+
+void TestIcs::readsFloatingTimeAsWritten()
+{
+    // A floating time carries no zone, so it stands for the device's own clock.
+    QCOMPARE(Ics::dateFromDue(QStringLiteral("20261221T090000")), QStringLiteral("2026-12-21"));
+    QCOMPARE(Ics::timeFromDue(QStringLiteral("20261221T090000")), QStringLiteral("09:00"));
+}
+
+void TestIcs::convertsSummerUtcWithDst()
+{
+    // Berlin is UTC+2 in June, so the same UTC hour is an hour later than in
+    // December: the local moment follows the zone's daylight rules.
+    QCOMPARE(Ics::timeFromDue(QStringLiteral("20260621T090000Z")), QStringLiteral("11:00"));
+}
+
+void TestIcs::shiftsTheDayAcrossMidnight()
+{
+    // Late evening UTC is already the next day in Berlin; the date shown moves
+    // with the time rather than staying on the UTC day.
+    const QString stamp = QStringLiteral("20261221T233000Z");
+    QCOMPARE(Ics::dateFromDue(stamp), QStringLiteral("2026-12-22"));
+    QCOMPARE(Ics::timeFromDue(stamp), QStringLiteral("00:30"));
+    QCOMPARE(Ics::localDay(stamp), QDate(2026, 12, 22));
+}
+
+void TestIcs::reminderMatchesTheShownMoment()
+{
+    // A reminder is placed off the same local moment the task shows, so the
+    // notice's time agrees with the row's time.
+    const QString stamp = QStringLiteral("20261221T090000Z");
+    const QDateTime moment = Ics::dueDateTime(stamp);
+    const QDateTime reminder = Ics::reminderAt(stamp, 15);
+    QCOMPARE(reminder, moment.addSecs(-15 * 60));
+    QCOMPARE(reminder.time().toString(QStringLiteral("HH:mm")), QStringLiteral("09:45"));
+}
+
+void TestIcs::acceptsATimeWithoutSeconds()
+{
+    // A four-digit time another client wrote still stands for its own hour
+    // rather than falling back to midnight.
+    QCOMPARE(Ics::dueDateTime(QStringLiteral("20261221T0900")),
+             QDateTime(QDate(2026, 12, 21), QTime(9, 0)));
+    QCOMPARE(Ics::dueDateTime(QStringLiteral("20261221T0900Z")),
+             QDateTime(QDate(2026, 12, 21), QTime(10, 0)));
+    QCOMPARE(Ics::timeFromDue(QStringLiteral("20261221T0900Z")), QStringLiteral("10:00"));
+}
+
+void TestIcs::readsTzidOnStartToo()
+{
+    // The same reading applies to DTSTART, including Nextcloud's invalid TZID
+    // on a UTC time.
+    const QString ics = calendarOf(
+                QStringLiteral("BEGIN:VTODO\r\nUID:plant\r\nSUMMARY:Water\r\n")
+                + QStringLiteral("DTSTART;TZID=Europe/Berlin:20261221T090000Z\r\n")
+                + QStringLiteral("DUE;TZID=Europe/Berlin:20261221T090000Z\r\n")
+                + QStringLiteral("END:VTODO\r\n"));
+    const TodoFields fields = Ics::parse(ics);
+    QCOMPARE(fields.start, QStringLiteral("20261221T090000Z"));
+    QCOMPARE(fields.due, QStringLiteral("20261221T090000Z"));
+    QCOMPARE(Ics::timeFromDue(fields.start), QStringLiteral("10:00"));
+    QCOMPARE(Ics::dateFromDue(fields.due), QStringLiteral("2026-12-21"));
+}
+
+void TestIcs::dropsTheInvalidTzidOnRewrite()
+{
+    // Rewriting the master keeps the Z moment and writes no TZID, which RFC
+    // 5545 forbids on a UTC time.
+    const QString ics = calendarOf(
+                QStringLiteral("BEGIN:VTODO\r\nUID:plant\r\nSUMMARY:Water\r\n")
+                + QStringLiteral("DUE;TZID=Europe/Berlin:20261221T090000Z\r\n")
+                + QStringLiteral("END:VTODO\r\n"));
+    const TodoFields fields = Ics::parse(ics);
+    const QString rewritten = Ics::rewrite(ics, fields);
+    QVERIFY(holds(rewritten, QStringLiteral("DUE:20261221T090000Z")));
+    QVERIFY(!rewritten.contains(QStringLiteral("TZID=")));
+}
+
+void TestIcs::givesNothingForABadStamp()
+{
+    QVERIFY(Ics::dateFromDue(QString()).isEmpty());
+    QVERIFY(Ics::timeFromDue(QString()).isEmpty());
+    QVERIFY(Ics::timeFromDue(QStringLiteral("20261221")).isEmpty());
+    QVERIFY(!Ics::dueDateTime(QStringLiteral("not-a-stamp")).isValid());
+    QVERIFY(Ics::dateFromDue(QStringLiteral("2026")).isEmpty());
+}
+
+void TestIcs::aTimedSeriesKeepsItsZoneWhenItAdvances()
+{
+    // Completing an occurrence moves a timed series to the next day while the
+    // Z stays on its stamps, so the new occurrence still shows local time.
+    const QString ics = calendarOf(timedDailyTodo(QStringLiteral("20261210T090000Z"),
+                                                  QStringLiteral("FREQ=DAILY")));
+    const Ics::Revision done = Ics::completion(ics);
+    QVERIFY(done.valid);
+    QCOMPARE(done.fields.due, QStringLiteral("20261211T090000Z"));
+    QCOMPARE(done.fields.start, QStringLiteral("20261211T090000Z"));
+    QCOMPARE(Ics::timeFromDue(done.fields.due), QStringLiteral("10:00"));
+    QCOMPARE(Ics::standing(done.ics).occurrence.due, QStringLiteral("20261211T090000Z"));
 }
 
 QTEST_APPLESS_MAIN(TestIcs)

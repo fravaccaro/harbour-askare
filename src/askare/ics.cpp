@@ -864,10 +864,8 @@ QString dueFromDateTime(const QString &isoDate, const QString &time)
 
 QString dateFromDue(const QString &due)
 {
-    if (due.size() < 8)
-        return QString();
-
-    return due.left(4) + QLatin1Char('-') + due.mid(4, 2) + QLatin1Char('-') + due.mid(6, 2);
+    const QDate day = dueDateTime(due).date();
+    return day.isValid() ? day.toString(QStringLiteral("yyyy-MM-dd")) : QString();
 }
 
 QString timeFromDue(const QString &due)
@@ -876,7 +874,8 @@ QString timeFromDue(const QString &due)
     if (mark < 0 || due.size() < mark + 5)
         return QString();
 
-    return due.mid(mark + 1, 2) + QLatin1Char(':') + due.mid(mark + 3, 2);
+    const QDateTime moment = dueDateTime(due);
+    return moment.isValid() ? moment.time().toString(QStringLiteral("HH:mm")) : QString();
 }
 
 QDateTime dueDateTime(const QString &due)
@@ -889,7 +888,10 @@ QDateTime dueDateTime(const QString &due)
     if (mark < 0)
         return QDateTime(date, QTime(0, 0));
 
-    const QTime time = QTime::fromString(due.mid(mark + 1, 6), QStringLiteral("HHmmss"));
+    const QString timeText = due.mid(mark + 1);
+    QTime time = QTime::fromString(timeText.left(6), QStringLiteral("HHmmss"));
+    if (!time.isValid())
+        time = QTime::fromString(timeText.left(4), QStringLiteral("HHmm"));
     QDateTime stamp(date, time.isValid() ? time : QTime(0, 0));
     if (due.endsWith(QLatin1Char('Z'))) {
         stamp.setTimeSpec(Qt::UTC);

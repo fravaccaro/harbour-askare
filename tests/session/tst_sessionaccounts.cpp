@@ -1,4 +1,5 @@
 #include <QDir>
+#include <ctime>
 #include <QHash>
 #include <QHostAddress>
 #include <QJsonDocument>
@@ -247,6 +248,34 @@ const QString AliceCalendar = QStringLiteral("/remote.php/dav/calendars/alice/ta
 const QString AliceHref = AliceCalendar + QStringLiteral("secret.ics");
 const QString Secret = QStringLiteral("Alice secret");
 
+// A task whose start and due carry UTC stamps, as a client writing UTC leaves
+// it: the moment is read in the device's zone for display, editing and filters.
+LocalTask utcTask(const QString &href, const QString &calendarHref,
+                  const QString &due, const QString &start = QString())
+{
+    LocalTask task;
+    task.href = href;
+    task.calendarHref = calendarHref;
+    task.uid = QStringLiteral("plant");
+    task.ics = QStringLiteral("BEGIN:VCALENDAR\r\n"
+                              "VERSION:2.0\r\n"
+                              "PRODID:-//Askare//Askare//EN\r\n"
+                              "BEGIN:VTODO\r\n"
+                              "UID:plant\r\n"
+                              "SUMMARY:Water the plants\r\n"
+                              "DTSTAMP:20261214T090000Z\r\n")
+            + (start.isEmpty() ? QString()
+                               : QStringLiteral("DTSTART:") + start + QStringLiteral("\r\n"))
+            + QStringLiteral("DUE:") + due + QStringLiteral("\r\n"
+                              "END:VTODO\r\n"
+                              "END:VCALENDAR\r\n");
+    task.summary = QStringLiteral("Water the plants");
+    task.status = QStringLiteral("NEEDS-ACTION");
+    task.due = due;
+    task.dirty = true;
+    return task;
+}
+
 // The row a run that the server refused leaves behind: written here, owed to
 // the server, in a list of the account that wrote it.
 LocalTask owedToAlice()
@@ -293,10 +322,16 @@ private slots:
     {
         QStandardPaths::setTestModeEnabled(true);
         QNetworkProxyFactory::setUseSystemConfiguration(false);
+        // Pin the zone the UTC stamps below are read in, so the local moments
+        // they name do not depend on the host's.
+        qputenv("TZ", "Europe/Berlin");
+        tzset();
     }
 
     void aTaskOwedToAnotherAccountIsNotOfferedToThisOne();
     void theAccountSigningBackInStillSendsWhatItOwed();
+    void theEditorSeesLocalTimesForAUtcTask();
+    void theListShowsAndFiltersByTheLocalDay();
 };
 
 // The app password goes - a device lock reset, a restore from a backup, a
@@ -375,6 +410,70 @@ void TestSessionAccounts::theAccountSigningBackInStillSendsWhatItOwed()
     QTRY_COMPARE_WITH_TIMEOUT(server.writes.size(), 1, 20000);
     QVERIFY(server.writes.first().contains(Secret.toUtf8()));
     QTRY_COMPARE_WITH_TIMEOUT(session.owedCount(), 0, 20000);
+}
+
+// The fields the editor opens on show a UTC task in local time: 09:00Z is
+// 10:00 in Berlin, for both the start and the due moment.
+void TestSessionAccounts::theEditorSeesLocalTimesForAUtcTask()
+{
+    removeStoredData();
+
+    Store store;
+    Config config;
+    CalendarModel calendars(&store);
+    TaskModel tasks(&store);
+    SmartListModel smartLists(&config, &tasks, &store);
+    config.setSyncOnStart(false);
+    config.setServerUrl(AliceServer);
+    config.setUsername(QStringLiteral("alice"));
+    config.setPassword(QStringLiteral("alice-password"));
+    Session session(&config, &store, &calendars, &tasks, &smartLists);
+    QVERIFY(store.isOpen());
+    QVERIFY(store.upsertLocal(utcTask(AliceHref, AliceCalendar,
+                                      QStringLiteral("20261221T090000Z"),
+                                      QStringLiteral("20261221T090000Z"))));
+
+    const QVariantMap fields = session.taskFields(AliceHref);
+    QCOMPARE(fields.value(QStringLiteral("startDate")).toString(), QStringLiteral("2026-12-21"));
+    QCOMPARE(fields.value(QStringLiteral("startTime")).toString(), QStringLiteral("10:00"));
+    QCOMPARE(fields.value(QStringLiteral("dueDate")).toString(), QStringLiteral("2026-12-21"));
+    QCOMPARE(fields.value(QStringLiteral("dueTime")).toString(), QStringLiteral("10:00"));
+}
+
+// The list shows the local moment too, and its due-date filter matches the day
+// the task falls on locally rather than the UTC day.
+void TestSessionAccounts::theListShowsAndFiltersByTheLocalDay()
+{
+    removeStoredData();
+
+    Store store;
+    Config config;
+    CalendarModel calendars(&store);
+    TaskModel tasks(&store);
+    SmartListModel smartLists(&config, &tasks, &store);
+    config.setSyncOnStart(false);
+    config.setServerUrl(AliceServer);
+    config.setUsername(QStringLiteral("alice"));
+    config.setPassword(QStringLiteral("alice-password"));
+    Session session(&config, &store, &calendars, &tasks, &smartLists);
+    QVERIFY(store.isOpen());
+
+    // 23:30 UTC on the 21st is already the 22nd in Berlin.
+    QVERIFY(store.upsertLocal(utcTask(AliceHref, AliceCalendar,
+                                      QStringLiteral("20261221T233000Z"))));
+
+    tasks.showAll();
+    QCOMPARE(tasks.rowCount(), 1);
+    const QModelIndex row = tasks.index(0, 0);
+    QCOMPARE(tasks.data(row, TaskModel::DueDateRole).toString(), QStringLiteral("2026-12-22"));
+    QCOMPARE(tasks.data(row, TaskModel::DueTimeRole).toString(), QStringLiteral("00:30"));
+
+    QVariantMap utcDay;
+    utcDay.insert(QStringLiteral("dueDate"), QStringLiteral("2026-12-21"));
+    QCOMPARE(tasks.countMatching(utcDay), 0);
+    QVariantMap localDay;
+    localDay.insert(QStringLiteral("dueDate"), QStringLiteral("2026-12-22"));
+    QCOMPARE(tasks.countMatching(localDay), 1);
 }
 
 int main(int argc, char *argv[])

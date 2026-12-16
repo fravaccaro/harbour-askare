@@ -13,6 +13,7 @@ SOURCES += \
     tst_taskedit.cpp \
     $$PWD/../../src/askare/ics.cpp \
     $$PWD/../../src/askare/recurrence.cpp \
+    $$PWD/../../src/askare/reminders.cpp \
     $$PWD/../../src/askare/store.cpp \
     $$PWD/../../src/askare/taskedit.cpp \
     $$PWD/../../src/askare/url.cpp
@@ -20,6 +21,7 @@ SOURCES += \
 HEADERS += \
     $$PWD/../../src/askare/ics.h \
     $$PWD/../../src/askare/recurrence.h \
+    $$PWD/../../src/askare/reminders.h \
     $$PWD/../../src/askare/store.h \
     $$PWD/../../src/askare/taskedit.h \
     $$PWD/../../src/askare/types.h \

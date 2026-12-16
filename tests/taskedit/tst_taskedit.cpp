@@ -1,5 +1,6 @@
 #include <QtTest>
 
+#include <ctime>
 #include <functional>
 
 #include <QDir>
@@ -11,6 +12,7 @@
 #include <QTemporaryDir>
 
 #include "ics.h"
+#include "reminders.h"
 #include "store.h"
 #include "taskedit.h"
 #include "types.h"
@@ -43,6 +45,17 @@ QString plainFile(const QString &summary, const QString &extra,
                                      "DTSTAMP:20261214T090000Z\r\n"
                                      "DUE;VALUE=DATE:20261220\r\n")
                        + extra + QStringLiteral("END:VTODO\r\n"));
+}
+
+// A task whose due moment is a UTC stamp, as a client that writes UTC leaves it.
+QString utcDueFile(const QString &summary, const QString &due)
+{
+    return calendarOf(QStringLiteral("BEGIN:VTODO\r\n"
+                                     "UID:plant\r\n"
+                                     "SUMMARY:") + summary + QStringLiteral("\r\n"
+                                     "DTSTAMP:20261214T090000Z\r\n"
+                                     "DUE:") + due + QStringLiteral("\r\n"
+                                     "END:VTODO\r\n"));
 }
 
 // The master of a task that repeats every day from the day given.
@@ -283,6 +296,8 @@ private slots:
     void theRowSurvivesTheDatabaseRoundTrip();
     void theColumnsFollowTheFile();
     void aPullReportsTheTasksItNoLongerFinds();
+    void savingAUtcTaskKeepsTheMoment();
+    void aUtcReminderAnnouncesTheLocalMoment();
 
 private:
     Store m_store;
@@ -293,6 +308,11 @@ private:
 // of migrate() makes the select fail, and the task is then found nowhere.
 void TestTaskEdit::initTestCase()
 {
+    // Local times below are read in a zone with a fixed winter offset, so the
+    // UTC conversions name a determinate local hour whatever the host's zone.
+    qputenv("TZ", "Europe/Berlin");
+    tzset();
+
     // A device with no database at all: the first launch, where the schema has
     // to be made rather than widened, and a row has to survive being written
     // and read back through it.
@@ -1069,6 +1089,50 @@ void TestTaskEdit::theColumnsFollowTheFile()
     QCOMPARE(row.reminder, written.reminder);
     QCOMPARE(row.parentUid, written.parentUid);
     QCOMPARE(row.uid, written.uid);
+}
+
+// The editor shows a UTC task in local time, and the save puts that same
+// moment back: the task does not move by the zone's offset.
+void TestTaskEdit::savingAUtcTaskKeepsTheMoment()
+{
+    const QString file = utcDueFile(QStringLiteral("Water the plants"),
+                                    QStringLiteral("20261221T090000Z"));
+    const TodoFields shown = Ics::parse(file);
+
+    // What Session::taskFields hands the editor: the local moment, not the
+    // raw UTC hour.
+    QVariantMap fields = editorFields(QStringLiteral("Water the plants"),
+                                      QStringLiteral("v1"), file);
+    fields.insert(QStringLiteral("dueDate"), Ics::dateFromDue(shown.due));
+    fields.insert(QStringLiteral("dueTime"), Ics::timeFromDue(shown.due));
+    QCOMPARE(fields.value(QStringLiteral("dueDate")).toString(), QStringLiteral("2026-12-21"));
+    QCOMPARE(fields.value(QStringLiteral("dueTime")).toString(), QStringLiteral("10:00"));
+
+    const LocalTask composed = TaskEdit::compose(storedTask(QStringLiteral("v1"), file),
+                                                 file, fields);
+    const TodoFields written = Ics::parse(composed.ics);
+    QCOMPARE(written.due, QStringLiteral("20261221T100000"));
+    // The moment on disk is the one it was: saving did not shift the task.
+    QCOMPARE(Ics::dueDateTime(written.due), Ics::dueDateTime(shown.due));
+}
+
+// A UTC task's reminder announces the same local time the row shows; the
+// trigger and the text both come from the local moment, not the raw UTC hour.
+void TestTaskEdit::aUtcReminderAnnouncesTheLocalMoment()
+{
+    const QString file = utcDueFile(QStringLiteral("Water the plants"),
+                                    QStringLiteral("20261210T090000Z"));
+    LocalTask task = storedTask(QStringLiteral("v1"), file);
+    task.reminder = 0;
+    QVERIFY(m_store.upsertLocal(task));
+
+    Reminders reminders(&m_store);
+    QString announced;
+    QObject::connect(&reminders, &Reminders::due,
+                     [&announced](const QString &, const QString &, const QString &dueText,
+                                  const QString &) { announced = dueText; });
+    reminders.check();
+    QCOMPARE(announced, QStringLiteral("2026-12-10 10:00"));
 }
 
 int main(int argc, char *argv[])
