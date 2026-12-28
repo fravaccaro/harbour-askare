@@ -31,9 +31,9 @@ SilicaFlickable {
     readonly property var recurrenceModes: ["", "yes", "no"]
     readonly property var recurrenceLabels: [qsTr("Any"), qsTr("Yes"), qsTr("No")]
     readonly property var recurrenceIcons: [Qt.resolvedUrl("../icons/icon-m-repeat.svg"), Qt.resolvedUrl("../icons/icon-m-repeat.svg"), Qt.resolvedUrl("../icons/icon-m-repeat-off.svg")]
-    readonly property var sortModes: ["", "due", "start", "priority", "name"]
-    readonly property var sortLabels: [qsTr("App default"), qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
-    readonly property var sortIcons: [Qt.resolvedUrl("../icons/icon-m-sort.svg"), Qt.resolvedUrl("../icons/icon-m-due-date.svg"), Qt.resolvedUrl("../icons/icon-m-start-date.svg"), Qt.resolvedUrl("../icons/icon-m-priority-high.svg"), Qt.resolvedUrl("../icons/icon-m-name.svg")]
+    readonly property var sortModes: ["", "due", "start", "priority", "name", "manual"]
+    readonly property var sortLabels: [qsTr("App default"), qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name"), qsTr("Nextcloud order")]
+    readonly property var sortIcons: [Qt.resolvedUrl("../icons/icon-m-sort.svg"), Qt.resolvedUrl("../icons/icon-m-due-date.svg"), Qt.resolvedUrl("../icons/icon-m-start-date.svg"), Qt.resolvedUrl("../icons/icon-m-priority-high.svg"), Qt.resolvedUrl("../icons/icon-m-name.svg"), Qt.resolvedUrl("../icons/icon-m-sort.svg")]
     readonly property var orderModes: ["asc", "desc"]
     readonly property var orderIcons: orderIconsFor(sortModes[sortBox.currentIndex] || Askare.sortKey)
     readonly property var orderLabels: orderLabelsFor(sortModes[sortBox.currentIndex] || Askare.sortKey)
@@ -223,6 +223,9 @@ SilicaFlickable {
     }
 
     function orderLabelsFor(key) {
+        if (key === "manual")
+            return [qsTr("Normal order"), qsTr("Reverse order")];
+
         if (key === "priority")
             return [qsTr("Highest first"), qsTr("Lowest first")];
 

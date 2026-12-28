@@ -440,33 +440,23 @@ bool priorityBefore(int a, int b, bool descending)
     return descending ? a > b : a < b;
 }
 
-bool taskLess(const LocalTask &a, const LocalTask &b, const QString &key,
-              bool descending, const QHash<QString, QDate> &starts)
+// Nextcloud uses seconds since 2001 for tasks without an explicit position.
+qint64 manualPosition(const TodoFields &fields)
 {
-    const int rankA = groupRank(a.status);
-    const int rankB = groupRank(b.status);
-    if (rankA != rankB)
-        return rankA < rankB;
+    bool ok = false;
+    const qint64 position = fields.appleSortOrder.toLongLong(&ok);
+    if (ok)
+        return position;
 
-    if (key == QLatin1String("start")) {
-        const QDate dayA = starts.value(a.href);
-        const QDate dayB = starts.value(b.href);
-        if (dayA != dayB && (dayA.isValid() || dayB.isValid()))
-            return dayBefore(dayA, dayB, descending);
-    } else if (key == QLatin1String("priority")) {
-        if (a.priority != b.priority)
-            return priorityBefore(a.priority, b.priority, descending);
-    } else if (key == QLatin1String("name")) {
-        const int order = QString::localeAwareCompare(a.summary, b.summary);
-        if (order != 0)
-            return descending ? order > 0 : order < 0;
-    } else {
-        const QDate dayA = dueDayOf(a);
-        const QDate dayB = dueDayOf(b);
-        if (dayA != dayB && (dayA.isValid() || dayB.isValid()))
-            return dayBefore(dayA, dayB, descending);
-    }
+    const QDateTime created = QDateTime::fromString(fields.created, QStringLiteral("yyyyMMdd'T'HHmmss'Z'"));
+    if (!created.isValid())
+        return 0;
+    const QDateTime epoch(QDate(2001, 1, 1), QTime(0, 0), Qt::UTC);
+    return epoch.secsTo(QDateTime(created.date(), created.time(), Qt::UTC));
+}
 
+bool breakSortTie(const LocalTask &a, const LocalTask &b)
+{
     // The same fallbacks in every order, so two rows never depend on the
     // order they happened to arrive in.
     const QDate dueA = dueDayOf(a);
@@ -479,6 +469,38 @@ bool taskLess(const LocalTask &a, const LocalTask &b, const QString &key,
     if (order != 0)
         return order < 0;
     return a.href < b.href;
+}
+
+bool taskLess(const LocalTask &a, const LocalTask &b, const QString &key,
+              bool descending, const QHash<QString, QDate> &starts,
+              const QHash<QString, qint64> &positions)
+{
+    const int rankA = groupRank(a.status);
+    const int rankB = groupRank(b.status);
+    if (rankA != rankB)
+        return rankA < rankB;
+
+    if (key == QLatin1String("manual")) {
+        const qint64 left = positions.value(a.href);
+        const qint64 right = positions.value(b.href);
+        if (left != right)
+            return descending ? left > right : left < right;
+    } else if (key == QLatin1String("priority")) {
+        if (a.priority != b.priority)
+            return priorityBefore(a.priority, b.priority, descending);
+    } else if (key == QLatin1String("name")) {
+        const int order = QString::localeAwareCompare(a.summary, b.summary);
+        if (order != 0)
+            return descending ? order > 0 : order < 0;
+    } else {
+        const bool start = key == QLatin1String("start");
+        const QDate dayA = start ? starts.value(a.href) : dueDayOf(a);
+        const QDate dayB = start ? starts.value(b.href) : dueDayOf(b);
+        if (dayA != dayB && (dayA.isValid() || dayB.isValid()))
+            return dayBefore(dayA, dayB, descending);
+    }
+
+    return breakSortTie(a, b);
 }
 
 // A row shows which list owns it by colour, so the colours are read once per
@@ -558,8 +580,7 @@ void TaskModel::setShowCancelled(bool show)
 
 void TaskModel::setDefaultSort(const QString &key, const QString &order)
 {
-    const QString nextKey = (key == QLatin1String("start") || key == QLatin1String("priority")
-                             || key == QLatin1String("name")) ? key : QStringLiteral("due");
+    const QString nextKey = normalizedSortKey(key);
     const QString nextOrder = order == QLatin1String("desc") ? QStringLiteral("desc")
                                                              : QStringLiteral("asc");
     if (nextKey == m_defaultSortKey && nextOrder == m_defaultSortOrder)
@@ -917,11 +938,22 @@ QString TaskModel::effectiveSortOrder() const
     return m_defaultSortOrder;
 }
 
+void TaskModel::sortSubtasks(QVector<LocalTask> *children) const
+{
+    if (effectiveSortKey() == QLatin1String("manual"))
+        sortItems(children);
+}
+
 void TaskModel::sortItems(QVector<LocalTask> *items) const
 {
     const QString key = effectiveSortKey();
     const bool descending = effectiveSortOrder() == QLatin1String("desc");
     QHash<QString, QDate> starts;
+    QHash<QString, qint64> positions;
+    if (key == QLatin1String("manual")) {
+        for (const LocalTask &task : *items)
+            positions.insert(task.href, manualPosition(Ics::parse(task.ics)));
+    }
     if (key == QLatin1String("start")) {
         for (const LocalTask &task : *items)
             starts.insert(task.href, QDate::fromString(startDayOf(task),
@@ -929,8 +961,8 @@ void TaskModel::sortItems(QVector<LocalTask> *items) const
     }
 
     std::stable_sort(items->begin(), items->end(),
-                     [&key, descending, &starts](const LocalTask &a, const LocalTask &b) {
-        return taskLess(a, b, key, descending, starts);
+                     [&key, descending, &starts, &positions](const LocalTask &a, const LocalTask &b) {
+        return taskLess(a, b, key, descending, starts, positions);
     });
 }
 

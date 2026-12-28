@@ -1380,7 +1380,8 @@ QVariantMap Session::sharedLinkFields(const QString &url, const QString &linkTit
 QVariantList Session::subtasks(const QString &parentUid) const
 {
     QVariantList out;
-    const QVector<LocalTask> children = m_store->children(parentUid);
+    QVector<LocalTask> children = m_store->children(parentUid);
+    m_tasks->sortSubtasks(&children);
     for (const LocalTask &child : children) {
         // A subtask row draws a toggle, which the detail page itself has no
         // property for because it works the state out from the percentage, and

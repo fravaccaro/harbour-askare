@@ -5,15 +5,18 @@ Page {
     id: page
 
     readonly property var intervals: [0, 5, 15, 30, 60]
-    readonly property var sortKeys: ["due", "start", "priority", "name"]
-    readonly property var sortLabels: [qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name")]
-    readonly property var sortIcons: [Qt.resolvedUrl("../icons/icon-m-due-date.svg"), Qt.resolvedUrl("../icons/icon-m-start-date.svg"), Qt.resolvedUrl("../icons/icon-m-priority-high.svg"), Qt.resolvedUrl("../icons/icon-m-name.svg")]
+    readonly property var sortKeys: ["due", "start", "priority", "name", "manual"]
+    readonly property var sortLabels: [qsTr("Due date"), qsTr("Start date"), qsTr("Priority"), qsTr("Name"), qsTr("Nextcloud order")]
+    readonly property var sortIcons: [Qt.resolvedUrl("../icons/icon-m-due-date.svg"), Qt.resolvedUrl("../icons/icon-m-start-date.svg"), Qt.resolvedUrl("../icons/icon-m-priority-high.svg"), Qt.resolvedUrl("../icons/icon-m-name.svg"), Qt.resolvedUrl("../icons/icon-m-sort.svg")]
     readonly property var sortOrders: ["asc", "desc"]
     readonly property var sortOrderIcons: orderIconsFor(Askare.sortKey)
     readonly property var sortOrderLabels: orderLabelsFor(Askare.sortKey)
     readonly property var defaultListOptions: buildDefaultListOptions()
 
     function orderLabelsFor(key) {
+        if (key === "manual")
+            return [qsTr("Normal order"), qsTr("Reverse order")];
+
         if (key === "priority")
             return [qsTr("Highest first"), qsTr("Lowest first")];
 

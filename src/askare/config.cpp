@@ -6,6 +6,7 @@
 #include <QStandardPaths>
 #include <QStringList>
 
+#include "types.h"
 #include "url.h"
 
 namespace {
@@ -59,8 +60,7 @@ Config::Config(QObject *parent)
     m_showCompleted = m_settings.value(QStringLiteral("lists/showCompleted"), true).toBool();
     m_showCancelled = m_settings.value(QStringLiteral("lists/showCancelled"), false).toBool();
     const QString sortKey = m_settings.value(QStringLiteral("lists/sortKey")).toString();
-    m_sortKey = (sortKey == QLatin1String("start") || sortKey == QLatin1String("priority")
-                 || sortKey == QLatin1String("name")) ? sortKey : QStringLiteral("due");
+    m_sortKey = normalizedSortKey(sortKey);
     m_sortOrder = m_settings.value(QStringLiteral("lists/sortOrder")).toString()
             == QLatin1String("desc") ? QStringLiteral("desc") : QStringLiteral("asc");
     m_defaultList = m_settings.value(QStringLiteral("lists/defaultList")).toString();
@@ -210,8 +210,7 @@ void Config::setShowCancelled(bool show)
 
 void Config::setSortKey(const QString &key)
 {
-    const QString next = (key == QLatin1String("start") || key == QLatin1String("priority")
-                          || key == QLatin1String("name")) ? key : QStringLiteral("due");
+    const QString next = normalizedSortKey(key);
     if (next == m_sortKey)
         return;
 

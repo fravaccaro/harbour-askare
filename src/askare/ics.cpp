@@ -330,6 +330,10 @@ void applyLine(TodoFields *fields, const QString &name, const QString &value)
 {
     if (name == QLatin1String("UID"))
         fields->uid = value;
+    else if (name == QLatin1String("X-APPLE-SORT-ORDER"))
+        fields->appleSortOrder = value;
+    else if (name == QLatin1String("CREATED"))
+        fields->created = value;
     else if (name == QLatin1String("SUMMARY"))
         fields->summary = Ics::singleLine(Ics::unescape(value));
     else if (name == QLatin1String("DESCRIPTION"))

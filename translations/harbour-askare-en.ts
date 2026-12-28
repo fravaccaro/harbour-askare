@@ -1021,6 +1021,18 @@
         <source>Order</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Nextcloud order</source>
+        <translation>Nextcloud order</translation>
+    </message>
+    <message>
+        <source>Normal order</source>
+        <translation>Normal order</translation>
+    </message>
+    <message>
+        <source>Reverse order</source>
+        <translation>Reverse order</translation>
+    </message>
 </context>
 <context>
     <name>SearchPage</name>
@@ -1338,6 +1350,18 @@
     <message>
         <source>The list shown when Askare opens.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud order</source>
+        <translation>Nextcloud order</translation>
+    </message>
+    <message>
+        <source>Normal order</source>
+        <translation>Normal order</translation>
+    </message>
+    <message>
+        <source>Reverse order</source>
+        <translation>Reverse order</translation>
     </message>
 </context>
 <context>
