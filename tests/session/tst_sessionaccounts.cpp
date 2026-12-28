@@ -331,6 +331,7 @@ private slots:
     void aTaskOwedToAnotherAccountIsNotOfferedToThisOne();
     void theAccountSigningBackInStillSendsWhatItOwed();
     void theEditorSeesLocalTimesForAUtcTask();
+    void manualOrderUsesNextcloudPositions();
     void theListShowsAndFiltersByTheLocalDay();
 };
 
@@ -438,6 +439,31 @@ void TestSessionAccounts::theEditorSeesLocalTimesForAUtcTask()
     QCOMPARE(fields.value(QStringLiteral("startTime")).toString(), QStringLiteral("10:00"));
     QCOMPARE(fields.value(QStringLiteral("dueDate")).toString(), QStringLiteral("2026-12-21"));
     QCOMPARE(fields.value(QStringLiteral("dueTime")).toString(), QStringLiteral("10:00"));
+}
+
+void TestSessionAccounts::manualOrderUsesNextcloudPositions()
+{
+    removeStoredData();
+    Store store;
+    QVERIFY(store.open());
+    TaskModel tasks(&store);
+    const QStringList lines = {QStringLiteral("X-APPLE-SORT-ORDER:10"),
+                               QStringLiteral("CREATED:20010101T000002Z"),
+                               QStringLiteral("X-APPLE-SORT-ORDER:0")};
+    for (int i = 0; i < lines.size(); ++i) {
+        const QString id = QString::number(i);
+        LocalTask task = utcTask(AliceHref + id, AliceCalendar, QStringLiteral("20261221T233000Z"));
+        task.uid = id;
+        task.ics.replace(QStringLiteral("UID:plant"), QStringLiteral("UID:") + id + "\r\n" + lines.at(i));
+        QVERIFY(store.upsertLocal(task));
+    }
+    tasks.showAll();
+    tasks.setDefaultSort(QStringLiteral("manual"), QStringLiteral("asc"));
+    QCOMPARE(tasks.rowCount(), 3);
+    QCOMPARE(tasks.data(tasks.index(0), TaskModel::UidRole).toString(), QStringLiteral("2"));
+    QCOMPARE(tasks.data(tasks.index(1), TaskModel::UidRole).toString(), QStringLiteral("1"));
+    tasks.setDefaultSort(QStringLiteral("manual"), QStringLiteral("desc"));
+    QCOMPARE(tasks.data(tasks.index(0), TaskModel::UidRole).toString(), QStringLiteral("0"));
 }
 
 // The list shows the local moment too, and its due-date filter matches the day

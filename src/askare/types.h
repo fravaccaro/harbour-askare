@@ -5,6 +5,14 @@
 #include <QStringList>
 #include <QVariantList>
 
+inline QString normalizedSortKey(const QString &key)
+{
+    if (key == QLatin1String("start") || key == QLatin1String("priority")
+            || key == QLatin1String("name") || key == QLatin1String("manual"))
+        return key;
+    return QStringLiteral("due");
+}
+
 struct CalendarInfo
 {
     QString href;
@@ -85,6 +93,8 @@ struct LocalTask
 
 struct TodoFields
 {
+    QString appleSortOrder;
+    QString created;
     QString uid;
     QString summary;
     QString description;

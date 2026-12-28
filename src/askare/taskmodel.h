@@ -109,6 +109,7 @@ public:
     void setShowCancelled(bool show);
     // The fallback order normal views use. A smart list may carry its own sort
     // in the saved filter set.
+    void sortSubtasks(QVector<LocalTask> *children) const;
     void setDefaultSort(const QString &key, const QString &order);
     // Opens or closes the search view. Closing it restores the view the search
     // was opened over.
