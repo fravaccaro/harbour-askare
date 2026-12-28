@@ -99,6 +99,7 @@ This document is a living contract. Keeping it accurate is part of the implement
 | `src/askare/sharedtext.*` | Text and addresses shared from other apps, made fit for a task |
 | `src/askare/store.*` | SQLite copy of lists and tasks |
 | `src/askare/defaultlist.*` | What the view the app opens on names, and whether the server still lists it |
+| `src/askare/newtaskdefaults.*` | What a new task is filled in with, from the preferences, the lists and the moment it is made |
 | `src/askare/taskedit.*` | What a save composes: the file an edit is written over, the version it offers, and the repeat object the editor shows |
 | `src/askare/session.*` | QML-facing controller |
 | `src/askare/calendarmodel.*` | Task list model |
@@ -111,7 +112,7 @@ This document is a living contract. Keeping it accurate is part of the implement
 | `harbour-askare.desktop.in` | The template the desktop file is generated from, holding its English strings |
 | `translations/desktop/*` | The gettext resource of those strings: the `.pot`, a `.po` per language and `LINGUAS` |
 | `scripts/*` | Maintenance run by hand, not by the build |
-| `tests/*` | QtTest cases for the recurrence engine, the ICS layer, what a save composes, the account a copy belongs to, the session that binds it and the HTTP client, each directory with its own `.pro` |
+| `tests/*` | QtTest cases for the recurrence engine, the ICS layer, what a new task is filled in with, what a save composes, the account a copy belongs to, the session that binds it and the HTTP client, each directory with its own `.pro` |
 | `README.md`, `docs/*` | Documentation site: Jekyll with `just-the-docs`, configured in `_config.yml` |
 | `landing/index.html` | Marketing page, kept out of the Jekyll build; published copy lives in the portfolio site |
 
@@ -122,6 +123,8 @@ A list model is brought to its new contents **in place** - insert, move, remove 
 Ordering is part of a saved view: `TaskModel` sorts inside the fixed To do, Completed and Cancelled groups, using a smart list's saved `sort`/`sortOrder` or the global default. A concrete sort counts as a filter; **App default** does not.
 
 The view Askare opens on is a preference of this device: `Config::defaultList()` holds All (empty), a built-in view's name, `smart:<id>`, or a calendar href. `Session::applyDefaultList()` opens it as the app comes up and when it is chosen, and never on a pull, which must leave the view the user is on alone. A saved search is named by the id it was filed under, and one deleted from the Lists page takes its default with it; a task list the server no longer lists, seen as a pull reads the calendars (`DefaultList::listsCalendar()`), takes the view showing it back to All and the default naming it with it, rather than leaving either naming nothing.
+
+What a new task is filled in with is a preference of this device too: `Config` holds the list, the due day, the time and the reminder under `newTask/`, and `NewTaskDefaults::fields()` turns them into the editor's properties. It is asked as the editor opens, never earlier, since "today" and the hours left of it move on while the app runs. Every way to a new task goes through `newTaskProperties()` in `qml/harbour-askare.qml`, where what the entry point brings itself wins; a subtask does not, and takes no defaults. The list is let go of where the default list is: when a pull no longer finds it and when another account signs in.
 
 A repeating task is **one resource**: a master VTODO with its `RRULE`, and, when another client writes one, a component per occurrence that overrides it, marked by `RECURRENCE-ID`. `Ics::rewrite()` takes on the fields of the master alone and leaves an override byte for byte as it arrived, since an override is another client's record of that occurrence. What the views read is the first occurrence still open - `Ics::standing()` - so completing one is `Ics::completion()`: the master moves to the next occurrence, or closes on the last, with `COUNT` stepped down; Askare writes no override, since a `RECURRENCE-ID` before the advanced `DTSTART` is invalid to some clients. `Ics::reopening()` opens a closed series again, and still removes a completed override on the master's own day when a foreign client wrote one. Closing the whole series is `Ics::seriesCompletion()`: the master is completed at the current occurrence and keeps the rule, with no override written. Stored `due` stays the master's, which is the occurrence open today because completion moves it forward. Today is a date rather than a sync, so `Session::applyDayTimer()` reloads the views at local midnight. The editor writes a rule as a plain repeat object through `TaskEdit::compose()`; a rule outside the supported subset, or one the dialog cannot carry whole, is shown as a custom repeat and left untouched.
 

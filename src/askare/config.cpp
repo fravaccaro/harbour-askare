@@ -64,6 +64,7 @@ Config::Config(QObject *parent)
     m_sortOrder = m_settings.value(QStringLiteral("lists/sortOrder")).toString()
             == QLatin1String("desc") ? QStringLiteral("desc") : QStringLiteral("asc");
     m_defaultList = m_settings.value(QStringLiteral("lists/defaultList")).toString();
+    loadNewTaskPreferences();
     loadSmartLists();
     connect(&m_secrets, &SecretsStore::loaded, this, &Config::applyStoredPassword);
     connect(&m_secrets, &SecretsStore::failed, this, [this](const QString &error) {
@@ -243,6 +244,66 @@ void Config::setDefaultList(const QString &view)
     m_defaultList = view;
     store(QStringLiteral("lists/defaultList"), m_defaultList);
     emit defaultListChanged();
+}
+
+// Read through the same checks the setters make, since the file can be edited by
+// hand.
+void Config::loadNewTaskPreferences()
+{
+    const NewTaskDefaults::Preferences untouched;
+    m_newTask.list = m_settings.value(QStringLiteral("newTask/list")).toString();
+    m_newTask.due = NewTaskDefaults::validDue(
+                m_settings.value(QStringLiteral("newTask/due")).toString());
+    m_newTask.time = NewTaskDefaults::validTime(
+                m_settings.value(QStringLiteral("newTask/time"), untouched.time).toString());
+    m_newTask.reminder = NewTaskDefaults::validReminder(
+                m_settings.value(QStringLiteral("newTask/reminder"),
+                                 untouched.reminder).toInt());
+}
+
+// Not checked here, as the default list is not: one naming a list the server no
+// longer has gives way to the list on show when a task is made.
+void Config::setNewTaskList(const QString &href)
+{
+    if (href == m_newTask.list)
+        return;
+
+    m_newTask.list = href;
+    store(QStringLiteral("newTask/list"), m_newTask.list);
+    emit newTaskListChanged();
+}
+
+void Config::setNewTaskDue(const QString &due)
+{
+    const QString next = NewTaskDefaults::validDue(due);
+    if (next == m_newTask.due)
+        return;
+
+    m_newTask.due = next;
+    store(QStringLiteral("newTask/due"), m_newTask.due);
+    emit newTaskDueChanged();
+}
+
+void Config::setNewTaskTime(const QString &time)
+{
+    const QString next = NewTaskDefaults::validTime(time);
+    if (next == m_newTask.time)
+        return;
+
+    m_newTask.time = next;
+    store(QStringLiteral("newTask/time"), m_newTask.time);
+    emit newTaskTimeChanged();
+}
+
+void Config::setNewTaskReminder(int minutes)
+{
+    const int next = NewTaskDefaults::validReminder(minutes);
+    if (next == m_newTask.reminder)
+        return;
+
+    m_newTask.reminder = next;
+    store(QStringLiteral("newTask/reminder"), m_newTask.reminder);
+    emit newTaskReminderChanged();
 }
 
 void Config::loadSmartLists()

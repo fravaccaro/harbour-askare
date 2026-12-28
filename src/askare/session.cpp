@@ -143,6 +143,11 @@ Session::Session(Config *config, Store *store, CalendarModel *calendars,
     connect(m_config, &Config::sortKeyChanged, this, &Session::applySort);
     connect(m_config, &Config::sortOrderChanged, this, &Session::applySort);
     connect(m_config, &Config::defaultListChanged, this, &Session::defaultListChanged);
+    connect(m_config, &Config::newTaskListChanged, this, &Session::newTaskListChanged);
+    connect(m_config, &Config::newTaskDueChanged, this, &Session::newTaskDueChanged);
+    connect(m_config, &Config::newTaskTimeChanged, this, &Session::newTaskTimeChanged);
+    connect(m_config, &Config::newTaskReminderChanged, this,
+            &Session::newTaskReminderChanged);
     connect(m_config, &Config::smartListsChanged, m_smartLists, &SmartListModel::reload);
     connect(m_config, &Config::readyChanged, this, &Session::syncIfStartupWanted);
     // A file that cannot be brought to the schema this version reads leaves the
@@ -299,6 +304,46 @@ void Session::setDefaultList(const QString &view)
 
     m_config->setDefaultList(view);
     applyDefaultList();
+}
+
+QString Session::newTaskList() const
+{
+    return m_config->newTaskList();
+}
+
+void Session::setNewTaskList(const QString &href)
+{
+    m_config->setNewTaskList(href);
+}
+
+QString Session::newTaskDue() const
+{
+    return m_config->newTaskDue();
+}
+
+void Session::setNewTaskDue(const QString &due)
+{
+    m_config->setNewTaskDue(due);
+}
+
+QString Session::newTaskTime() const
+{
+    return m_config->newTaskTime();
+}
+
+void Session::setNewTaskTime(const QString &time)
+{
+    m_config->setNewTaskTime(time);
+}
+
+int Session::newTaskReminder() const
+{
+    return m_config->newTaskReminder();
+}
+
+void Session::setNewTaskReminder(int minutes)
+{
+    m_config->setNewTaskReminder(minutes);
 }
 
 void Session::applySort()
@@ -611,10 +656,12 @@ void Session::adoptAccount(const QString &server, const QString &user)
     m_dav.abandon();
     forgetServerState();
     // The view on show may name a task list of the account that has left, as
-    // may the one the app opens on.
+    // may the one the app opens on and the one new tasks go to. The rest of
+    // what a new task is filled in with is no account's, and stays.
     m_tasks->showAll();
     if (DefaultList::namesCalendar(m_config->defaultList()))
         m_config->setDefaultList(QString());
+    m_config->setNewTaskList(QString());
     if (owed > 0) {
         emit notice(tr("%n task(s) of the account before had not been uploaded and"
                        " were removed.", "", owed));
@@ -686,9 +733,10 @@ void Session::onCalendars(const QVector<CalendarInfo> &calendars)
 }
 
 // A task list the server no longer lists - removed in Nextcloud, say - takes
-// with it the view showing it and a default naming it: the view falls back to
-// All and the default is let go of, rather than left naming nothing. Read as
-// the list is, before the calendars and their tasks are pulled.
+// with it the view showing it, a default naming it and the choice of it for new
+// tasks: the view falls back to All and the other two are let go of, rather
+// than left naming nothing. Read as the list is, before the calendars and their
+// tasks are pulled.
 void Session::settleGoneCalendar(const QVector<CalendarInfo> &calendars)
 {
     if (m_tasks->filter() == QLatin1String("calendar")
@@ -698,6 +746,8 @@ void Session::settleGoneCalendar(const QVector<CalendarInfo> &calendars)
     const QString view = m_config->defaultList();
     if (DefaultList::namesCalendar(view) && !DefaultList::listsCalendar(calendars, view))
         m_config->setDefaultList(QString());
+    if (!DefaultList::listsCalendar(calendars, m_config->newTaskList()))
+        m_config->setNewTaskList(QString());
 }
 
 void Session::fetchNextCalendar()
@@ -1344,6 +1394,12 @@ QString Session::versionOfTask(const QString &href) const
 QString Session::taskFile(const QString &href) const
 {
     return m_store->task(href).ics;
+}
+
+QVariantMap Session::newTaskFields(const QString &currentCalendar) const
+{
+    return NewTaskDefaults::fields(m_config->newTaskPreferences(), currentCalendar,
+                                   m_store->calendars(), QDateTime::currentDateTime());
 }
 
 QVariantMap Session::sharedTextFields(const QString &text) const

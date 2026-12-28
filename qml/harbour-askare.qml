@@ -81,6 +81,16 @@ ApplicationWindow {
         app.pushTask(href);
     }
 
+    // The defaults for a new task, with whatever the entry point brings itself
+    // taking their place. Read as each editor opens, since what "today" and the
+    // next full hour name moves on while the app runs. A subtask takes none of
+    // them, so it does not come through here.
+    function newTaskProperties(extra) {
+        var fields = Askare.newTaskFields(Tasks.calendarHref);
+        for (var key in extra) fields[key] = extra[key]
+        return fields;
+    }
+
     // Asked for from the cover, which can be tapped before the app has a page
     // to put in front of anyone, so the request waits for the stack to settle.
     function openNewTask() {
@@ -107,9 +117,8 @@ ApplicationWindow {
         }))
             return ;
 
-        pageStack.push(Qt.resolvedUrl("pages/TaskEditPage.qml"), {
-            "calendarHref": Tasks.calendarHref
-        });
+        pageStack.push(Qt.resolvedUrl("pages/TaskEditPage.qml"), app.newTaskProperties({
+        }));
     }
 
     // A share arrives from outside, so it may find the app signed out, or on a
@@ -171,8 +180,7 @@ ApplicationWindow {
         var fields = app.pendingShare;
         app.pendingShare = {
         };
-        fields.calendarHref = Tasks.calendarHref;
-        pageStack.push(Qt.resolvedUrl("pages/TaskEditPage.qml"), fields);
+        pageStack.push(Qt.resolvedUrl("pages/TaskEditPage.qml"), app.newTaskProperties(fields));
     }
 
     // An editor is taken as accepted before the task it wrote is known to be

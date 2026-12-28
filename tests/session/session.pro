@@ -22,6 +22,7 @@ SOURCES += \
     $$PWD/../../src/askare/ics.cpp \
     $$PWD/../../src/askare/loginflow.cpp \
     $$PWD/../../src/askare/markdown.cpp \
+    $$PWD/../../src/askare/newtaskdefaults.cpp \
     $$PWD/../../src/askare/recurrence.cpp \
     $$PWD/../../src/askare/session.cpp \
     $$PWD/../../src/askare/sharedtext.cpp \
@@ -41,6 +42,7 @@ HEADERS += \
     $$PWD/../../src/askare/ics.h \
     $$PWD/../../src/askare/loginflow.h \
     $$PWD/../../src/askare/markdown.h \
+    $$PWD/../../src/askare/newtaskdefaults.h \
     $$PWD/../../src/askare/recurrence.h \
     $$PWD/../../src/askare/secretsstore.h \
     $$PWD/../../src/askare/session.h \

@@ -31,6 +31,23 @@ The editor takes:
 
 A task may not start after it is due; the editor says so and refuses to save until one of the two dates moves. A date must carry a time of day, so the editor refuses to save a date left without one, as a task first made all-day on the Nextcloud side arrives. **Clear start date** and **Clear due date** remove a date again, and clearing the due date clears the reminder with it.
 
+## New tasks
+
+**New tasks**, on the settings page, chooses what the editor is filled in with when a task is made from the pulley menu, from the cover or by sharing into Askare:
+
+* **List** - **Current list**, or one of the task lists of the server. Current list is the one on show; in All, the other views and smart lists, where there is none, the editor starts on the first list
+* **Due** - **None**, **Today** or **Tomorrow**
+* **Time** - the time of day that due date carries, 09:00 to begin with
+* **Reminder** - how long before the due time to be reminded, or no reminder
+
+Time and Reminder go with a due date, so they can only be changed while Due is something other than None. What was chosen is remembered until then.
+
+With **Today**, a time that has already passed, or is just now, gives way to the next full hour: at 10:20 a task meant for 09:00 is due at 11:00. Late in the evening that hour is midnight, and the due date is then tomorrow's. The day and the time are worked out as the editor opens.
+
+All of it is only a start: everything can be changed in the editor before the task is saved. A start date is never filled in, and a subtask takes none of these. Left alone, the settings open the editor with the current list and no due date.
+
+The settings are kept on the device. A chosen list that is deleted in Nextcloud goes back to **Current list** on the next sync, as it does when another account signs in; the other three stay as they are.
+
 ## Repeating tasks
 
 A task that repeats says so on its page, under **Repeats**, with the rule read back as words: *Every 2 weeks on Monday, 10 times*. The row in the task list carries a small repeat mark beside its due line, so a repeating task can be picked out in a search or a smart list as well.
@@ -45,7 +62,7 @@ The task page also offers **Complete repeating task** under the pulley. It waits
 
 ## Sharing into Askare
 
-Text and links from other apps become tasks. Select a passage, or use the share button on a page in the browser, and pick **Askare**, listed as **New task**. The editor opens on a new task in the list you were last looking at, with what arrived already filled in: a link goes into **URL** under the name the sender was showing it under, and shared text becomes the **Name**, with the whole passage in the **Notes** when it runs past a single line.
+Text and links from other apps become tasks. Select a passage, or use the share button on a page in the browser, and pick **Askare**, listed as **New task**. The editor opens on a new task, filled in as the [New tasks](#new-tasks) settings say - in the list you were last looking at, unless you chose another - with what arrived already in place: a link goes into **URL** under the name the sender was showing it under, and shared text becomes the **Name**, with the whole passage in the **Notes** when it runs past a single line.
 
 Nothing is saved on the way in. What another app sent is yours to read, change or abandon first, so the task exists once you save it, as one typed by hand does. Sharing works whether or not Askare is already open; if the app has yet to be signed in, it says so and the share is dropped.
 

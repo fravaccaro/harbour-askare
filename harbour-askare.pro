@@ -31,6 +31,7 @@ SOURCES += \
     src/askare/ics.cpp \
     src/askare/loginflow.cpp \
     src/askare/markdown.cpp \
+    src/askare/newtaskdefaults.cpp \
     src/askare/recurrence.cpp \
     src/askare/reminders.cpp \
     src/askare/secretsstore.cpp \
@@ -52,6 +53,7 @@ HEADERS += \
     src/askare/ics.h \
     src/askare/loginflow.h \
     src/askare/markdown.h \
+    src/askare/newtaskdefaults.h \
     src/askare/notificationhints.h \
     src/askare/recurrence.h \
     src/askare/reminders.h \
