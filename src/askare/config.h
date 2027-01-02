@@ -7,6 +7,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+#include "newtaskdefaults.h"
 #include "secretsstore.h"
 
 class Config : public QObject
@@ -29,6 +30,13 @@ class Config : public QObject
     Q_PROPERTY(QString sortOrder READ sortOrder WRITE setSortOrder NOTIFY sortOrderChanged)
     Q_PROPERTY(QString defaultList READ defaultList WRITE setDefaultList
                NOTIFY defaultListChanged)
+    Q_PROPERTY(QString newTaskList READ newTaskList WRITE setNewTaskList
+               NOTIFY newTaskListChanged)
+    Q_PROPERTY(QString newTaskDue READ newTaskDue WRITE setNewTaskDue NOTIFY newTaskDueChanged)
+    Q_PROPERTY(QString newTaskTime READ newTaskTime WRITE setNewTaskTime
+               NOTIFY newTaskTimeChanged)
+    Q_PROPERTY(int newTaskReminder READ newTaskReminder WRITE setNewTaskReminder
+               NOTIFY newTaskReminderChanged)
     Q_PROPERTY(bool configured READ isConfigured NOTIFY configuredChanged)
     Q_PROPERTY(bool ready READ isReady NOTIFY readyChanged)
     Q_PROPERTY(QString secretsError READ secretsError NOTIFY secretsErrorChanged)
@@ -78,6 +86,21 @@ public:
     QString defaultList() const { return m_defaultList; }
     void setDefaultList(const QString &view);
 
+    // What a new task is filled in with: a list's href or empty for the one on
+    // show, "today", "tomorrow" or empty for no due date, the time of day as
+    // "HH:mm", and the minutes a reminder comes before it, -1 for none. The
+    // time and the reminder are kept while no due date is asked for, and only
+    // go unused. A value the settings cannot hold becomes the default.
+    NewTaskDefaults::Preferences newTaskPreferences() const { return m_newTask; }
+    QString newTaskList() const { return m_newTask.list; }
+    void setNewTaskList(const QString &href);
+    QString newTaskDue() const { return m_newTask.due; }
+    void setNewTaskDue(const QString &due);
+    QString newTaskTime() const { return m_newTask.time; }
+    void setNewTaskTime(const QString &time);
+    int newTaskReminder() const { return m_newTask.reminder; }
+    void setNewTaskReminder(int minutes);
+
     // The saved search filter sets, each as { id, name, filters }, in the order
     // they were saved. They are a preference of this device, not server data,
     // so they outlive a sign-out the way the list settings above do.
@@ -112,6 +135,10 @@ signals:
     void sortKeyChanged();
     void sortOrderChanged();
     void defaultListChanged();
+    void newTaskListChanged();
+    void newTaskDueChanged();
+    void newTaskTimeChanged();
+    void newTaskReminderChanged();
     void smartListsChanged();
     void configuredChanged();
     void readyChanged();
@@ -120,6 +147,7 @@ signals:
 private:
     void store(const QString &key, const QVariant &value);
     void applyStoredPassword(const QString &password);
+    void loadNewTaskPreferences();
     void loadSmartLists();
     void storeSmartLists();
     int indexOfSmartList(int id) const;
@@ -141,6 +169,7 @@ private:
     QString m_sortKey;
     QString m_sortOrder;
     QString m_defaultList;
+    NewTaskDefaults::Preferences m_newTask;
     bool m_ready;
 };
 

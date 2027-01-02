@@ -297,7 +297,7 @@
     </message>
     <message>
         <source>New smart list</source>
-        <translation type="unfinished">Neue intelligente Liste</translation>
+        <translation>Neue intelligente Liste</translation>
     </message>
 </context>
 <context>
@@ -582,130 +582,130 @@
     <name>Recurrence</name>
     <message>
         <source>%1 and %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 und %2</translation>
     </message>
     <message>
         <source>first</source>
-        <translation type="unfinished"></translation>
+        <translation>ersten</translation>
     </message>
     <message>
         <source>second</source>
-        <translation type="unfinished"></translation>
+        <translation>zweiten</translation>
     </message>
     <message>
         <source>third</source>
-        <translation type="unfinished"></translation>
+        <translation>dritten</translation>
     </message>
     <message>
         <source>fourth</source>
-        <translation type="unfinished"></translation>
+        <translation>vierten</translation>
     </message>
     <message>
         <source>fifth</source>
-        <translation type="unfinished"></translation>
+        <translation>fünften</translation>
     </message>
     <message>
         <source>last</source>
-        <translation type="unfinished"></translation>
+        <translation>letzten</translation>
     </message>
     <message>
         <source>second to last</source>
-        <translation type="unfinished"></translation>
+        <translation>vorletzten</translation>
     </message>
     <message>
         <source>%1 from the end</source>
-        <translation type="unfinished"></translation>
+        <translation>%1.-letzten</translation>
     </message>
     <message>
         <source>Every day</source>
-        <translation type="unfinished"></translation>
+        <translation>Jeden Tag</translation>
     </message>
     <message>
         <source>Every week</source>
-        <translation type="unfinished"></translation>
+        <translation>Jede Woche</translation>
     </message>
     <message>
         <source>Every month</source>
-        <translation type="unfinished"></translation>
+        <translation>Jeden Monat</translation>
     </message>
     <message>
         <source>Every year</source>
-        <translation type="unfinished"></translation>
+        <translation>Jedes Jahr</translation>
     </message>
     <message numerus="yes">
         <source>Every %n days</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Jeden Tag</numerusform>
+            <numerusform>Alle %n Tage</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Every %n weeks</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Jede Woche</numerusform>
+            <numerusform>Alle %n Wochen</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Every %n months</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Jeden Monat</numerusform>
+            <numerusform>Alle %n Monate</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Every %n years</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Jedes Jahr</numerusform>
+            <numerusform>Alle %n Jahre</numerusform>
         </translation>
     </message>
     <message>
         <source>on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>am %1</translation>
     </message>
     <message>
         <source>on the %1</source>
-        <translation type="unfinished"></translation>
+        <translation>am %1</translation>
     </message>
     <message>
         <source>%1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <source>in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>im %1</translation>
     </message>
     <message numerus="yes">
         <source>%n times</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Mal</numerusform>
+            <numerusform>%n Mal</numerusform>
         </translation>
     </message>
     <message>
         <source>until %1</source>
-        <translation type="unfinished"></translation>
+        <translation>bis %1</translation>
     </message>
     <message>
         <source>%1, %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <source>the last day</source>
-        <translation type="unfinished"></translation>
+        <translation>letzten Tag</translation>
     </message>
     <message>
         <source>the second to last day</source>
-        <translation type="unfinished"></translation>
+        <translation>vorletzten Tag</translation>
     </message>
     <message>
         <source>the %1 day from the end</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Tag vom Ende</translation>
     </message>
     <message>
         <source>day %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1. Tag</translation>
     </message>
 </context>
 <context>
@@ -744,99 +744,99 @@
     <name>RepeatDialog</name>
     <message>
         <source>Daily</source>
-        <translation type="unfinished"></translation>
+        <translation>Täglich</translation>
     </message>
     <message>
         <source>Weekly</source>
-        <translation type="unfinished"></translation>
+        <translation>Wöchentlich</translation>
     </message>
     <message>
         <source>Monthly</source>
-        <translation type="unfinished"></translation>
+        <translation>Monatlich</translation>
     </message>
     <message>
         <source>Yearly</source>
-        <translation type="unfinished"></translation>
+        <translation>Jährlich</translation>
     </message>
     <message>
         <source>On date</source>
-        <translation type="unfinished"></translation>
+        <translation>An einem Datum</translation>
     </message>
     <message>
         <source>After a set number of times</source>
-        <translation type="unfinished"></translation>
+        <translation>Nach einer festen Anzahl</translation>
     </message>
     <message numerus="yes">
         <source>%n days</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Tag</numerusform>
+            <numerusform>%n Tage</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n weeks</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Woche</numerusform>
+            <numerusform>%n Wochen</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n months</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Monat</numerusform>
+            <numerusform>%n Monate</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n years</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Jahr</numerusform>
+            <numerusform>%n Jahre</numerusform>
         </translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Speichern</translation>
+        <translation>Speichern</translation>
     </message>
     <message>
         <source>Repeat</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederholung</translation>
     </message>
     <message>
         <source>Frequency</source>
-        <translation type="unfinished"></translation>
+        <translation>Häufigkeit</translation>
     </message>
     <message>
         <source>Repeat every</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervall</translation>
     </message>
     <message>
         <source>On</source>
-        <translation type="unfinished">Am</translation>
+        <translation>Am</translation>
     </message>
     <message>
         <source>Ends</source>
-        <translation type="unfinished"></translation>
+        <translation>Endet</translation>
     </message>
     <message>
         <source>Until</source>
-        <translation type="unfinished"></translation>
+        <translation>Bis</translation>
     </message>
     <message>
         <source>Choose a date</source>
-        <translation type="unfinished"></translation>
+        <translation>Datum wählen</translation>
     </message>
     <message>
         <source>Occurrences</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederholungen</translation>
     </message>
     <message>
         <source>Number of times</source>
-        <translation type="unfinished"></translation>
+        <translation>Anzahl</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished">Keine</translation>
+        <translation>Nie</translation>
     </message>
 </context>
 <context>
@@ -955,71 +955,71 @@
     </message>
     <message>
         <source>Repeats</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederholung</translation>
     </message>
     <message>
         <source>Start within</source>
-        <translation type="unfinished"></translation>
+        <translation>Start innerhalb</translation>
     </message>
     <message>
         <source>App default</source>
-        <translation type="unfinished"></translation>
+        <translation>App-Standard</translation>
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished">Name</translation>
+        <translation>Name</translation>
     </message>
     <message>
         <source>Earliest first</source>
-        <translation type="unfinished"></translation>
+        <translation>Früheste zuerst</translation>
     </message>
     <message>
         <source>Latest first</source>
-        <translation type="unfinished"></translation>
+        <translation>Späteste zuerst</translation>
     </message>
     <message>
         <source>Highest first</source>
-        <translation type="unfinished"></translation>
+        <translation>Höchste zuerst</translation>
     </message>
     <message>
         <source>Lowest first</source>
-        <translation type="unfinished"></translation>
+        <translation>Niedrigste zuerst</translation>
     </message>
     <message>
         <source>A to Z</source>
-        <translation type="unfinished"></translation>
+        <translation>A bis Z</translation>
     </message>
     <message>
         <source>Z to A</source>
-        <translation type="unfinished"></translation>
+        <translation>Z bis A</translation>
     </message>
     <message>
         <source>Sorting</source>
-        <translation type="unfinished"></translation>
+        <translation>Sortierung</translation>
     </message>
     <message>
         <source>Sort by</source>
-        <translation type="unfinished"></translation>
+        <translation>Sortieren nach</translation>
     </message>
     <message>
         <source>Top-level only</source>
-        <translation type="unfinished"></translation>
+        <translation>Nur Hauptaufgaben</translation>
     </message>
     <message>
         <source>Subtasks only</source>
-        <translation type="unfinished"></translation>
+        <translation>Nur Unteraufgaben</translation>
     </message>
     <message>
         <source>All tasks</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle Aufgaben</translation>
     </message>
     <message>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>Anzeigen</translation>
     </message>
     <message>
         <source>Order</source>
-        <translation type="unfinished"></translation>
+        <translation>Reihenfolge</translation>
     </message>
 </context>
 <context>
@@ -1077,7 +1077,7 @@
     </message>
     <message>
         <source>Edit smart list</source>
-        <translation type="unfinished"></translation>
+        <translation>Intelligente Liste bearbeiten</translation>
     </message>
 </context>
 <context>
@@ -1144,29 +1144,29 @@
     </message>
     <message>
         <source>Repeats</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederholung</translation>
     </message>
     <message>
         <source>Custom repeat rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Individuelle Wiederholungs-Regel</translation>
     </message>
     <message>
         <source>The tasks on this device could not be removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Aufgaben auf diesem Gerät konnten nicht entfernt werden.</translation>
     </message>
     <message>
         <source>The tasks on this device could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Aufgaben auf diesem Gerät konnten nicht gelesen werden.</translation>
     </message>
     <message>
         <source>Couldn&apos;t save changes on this device. Storage may be full.</source>
-        <translation type="unfinished"></translation>
+        <translation>Änderungen konnten auf diesem Gerät nicht gespeichert werden. Möglicherweise ist der Speicher voll.</translation>
     </message>
     <message numerus="yes">
         <source>%n task(s) of the account before had not been uploaded and were removed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Aufgabe des vorherigen Kontos war noch nicht hochgeladen und wurde entfernt.</numerusform>
+            <numerusform>%n Aufgaben des vorherigen Kontos waren noch nicht hochgeladen und wurden entfernt.</numerusform>
         </translation>
     </message>
 </context>
@@ -1257,128 +1257,168 @@
     </message>
     <message>
         <source>Due date</source>
-        <translation type="unfinished">Fälligkeitsdatum</translation>
+        <translation>Fälligkeitsdatum</translation>
     </message>
     <message>
         <source>Start date</source>
-        <translation type="unfinished">Startdatum</translation>
+        <translation>Startdatum</translation>
     </message>
     <message>
         <source>Priority</source>
-        <translation type="unfinished">Priorität</translation>
+        <translation>Priorität</translation>
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished">Name</translation>
+        <translation>Name</translation>
     </message>
     <message>
         <source>Earliest first</source>
-        <translation type="unfinished"></translation>
+        <translation>Früheste zuerst</translation>
     </message>
     <message>
         <source>Latest first</source>
-        <translation type="unfinished"></translation>
+        <translation>Späteste zuerst</translation>
     </message>
     <message>
         <source>Highest first</source>
-        <translation type="unfinished"></translation>
+        <translation>Höchste Prio zuerst</translation>
     </message>
     <message>
         <source>Lowest first</source>
-        <translation type="unfinished"></translation>
+        <translation>Niedrigste Prio zuerst</translation>
     </message>
     <message>
         <source>A to Z</source>
-        <translation type="unfinished"></translation>
+        <translation>A bis Z</translation>
     </message>
     <message>
         <source>Z to A</source>
-        <translation type="unfinished"></translation>
+        <translation>Z bis A</translation>
     </message>
     <message>
         <source>Sorting</source>
-        <translation type="unfinished"></translation>
+        <translation>Sortierung</translation>
     </message>
     <message>
         <source>Sort tasks by</source>
-        <translation type="unfinished"></translation>
+        <translation>Aufgaben sortieren nach</translation>
     </message>
     <message>
         <source>Default order for task lists. Smart lists can save their own.</source>
-        <translation type="unfinished"></translation>
+        <translation>Standardreihenfolge für Aufgabenlisten. Intelligente Listen können eine eigene Reihenfolge speichern.</translation>
     </message>
     <message>
         <source>Order</source>
-        <translation type="unfinished"></translation>
+        <translation>Reihenfolge</translation>
     </message>
     <message>
         <source>All</source>
-        <translation type="unfinished">Alle</translation>
+        <translation>Alle</translation>
     </message>
     <message>
         <source>Important</source>
-        <translation type="unfinished">Wichtig</translation>
+        <translation>Wichtig</translation>
     </message>
     <message>
         <source>Current</source>
-        <translation type="unfinished">Aktuell</translation>
+        <translation>Aktuell</translation>
     </message>
     <message>
         <source>Today</source>
-        <translation type="unfinished">Heute</translation>
+        <translation>Heute</translation>
     </message>
     <message>
         <source>Completed</source>
-        <translation type="unfinished">Erledigt</translation>
+        <translation>Erledigt</translation>
     </message>
     <message>
         <source>Default list</source>
-        <translation type="unfinished"></translation>
+        <translation>Standardliste</translation>
     </message>
     <message>
         <source>The list shown when Askare opens.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Liste, die beim Öffnen von Askare angezeigt wird.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keine</translation>
+    </message>
+    <message>
+        <source>Tomorrow</source>
+        <translation>Morgen</translation>
+    </message>
+    <message>
+        <source>New tasks</source>
+        <translation>Neue Aufgaben</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Liste</translation>
+    </message>
+    <message>
+        <source>Current list</source>
+        <translation>Aktuelle Liste</translation>
+    </message>
+    <message>
+        <source>Due</source>
+        <translation>Fällig</translation>
+    </message>
+    <message>
+        <source>If today&apos;s time has already passed, the next full hour is used.</source>
+        <translation>Ist die Uhrzeit heute schon vorbei, gilt die nächste volle Stunde.</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Uhrzeit</translation>
+    </message>
+    <message>
+        <source>Reminder</source>
+        <translation>Erinnerung</translation>
+    </message>
+    <message>
+        <source>&quot;Current list&quot; uses the list on show, or the first list in the list &apos;All&apos; and other views.</source>
+        <translation>„Aktuelle Liste“ nimmt die angezeigte Liste, in „Alle“ und anderen Ansichten die erste Liste.</translation>
     </message>
 </context>
 <context>
     <name>SignOutPage</name>
     <message>
         <source>Some local changes haven&apos;t synced to the server yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Einige lokale Änderungen wurden noch nicht mit dem Server synchronisiert.</translation>
     </message>
     <message>
         <source>Sync and sign out</source>
-        <translation type="unfinished"></translation>
+        <translation>Synchronisieren und abmelden</translation>
     </message>
     <message>
         <source>Sign out anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>Trotzdem abmelden</translation>
     </message>
     <message>
         <source>Sign out</source>
-        <translation type="unfinished">Abmelden</translation>
+        <translation>Abmelden</translation>
     </message>
     <message numerus="yes">
         <source>%n task(s) have local changes not yet uploaded.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Aufgabe hat lokale Änderungen, die noch nicht hochgeladen wurden.</numerusform>
+            <numerusform>%n Aufgaben haben lokale Änderungen, die noch nicht hochgeladen wurden.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n of them also changed on the server and have a conflict to resolve.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n davon wurde auch auf dem Server geändert und hat einen Konflikt, der gelöst werden muss.</numerusform>
+            <numerusform>%n davon wurden auch auf dem Server geändert und haben Konflikte, die gelöst werden müssen.</numerusform>
         </translation>
     </message>
     <message>
         <source>Signing out removes tasks from this device. Anything not yet synced will be lost, while notes already on the server stay safe.</source>
-        <translation type="unfinished"></translation>
+        <translation>Beim Abmelden werden die Aufgaben von diesem Gerät entfernt. Noch nicht Synchronisiertes geht verloren, was bereits auf dem Server liegt, bleibt erhalten.</translation>
     </message>
     <message>
         <source>To upload everything before signing out, choose Sync and sign out from the menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>Um vor dem Abmelden alles hochzuladen, wähle im Menü „Synchronisieren und abmelden“.</translation>
     </message>
 </context>
 <context>
@@ -1596,27 +1636,27 @@
     </message>
     <message>
         <source>Repeats</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederholung</translation>
     </message>
     <message>
         <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
-        <translation type="unfinished"></translation>
+        <translation>Askare kann diese Regel nicht bearbeiten. Ändere sie in Nextcloud.</translation>
     </message>
     <message>
         <source>Reopen repeating task</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederkehrende Aufgabe wieder öffnen</translation>
     </message>
     <message>
         <source>Complete repeating task</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederkehrende Aufgabe abschließen</translation>
     </message>
     <message>
         <source>Completing repeating task</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederkehrende Aufgabe wird abgeschlossen</translation>
     </message>
     <message>
         <source>Complete this repeat</source>
-        <translation type="unfinished"></translation>
+        <translation>Diese Wiederholung abschließen</translation>
     </message>
 </context>
 <context>
@@ -1743,19 +1783,19 @@
     </message>
     <message>
         <source>Repeat</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederholung</translation>
     </message>
     <message>
         <source>Custom repeat rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Benutzerdefinierte Wiederholungs-Regel</translation>
     </message>
     <message>
         <source>Askare cannot edit this rule. Change it in Nextcloud.</source>
-        <translation type="unfinished"></translation>
+        <translation>Askare kann diese Regel nicht bearbeiten. Ändere sie in Nextcloud.</translation>
     </message>
     <message>
         <source>Set a start or due date first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lege zuerst ein Start- oder Fälligkeitsdatum fest.</translation>
     </message>
 </context>
 <context>
@@ -1796,7 +1836,7 @@
     </message>
     <message>
         <source>Custom repeat rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Benutzerdefinierte Wiederholungs-Regel</translation>
     </message>
 </context>
 <context>
@@ -1826,15 +1866,15 @@
     </message>
     <message>
         <source>Complete repeating task</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederkehrende Aufgabe abschließen</translation>
     </message>
     <message>
         <source>Completing repeating task</source>
-        <translation type="unfinished"></translation>
+        <translation>Wiederkehrende Aufgabe wird abgeschlossen</translation>
     </message>
     <message>
         <source>under %1</source>
-        <translation type="unfinished"></translation>
+        <translation>unter %1</translation>
     </message>
 </context>
 <context>
@@ -1873,7 +1913,7 @@
     </message>
     <message>
         <source>Edit smart list</source>
-        <translation type="unfinished"></translation>
+        <translation>Intelligente Liste bearbeiten</translation>
     </message>
 </context>
 <context>

@@ -47,6 +47,13 @@ class Session : public QObject
     Q_PROPERTY(QString sortOrder READ sortOrder WRITE setSortOrder NOTIFY sortOrderChanged)
     Q_PROPERTY(QString defaultList READ defaultList WRITE setDefaultList
                NOTIFY defaultListChanged)
+    Q_PROPERTY(QString newTaskList READ newTaskList WRITE setNewTaskList
+               NOTIFY newTaskListChanged)
+    Q_PROPERTY(QString newTaskDue READ newTaskDue WRITE setNewTaskDue NOTIFY newTaskDueChanged)
+    Q_PROPERTY(QString newTaskTime READ newTaskTime WRITE setNewTaskTime
+               NOTIFY newTaskTimeChanged)
+    Q_PROPERTY(int newTaskReminder READ newTaskReminder WRITE setNewTaskReminder
+               NOTIFY newTaskReminderChanged)
     Q_PROPERTY(int openCount READ openCount NOTIFY coverChanged)
     Q_PROPERTY(int currentCount READ currentCount NOTIFY coverChanged)
     Q_PROPERTY(int todayCount READ todayCount NOTIFY coverChanged)
@@ -83,6 +90,10 @@ public:
     QString sortKey() const;
     QString sortOrder() const;
     QString defaultList() const;
+    QString newTaskList() const;
+    QString newTaskDue() const;
+    QString newTaskTime() const;
+    int newTaskReminder() const;
     int openCount() const;
     int currentCount() const;
     int todayCount() const;
@@ -118,6 +129,11 @@ public:
     Q_INVOKABLE void completeSeries(const QString &href);
     Q_INVOKABLE QString renderNotes(const QString &markdown) const;
     Q_INVOKABLE QVariantMap taskFields(const QString &href) const;
+    // What a new task is filled in with, keyed as taskFields() is, for the list
+    // on show: empty where the view names none. Asked for as the editor opens
+    // rather than kept, since "today" and the hours still ahead of it move on
+    // while the app runs.
+    Q_INVOKABLE QVariantMap newTaskFields(const QString &currentCalendar) const;
     // What an editor takes as it opens: the version its text reads at and the
     // file that text was read from. A pull can replace the task while the
     // dialog is held, so the save it makes is composed over this file and
@@ -171,6 +187,10 @@ signals:
     void sortKeyChanged();
     void sortOrderChanged();
     void defaultListChanged();
+    void newTaskListChanged();
+    void newTaskDueChanged();
+    void newTaskTimeChanged();
+    void newTaskReminderChanged();
     void coverChanged();
     void tasksChanged();
     void conflictsChanged();
@@ -191,6 +211,10 @@ public slots:
     void setSortKey(const QString &key);
     void setSortOrder(const QString &order);
     void setDefaultList(const QString &view);
+    void setNewTaskList(const QString &href);
+    void setNewTaskDue(const QString &due);
+    void setNewTaskTime(const QString &time);
+    void setNewTaskReminder(int minutes);
 
 private:
     void setBusy(bool busy);
@@ -218,8 +242,8 @@ private:
     void applyDefaultList();
     void applySmartListDefault(int id);
     void applyCalendarDefault(const QString &href);
-    // Lets go of a view or a default naming a task list the server no longer
-    // lists, as the list is read.
+    // Lets go of a view, a default or a new-task list naming a task list the
+    // server no longer lists, as the list is read.
     void settleGoneCalendar(const QVector<CalendarInfo> &calendars);
     void syncIfStartupWanted();
     void reloadModels();

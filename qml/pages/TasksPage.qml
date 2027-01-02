@@ -89,9 +89,8 @@ Page {
             MenuItem {
                 enabled: Askare.configured && Calendars.count > 0
                 text: qsTr("New task")
-                onClicked: pageStack.push(Qt.resolvedUrl("TaskEditPage.qml"), {
-                    "calendarHref": Tasks.calendarHref
-                })
+                onClicked: pageStack.push(Qt.resolvedUrl("TaskEditPage.qml"), app.newTaskProperties({
+                }))
             }
 
         }

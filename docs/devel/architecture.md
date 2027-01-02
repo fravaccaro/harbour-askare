@@ -23,6 +23,7 @@ nav_order: 1
 | `src/askare/markdown.*` | The notes, rendered to the subset of HTML a Silica `Label` draws |
 | `src/askare/url.*` | Server URL normalisation and href joining |
 | `src/askare/sharedtext.*` | Text and addresses another app shared, made fit to write into a task |
+| `src/askare/newtaskdefaults.*` | What a new task is filled in with: the list, the due moment and the reminder the settings ask for |
 | `src/askare/store.*` | SQLite copy of one account's lists and tasks, in `askare.db`, marked with the account that wrote it |
 | `src/askare/session.*` | QML-facing controller: login, sync, save, delete |
 | `src/askare/calendarmodel.*` | Task lists, with their colour and open count |
@@ -139,6 +140,12 @@ The permissions are `Internet`, `Secrets` and `WebView`; no document, picture or
 ## Reminders without a service
 
 `Reminders` checks the stored tasks every minute while the app runs, and each check notes the moment it announced, so a reminder fires once and an unchanged due date stays silent. That timer only ticks while the device is awake, so `qml/harbour-askare.qml` holds a `BackgroundJob` that wakes the app every five minutes for as long as a reminder is still ahead - `Reminders.armed` says whether one is.
+
+## What a new task starts with
+
+The pulley menu, the cover and a share all open the editor through `newTaskProperties()` in `qml/harbour-askare.qml`, which asks `Session::newTaskFields()` for the defaults and lays whatever the entry point brings itself over them. The rules are in `NewTaskDefaults::fields()`, which is pure: it is given the preferences, the list on show, the lists the server holds and the moment, so a test can stand at 23:30 or on the day the clocks change. It answers only the fields that apply, and never a start. A subtask is opened by `TaskDetailPage` without any of this.
+
+The preferences live in `Config` under `newTask/`, and are checked against what the settings page offers both when they are set and when they are read. The chosen list is let go of where the default list is, in `settleGoneCalendar()` and `adoptAccount()`.
 
 ## Shares from other apps
 

@@ -332,6 +332,9 @@ private slots:
     void theAccountSigningBackInStillSendsWhatItOwed();
     void theEditorSeesLocalTimesForAUtcTask();
     void theListShowsAndFiltersByTheLocalDay();
+    void theNewTaskSettingsHoldOnlyWhatTheyOffer();
+    void anotherAccountLetsGoOfTheNewTaskList();
+    void aListGoneFromTheServerIsLetGoOfForNewTasks();
 };
 
 // The app password goes - a device lock reset, a restore from a backup, a
@@ -474,6 +477,115 @@ void TestSessionAccounts::theListShowsAndFiltersByTheLocalDay()
     QVariantMap localDay;
     localDay.insert(QStringLiteral("dueDate"), QStringLiteral("2026-12-22"));
     QCOMPARE(tasks.countMatching(localDay), 1);
+}
+
+// The settings of a new task start out as the editor always opened, refuse what
+// the page does not offer, and are read back by the next run as they were left.
+void TestSessionAccounts::theNewTaskSettingsHoldOnlyWhatTheyOffer()
+{
+    removeStoredData();
+    {
+        Config config;
+        QCOMPARE(config.newTaskList(), QString());
+        QCOMPARE(config.newTaskDue(), QString());
+        QCOMPARE(config.newTaskTime(), QStringLiteral("09:00"));
+        QCOMPARE(config.newTaskReminder(), -1);
+
+        config.setNewTaskList(AliceCalendar);
+        config.setNewTaskDue(QStringLiteral("tomorrow"));
+        config.setNewTaskTime(QStringLiteral("17:30"));
+        config.setNewTaskReminder(0);
+    }
+
+    Config config;
+    QCOMPARE(config.newTaskList(), AliceCalendar);
+    QCOMPARE(config.newTaskDue(), QStringLiteral("tomorrow"));
+    QCOMPARE(config.newTaskTime(), QStringLiteral("17:30"));
+    QCOMPARE(config.newTaskReminder(), 0);
+
+    config.setNewTaskDue(QStringLiteral("someday"));
+    config.setNewTaskTime(QStringLiteral("25:00"));
+    config.setNewTaskReminder(7);
+    QCOMPARE(config.newTaskDue(), QString());
+    QCOMPARE(config.newTaskTime(), QStringLiteral("09:00"));
+    QCOMPARE(config.newTaskReminder(), -1);
+}
+
+// A list of the account that has left is no list of the one signing in, while
+// the day, the time and the reminder belong to the device and stay.
+void TestSessionAccounts::anotherAccountLetsGoOfTheNewTaskList()
+{
+    removeStoredData();
+
+    Store store;
+    Config config;
+    CalendarModel calendars(&store);
+    TaskModel tasks(&store);
+    SmartListModel smartLists(&config, &tasks, &store);
+    config.setSyncOnStart(false);
+    config.setServerUrl(AliceServer);
+    config.setUsername(QStringLiteral("alice"));
+    config.setPassword(QStringLiteral("alice-password"));
+    Session session(&config, &store, &calendars, &tasks, &smartLists);
+    session.setNewTaskList(AliceCalendar);
+    session.setNewTaskDue(QStringLiteral("tomorrow"));
+    session.setNewTaskTime(QStringLiteral("17:30"));
+    session.setNewTaskReminder(15);
+
+    // The same account again keeps its list.
+    config.setPassword(QString());
+    config.setPassword(QStringLiteral("alice-password"));
+    QCOMPARE(session.newTaskList(), AliceCalendar);
+
+    // Nothing is pulled here, so it is the change of account alone that lets go.
+    QSignalSpy changed(&session, &Session::newTaskListChanged);
+    config.setPassword(QString());
+    config.setUsername(QStringLiteral("bob"));
+    config.setPassword(QStringLiteral("bob-password"));
+    QCOMPARE(session.newTaskList(), QString());
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(session.newTaskDue(), QStringLiteral("tomorrow"));
+    QCOMPARE(session.newTaskTime(), QStringLiteral("17:30"));
+    QCOMPARE(session.newTaskReminder(), 15);
+}
+
+// A pull that still finds the list leaves the choice of it alone, and the
+// editor is handed it; one that no longer does lets go of it.
+void TestSessionAccounts::aListGoneFromTheServerIsLetGoOfForNewTasks()
+{
+    removeStoredData();
+
+    FakeServer server;
+    QVERIFY(server.start());
+    server.setLoginName(QStringLiteral("alice"));
+
+    Store store;
+    Config config;
+    CalendarModel calendars(&store);
+    TaskModel tasks(&store);
+    SmartListModel smartLists(&config, &tasks, &store);
+    config.setSyncOnStart(false);
+    config.setServerUrl(server.baseUrl());
+    config.setUsername(QStringLiteral("alice"));
+    config.setPassword(QStringLiteral("alice-password"));
+    Session session(&config, &store, &calendars, &tasks, &smartLists);
+    session.setNewTaskDue(QStringLiteral("tomorrow"));
+
+    session.setNewTaskList(AliceCalendar);
+    session.sync();
+    QTRY_VERIFY_WITH_TIMEOUT(!session.isBusy(), 20000);
+    QCOMPARE(server.tasksRead, 1);
+    QCOMPARE(session.newTaskList(), AliceCalendar);
+    const QVariantMap fields = session.newTaskFields(QString());
+    QCOMPARE(fields.value(QStringLiteral("calendarHref")).toString(), AliceCalendar);
+    QCOMPARE(fields.value(QStringLiteral("dueTime")).toString(), QStringLiteral("09:00"));
+
+    session.setNewTaskList(QStringLiteral("/remote.php/dav/calendars/alice/gone/"));
+    session.sync();
+    QTRY_VERIFY_WITH_TIMEOUT(!session.isBusy(), 20000);
+    QCOMPARE(server.tasksRead, 2);
+    QCOMPARE(session.newTaskList(), QString());
+    QCOMPARE(session.newTaskDue(), QStringLiteral("tomorrow"));
 }
 
 int main(int argc, char *argv[])

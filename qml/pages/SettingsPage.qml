@@ -12,6 +12,11 @@ Page {
     readonly property var sortOrderIcons: orderIconsFor(Askare.sortKey)
     readonly property var sortOrderLabels: orderLabelsFor(Askare.sortKey)
     readonly property var defaultListOptions: buildDefaultListOptions()
+    readonly property var newTaskDues: ["", "today", "tomorrow"]
+    readonly property var newTaskDueLabels: [qsTr("None"), qsTr("Today"), qsTr("Tomorrow")]
+    // The time and the reminder say something about a due date, so without one
+    // they are kept as they were chosen but cannot be changed.
+    readonly property bool newTaskHasDue: Askare.newTaskDue !== ""
 
     function orderLabelsFor(key) {
         if (key === "priority")
@@ -108,6 +113,45 @@ Page {
         defaultListBox.ready = true;
     }
 
+    // "Current list" stands first in the menu, ahead of the task lists, and is
+    // what a list the device does not know falls back to.
+    function newTaskListIndex() {
+        if (Calendars.nameOfHref(Askare.newTaskList) === "")
+            return 0;
+
+        return Calendars.indexOfHref(Askare.newTaskList) + 1;
+    }
+
+    // Left unready until the lists have been read, so that a stored list is not
+    // taken for one that is gone.
+    function applyNewTaskListIndex() {
+        if (Calendars.count === 0)
+            return ;
+
+        newTaskListBox.currentIndex = page.newTaskListIndex();
+        newTaskListBox.ready = true;
+    }
+
+    // Every sync reads the lists afresh and rebuilds the menu, and a list added
+    // or gone leaves the index standing at another one. The box looks its items
+    // up again a moment after they change, so the stored list is shown once
+    // that is over, and nothing in between is taken for the user's choice.
+    function resettleNewTaskList() {
+        newTaskListBox.ready = false;
+        newTaskListSettled.restart();
+    }
+
+    function pickNewTaskTime() {
+        var parts = Askare.newTaskTime.split(":");
+        var dialog = pageStack.push("Sailfish.Silica.TimePickerDialog", {
+            "hour": Number(parts[0]),
+            "minute": Number(parts[1])
+        });
+        dialog.accepted.connect(function() {
+            Askare.newTaskTime = Qt.formatTime(new Date(2000, 0, 1, dialog.hour, dialog.minute), "HH:mm");
+        });
+    }
+
     // Nothing is lost by leaving an account with nothing waiting, so that way
     // out keeps the remorse it always had. Where something is waiting - a
     // change, a delete, or a task whose two versions are still to be chosen
@@ -121,6 +165,22 @@ Page {
     }
 
     allowedOrientations: Orientation.All
+
+    ReminderOptions {
+        id: reminderOptions
+    }
+
+    Timer {
+        id: newTaskListSettled
+
+        interval: 50
+        onTriggered: page.applyNewTaskListIndex()
+    }
+
+    Connections {
+        target: Calendars
+        onCountChanged: page.resettleNewTaskList()
+    }
 
     SilicaFlickable {
         anchors.fill: parent
@@ -182,6 +242,111 @@ Page {
                 description: qsTr("Cancelled tasks will appear under the Cancelled section.")
                 checked: Askare.showCancelledTasks
                 onCheckedChanged: Askare.showCancelledTasks = checked
+            }
+
+            SectionHeader {
+                text: qsTr("New tasks")
+            }
+
+            ComboBox {
+                id: newTaskListBox
+
+                property bool ready: false
+
+                width: parent.width
+                label: qsTr("List")
+                description: qsTr("\"Current list\" uses the list on show, or the first list in the list 'All' and other views.")
+                Component.onCompleted: page.applyNewTaskListIndex()
+                onCurrentIndexChanged: {
+                    if (ready && currentIndex >= 0)
+                        Askare.newTaskList = currentIndex === 0 ? "" : Calendars.hrefAt(currentIndex - 1);
+
+                }
+
+                menu: ContextMenu {
+                    MenuItem {
+                        text: qsTr("Current list")
+                    }
+
+                    Repeater {
+                        model: Calendars
+
+                        MenuItem {
+                            text: displayName
+                        }
+
+                    }
+
+                }
+
+            }
+
+            ComboBox {
+                property bool ready: false
+
+                width: parent.width
+                label: qsTr("Due")
+                description: qsTr("If today's time has already passed, the next full hour is used.")
+                Component.onCompleted: {
+                    currentIndex = page.newTaskDues.indexOf(Askare.newTaskDue);
+                    ready = true;
+                }
+                onCurrentIndexChanged: {
+                    if (ready && currentIndex >= 0)
+                        Askare.newTaskDue = page.newTaskDues[currentIndex];
+
+                }
+
+                menu: ContextMenu {
+                    Repeater {
+                        model: page.newTaskDueLabels
+
+                        MenuItem {
+                            text: modelData
+                        }
+
+                    }
+
+                }
+
+            }
+
+            ValueButton {
+                width: parent.width
+                enabled: page.newTaskHasDue
+                label: qsTr("Time")
+                value: Askare.newTaskTime
+                onClicked: page.pickNewTaskTime()
+            }
+
+            ComboBox {
+                property bool ready: false
+
+                width: parent.width
+                enabled: page.newTaskHasDue
+                label: qsTr("Reminder")
+                Component.onCompleted: {
+                    currentIndex = reminderOptions.indexOf(Askare.newTaskReminder);
+                    ready = true;
+                }
+                onCurrentIndexChanged: {
+                    if (ready && currentIndex >= 0)
+                        Askare.newTaskReminder = reminderOptions.values[currentIndex];
+
+                }
+
+                menu: ContextMenu {
+                    Repeater {
+                        model: reminderOptions.values
+
+                        MenuItem {
+                            text: reminderOptions.labelFor(modelData)
+                        }
+
+                    }
+
+                }
+
             }
 
             SectionHeader {
